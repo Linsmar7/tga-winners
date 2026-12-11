@@ -5,29 +5,81 @@
 @layer base {
   html {
     color-scheme: dark;
+    scroll-behavior: smooth;
   }
 
   body {
-    background-color: #09090b;
-    color: #f4f4f5;
+    background-color: #070B14;
+    background-image:
+      radial-gradient(ellipse 90% 420px at 50% -140px, rgba(242, 185, 59, 0.09), transparent 68%),
+      radial-gradient(ellipse 70% 360px at 85% -80px, rgba(59, 130, 246, 0.07), transparent 70%);
+    background-attachment: fixed;
+    color: #F1F5F9;
+    caret-color: #F2B93B;
+  }
+
+  ::selection {
+    background-color: rgba(242, 185, 59, 0.28);
+    color: #F9D97E;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px #070B14, 0 0 0 4px rgba(242, 185, 59, 0.72);
+  }
+
+  a {
+    text-underline-offset: 3px;
   }
 }
 
-/* Custom thin dark scrollbar */
+@layer utilities {
+  .tabular-score {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .surface-stage {
+    background-color: #0D1424;
+    border: 1px solid #22314F;
+    box-shadow: 0 12px 32px -12px rgba(2, 6, 18, 0.65), 0 1px 0 0 rgba(255, 255, 255, 0.03) inset;
+  }
+
+  .surface-inset {
+    background-color: #0A101E;
+    border: 1px solid #1C2944;
+  }
+}
+
+/* Broadcast scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #09090b;
+  background: #070B14;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: #1E2C47;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: #334873;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

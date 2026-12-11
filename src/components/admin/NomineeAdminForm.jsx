@@ -128,17 +128,17 @@ export default function NomineeAdminForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-2.5 rounded-xl border border-zinc-800 bg-zinc-900/50 p-3"
+      className="space-y-2.5 rounded-lg border border-line bg-stage p-3.5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-zinc-300">
+        <p className="text-xs font-bold text-ink">
           {form.id ? 'Editar Indicado' : 'Adicionar Indicado'}
         </p>
         <div className="flex items-center gap-1.5">
           <select
             value={form.kind}
             onChange={(e) => setForm((p) => ({ ...p, kind: e.target.value }))}
-            className="rounded-lg border border-zinc-800 bg-zinc-950 px-2 py-1 text-[11px] text-zinc-300"
+            className="rounded-lg border border-line bg-obsidian px-2 py-1 text-[11px] font-medium text-ink"
           >
             <option value="game">Jogo</option>
             <option value="person">Pessoa/Ator</option>
@@ -149,7 +149,7 @@ export default function NomineeAdminForm({
             type="button"
             disabled={lookingUp}
             onClick={handleAutoLookupMedia}
-            className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300 transition hover:bg-amber-500/20 disabled:opacity-50"
+            className="inline-flex items-center gap-1 rounded-lg border border-gold-500/40 bg-gold-500/12 px-2.5 py-1 text-[11px] font-bold text-gold-300 transition hover:bg-gold-500/20 disabled:opacity-50"
           >
             {lookingUp ? (
               <Loader2 className="h-3 w-3 animate-spin" />
@@ -168,14 +168,14 @@ export default function NomineeAdminForm({
           placeholder="Nome do indicado *"
           value={form.name}
           onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-          className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-amber-500"
+          className="rounded-lg border border-line bg-obsidian px-3 py-2 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
         />
         <input
           type="text"
           placeholder="Descrição / Estúdio (opcional)"
           value={form.description}
           onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
-          className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-amber-500"
+          className="rounded-lg border border-line bg-obsidian px-3 py-2 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
         />
       </div>
 
@@ -184,19 +184,19 @@ export default function NomineeAdminForm({
         placeholder="Link externo opcional (Steam / Trailer YouTube)"
         value={form.external_url}
         onChange={(e) => setForm((p) => ({ ...p, external_url: e.target.value }))}
-        className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-amber-500"
+        className="w-full rounded-lg border border-line bg-obsidian px-3 py-2 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
       />
 
       <div className="flex flex-wrap items-center gap-2">
         <input
           type="text"
-          placeholder="URL da imagem ou envie um arquivo →"
+          placeholder="URL da imagem ou envie um arquivo"
           value={form.image_url}
           onChange={(e) => setForm((p) => ({ ...p, image_url: e.target.value }))}
-          className="min-w-0 flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-amber-500"
+          className="min-w-0 flex-1 rounded-lg border border-line bg-obsidian px-3 py-2 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
         />
 
-        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs font-medium text-zinc-300 hover:border-amber-500/40">
+        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line-strong bg-obsidian px-3 py-2 text-xs font-semibold text-ink-muted transition hover:border-gold-500/45 hover:text-gold-300">
           {uploadingImage ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
           ) : (
@@ -218,7 +218,7 @@ export default function NomineeAdminForm({
               setForm(INITIAL_FORM);
               onClearEditing?.();
             }}
-            className="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-400"
+            className="rounded-lg border border-line-strong px-3 py-2 text-xs font-semibold text-ink-muted hover:text-ink"
           >
             Cancelar
           </button>
@@ -226,7 +226,7 @@ export default function NomineeAdminForm({
 
         <button
           type="submit"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-zinc-950 hover:bg-amber-400"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-gold-500 px-3.5 py-2 text-xs font-bold text-obsidian transition hover:bg-gold-400"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>{form.id ? 'Salvar' : 'Adicionar'}</span>

@@ -34,44 +34,55 @@ export function renderShareCardToCanvas(
   canvas.width = W;
   canvas.height = H;
 
+  // Obsidian-navy broadcast canvas
   const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-  bgGrad.addColorStop(0, '#09090b');
-  bgGrad.addColorStop(0.5, '#141418');
-  bgGrad.addColorStop(1, '#09090b');
+  bgGrad.addColorStop(0, '#070B14');
+  bgGrad.addColorStop(0.55, '#0D1424');
+  bgGrad.addColorStop(1, '#070B14');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, W, H);
 
-  const glow = ctx.createRadialGradient(W / 2, 180, 30, W / 2, 180, 560);
-  glow.addColorStop(0, 'rgba(245, 158, 11, 0.22)');
-  glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+  const glow = ctx.createRadialGradient(W / 2, 160, 30, W / 2, 160, 560);
+  glow.addColorStop(0, 'rgba(242, 185, 59, 0.2)');
+  glow.addColorStop(0.5, 'rgba(59, 130, 246, 0.08)');
+  glow.addColorStop(1, 'rgba(7, 11, 20, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
-  roundRect(ctx, 42, 42, W - 84, H - 84, 36);
-  ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
+  // Outer broadcast frame
+  roundRect(ctx, 42, 42, W - 84, H - 84, 24);
+  ctx.strokeStyle = 'rgba(34, 49, 79, 0.95)';
   ctx.lineWidth = 3;
   ctx.stroke();
 
+  // Top broadcast signal strip
+  const topBarGrad = ctx.createLinearGradient(42, 42, W - 42, 42);
+  topBarGrad.addColorStop(0, '#D69A1E');
+  topBarGrad.addColorStop(0.55, '#F5C44F');
+  topBarGrad.addColorStop(1, '#34D399');
+  ctx.fillStyle = topBarGrad;
+  ctx.fillRect(42, 42, W - 84, 8);
+
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#fbbf24';
-  ctx.font = '700 28px system-ui, -apple-system, sans-serif';
+  ctx.fillStyle = '#F5C44F';
+  ctx.font = '700 26px "JetBrains Mono", ui-monospace, monospace';
   ctx.fillText('THE GAME AWARDS · BOLÃO ENTRE AMIGOS', W / 2, 128);
 
-  ctx.fillStyle = '#f4f4f5';
-  ctx.font = '900 72px system-ui, -apple-system, sans-serif';
-  ctx.fillText(`TGA WINNERS ${year || ''}`, W / 2, 210);
+  ctx.fillStyle = '#F1F5F9';
+  ctx.font = '800 84px "Barlow Condensed", system-ui, sans-serif';
+  ctx.fillText(`TGA WINNERS ${year || ''}`, W / 2, 214);
 
-  const nickLabel = nickname ? `👤 ${nickname}` : 'Meus Palpites';
-  ctx.font = '700 32px system-ui, -apple-system, sans-serif';
-  const nickW = Math.min(700, ctx.measureText(nickLabel).width + 72);
-  roundRect(ctx, (W - nickW) / 2, 244, nickW, 64, 32);
-  ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+  const nickLabel = nickname ? nickname.toUpperCase() : 'MEUS PALPITES';
+  ctx.font = '700 30px "Manrope", system-ui, sans-serif';
+  const nickW = Math.min(720, ctx.measureText(nickLabel).width + 80);
+  roundRect(ctx, (W - nickW) / 2, 244, nickW, 60, 14);
+  ctx.fillStyle = 'rgba(242, 185, 59, 0.14)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+  ctx.strokeStyle = 'rgba(242, 185, 59, 0.45)';
   ctx.lineWidth = 2;
   ctx.stroke();
-  ctx.fillStyle = '#fde68a';
-  ctx.fillText(truncateText(ctx, nickLabel, nickW - 40), W / 2, 287);
+  ctx.fillStyle = '#F9D97E';
+  ctx.fillText(truncateText(ctx, nickLabel, nickW - 44), W / 2, 284);
 
   if (mode === 'ranking' && rankingEntry) {
     renderRankingBody(ctx, W, rankingEntry, totalParticipants);
@@ -80,81 +91,81 @@ export function renderShareCardToCanvas(
   }
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#71717a';
-  ctx.font = '600 24px system-ui, -apple-system, sans-serif';
-  ctx.fillText('Gerado por TGA Winners · tga-winners', W / 2, H - 76);
+  ctx.fillStyle = '#7D8FAD';
+  ctx.font = '600 22px "JetBrains Mono", ui-monospace, monospace';
+  ctx.fillText('TGA WINNERS · PLACAR AO VIVO', W / 2, H - 76);
 }
 
 function renderRankingBody(ctx, W, rankingEntry, totalParticipants) {
-  roundRect(ctx, 96, 360, W - 192, 340, 32);
-  ctx.fillStyle = 'rgba(24, 24, 27, 0.9)';
+  roundRect(ctx, 96, 356, W - 192, 344, 20);
+  ctx.fillStyle = '#0D1424';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(245, 158, 11, 0.4)';
+  ctx.strokeStyle = 'rgba(242, 185, 59, 0.45)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  ctx.fillStyle = '#a1a1aa';
-  ctx.font = '700 28px system-ui, -apple-system, sans-serif';
-  ctx.fillText(`CLASSIFICAÇÃO FINAL (${totalParticipants || 1} PARTICIPANTES)`, W / 2, 425);
+  ctx.fillStyle = '#9AA8C2';
+  ctx.font = '700 24px "JetBrains Mono", ui-monospace, monospace';
+  ctx.fillText(`CLASSIFICAÇÃO (${totalParticipants || 1} PARTICIPANTES)`, W / 2, 420);
 
-  ctx.fillStyle = '#fbbf24';
-  ctx.font = '900 132px system-ui, -apple-system, sans-serif';
-  ctx.fillText(`#${rankingEntry.position}`, W / 2, 565);
+  ctx.fillStyle = '#F2B93B';
+  ctx.font = '800 146px "Barlow Condensed", system-ui, sans-serif';
+  ctx.fillText(`#${rankingEntry.position}`, W / 2, 568);
 
-  ctx.fillStyle = '#f4f4f5';
-  ctx.font = '800 52px system-ui, -apple-system, sans-serif';
+  ctx.fillStyle = '#F1F5F9';
+  ctx.font = '800 52px "Barlow Condensed", system-ui, sans-serif';
   ctx.fillText(`${rankingEntry.total_points} PONTOS`, W / 2, 650);
 
   const statCards = [
-    { label: 'VAI GANHAR', val: String(rankingEntry.will_win_hits ?? 0), color: '#fbbf24' },
-    { label: 'BÔNUS ZEBRA', val: `+${rankingEntry.want_win_bonus_hits ?? 0}`, color: '#fb7185' },
-    { label: 'PRECISÃO', val: `${rankingEntry.accuracy_pct ?? 0}%`, color: '#34d399' },
+    { label: 'VAI GANHAR', val: String(rankingEntry.will_win_hits ?? 0), color: '#F5C44F' },
+    { label: 'BÔNUS ZEBRA', val: `+${rankingEntry.want_win_bonus_hits ?? 0}`, color: '#FB7185' },
+    { label: 'PRECISÃO', val: `${rankingEntry.accuracy_pct ?? 0}%`, color: '#34D399' },
   ];
   const cardW = (W - 192 - 48) / 3;
   statCards.forEach((sc, idx) => {
     const cx = 96 + idx * (cardW + 24);
-    roundRect(ctx, cx, 740, cardW, 180, 24);
-    ctx.fillStyle = 'rgba(24, 24, 27, 0.9)';
+    roundRect(ctx, cx, 738, cardW, 180, 18);
+    ctx.fillStyle = '#131D33';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(63, 63, 70, 0.8)';
+    ctx.strokeStyle = '#22314F';
     ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.fillStyle = sc.color;
-    ctx.font = '900 62px system-ui, -apple-system, sans-serif';
-    ctx.fillText(sc.val, cx + cardW / 2, 835);
+    ctx.font = '800 68px "Barlow Condensed", system-ui, sans-serif';
+    ctx.fillText(sc.val, cx + cardW / 2, 836);
 
-    ctx.fillStyle = '#a1a1aa';
-    ctx.font = '700 22px system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#9AA8C2';
+    ctx.font = '700 20px "JetBrains Mono", ui-monospace, monospace';
     ctx.fillText(sc.label, cx + cardW / 2, 888);
   });
 
   const badges = rankingEntry.badges || [];
   if (badges.length > 0) {
-    ctx.fillStyle = '#a1a1aa';
-    ctx.font = '700 24px system-ui, -apple-system, sans-serif';
-    ctx.fillText('CONQUISTAS DA EDIÇÃO', W / 2, 995);
+    ctx.fillStyle = '#9AA8C2';
+    ctx.font = '700 22px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillText('CONQUISTAS DA EDIÇÃO', W / 2, 992);
 
     let bx = 96;
-    let by = 1030;
-    ctx.font = '700 26px system-ui, -apple-system, sans-serif';
+    let by = 1028;
+    ctx.font = '700 24px "Manrope", system-ui, sans-serif';
     ctx.textAlign = 'left';
     for (const b of badges.slice(0, 6)) {
-      const text = `${b.icon} ${b.label}`;
+      const text = b.label.toUpperCase();
       const tw = ctx.measureText(text).width + 44;
       if (bx + tw > W - 96) {
         bx = 96;
-        by += 68;
+        by += 66;
       }
-      roundRect(ctx, bx, by, tw, 52, 26);
-      ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
+      roundRect(ctx, bx, by, tw, 50, 12);
+      ctx.fillStyle = 'rgba(242, 185, 59, 0.14)';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(245, 158, 11, 0.4)';
+      ctx.strokeStyle = 'rgba(242, 185, 59, 0.4)';
       ctx.lineWidth = 1.5;
       ctx.stroke();
-      ctx.fillStyle = '#fde68a';
-      ctx.fillText(text, bx + 22, by + 35);
-      bx += tw + 16;
+      ctx.fillStyle = '#F9D97E';
+      ctx.fillText(text, bx + 22, by + 33);
+      bx += tw + 14;
     }
     ctx.textAlign = 'center';
   }
@@ -165,40 +176,40 @@ function renderPicksBody(ctx, W, picks) {
   let y = 352;
 
   if (shown.length === 0) {
-    ctx.fillStyle = '#71717a';
-    ctx.font = '600 32px system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#7D8FAD';
+    ctx.font = '600 30px "Manrope", system-ui, sans-serif';
     ctx.fillText('Nenhum palpite preenchido ainda.', W / 2, 660);
     return;
   }
 
   ctx.textAlign = 'left';
   shown.forEach((item) => {
-    roundRect(ctx, 84, y, W - 168, 116, 20);
-    ctx.fillStyle = 'rgba(24, 24, 27, 0.92)';
+    roundRect(ctx, 84, y, W - 168, 114, 16);
+    ctx.fillStyle = '#0D1424';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(63, 63, 70, 0.75)';
+    ctx.strokeStyle = '#22314F';
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.fillStyle = '#a1a1aa';
-    ctx.font = '700 22px system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#9AA8C2';
+    ctx.font = '700 20px "JetBrains Mono", ui-monospace, monospace';
     ctx.fillText(truncateText(ctx, item.categoryName.toUpperCase(), W - 220), 114, y + 38);
 
-    ctx.fillStyle = '#fbbf24';
-    ctx.font = '800 28px system-ui, -apple-system, sans-serif';
-    ctx.fillText(`🏆 ${truncateText(ctx, item.willWinName || '—', 410)}`, 114, y + 84);
+    ctx.fillStyle = '#F5C44F';
+    ctx.font = '700 26px "Manrope", system-ui, sans-serif';
+    ctx.fillText(`VAI: ${truncateText(ctx, item.willWinName || '—', 390)}`, 114, y + 84);
 
-    ctx.fillStyle = '#fb7185';
-    ctx.font = '700 26px system-ui, -apple-system, sans-serif';
-    ctx.fillText(`❤️ ${truncateText(ctx, item.wantWinName || '—', 370)}`, 575, y + 84);
+    ctx.fillStyle = '#FB7185';
+    ctx.font = '700 24px "Manrope", system-ui, sans-serif';
+    ctx.fillText(`QUERO: ${truncateText(ctx, item.wantWinName || '—', 350)}`, 565, y + 84);
 
-    y += 130;
+    y += 128;
   });
 
   if (picks.length > shown.length) {
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#a1a1aa';
-    ctx.font = '600 24px system-ui, -apple-system, sans-serif';
-    ctx.fillText(`+ ${picks.length - shown.length} outras categorias preenchidas`, W / 2, y + 24);
+    ctx.fillStyle = '#9AA8C2';
+    ctx.font = '600 22px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillText(`+ ${picks.length - shown.length} OUTRAS CATEGORIAS PREENCHIDAS`, W / 2, y + 24);
   }
 }

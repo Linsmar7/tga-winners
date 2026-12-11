@@ -2,16 +2,16 @@ import React, { useMemo, useState } from 'react';
 import { TrendingUp } from 'lucide-react';
 
 const LINE_COLORS = [
-  '#fbbf24', // amber
-  '#34d399', // emerald
-  '#60a5fa', // blue
-  '#f43f5e', // rose
-  '#c084fc', // purple
-  '#fb923c', // orange
-  '#2dd4bf', // teal
-  '#f472b6', // pink
-  '#a3e635', // lime
-  '#38bdf8', // sky
+  '#F2B93B', // championship gold
+  '#34D399', // live emerald
+  '#60A5FA', // broadcast blue
+  '#FB7185', // crimson coral
+  '#C084FC', // purple
+  '#FB923C', // orange
+  '#2DD4BF', // teal
+  '#F472B6', // pink
+  '#A3E635', // lime
+  '#38BDF8', // sky
 ];
 
 export default function RankingEvolutionChart({ evolution, highlightVoterId = null }) {
@@ -29,7 +29,7 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
 
   if (voters.length === 0 || steps.length === 0) {
     return (
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-8 text-center text-sm text-zinc-400">
+      <div className="surface-stage rounded-xl p-10 text-center text-sm text-ink-muted">
         Nenhum participante registrado ainda para exibir a evolução do ranking.
       </div>
     );
@@ -44,7 +44,6 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
     });
   };
 
-  // SVG dimensions
   const width = 760;
   const height = 340;
   const pad = { top: 24, right: 28, bottom: 44, left: 48 };
@@ -73,7 +72,13 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
 
   const yTicks =
     chartMode === 'points'
-      ? [0, Math.round(maxPoints * 0.25), Math.round(maxPoints * 0.5), Math.round(maxPoints * 0.75), maxPoints]
+      ? [
+          0,
+          Math.round(maxPoints * 0.25),
+          Math.round(maxPoints * 0.5),
+          Math.round(maxPoints * 0.75),
+          maxPoints,
+        ]
       : Array.from({ length: Math.min(maxPos, 6) }, (_, idx) =>
           Math.round(1 + (idx / Math.max(1, Math.min(maxPos, 6) - 1)) * (maxPos - 1))
         );
@@ -82,30 +87,32 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 sm:p-5">
+      <div className="surface-stage rounded-xl p-4 sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-amber-400" />
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-gold-500/35 bg-gold-500/15 text-gold-400">
+              <TrendingUp className="h-4 w-4" />
+            </span>
             <div>
-              <h3 className="text-sm font-bold text-zinc-100">
+              <h3 className="font-display text-lg font-bold uppercase tracking-wide text-ink">
                 Evolução ao Longo da Cerimônia
               </h3>
-              <p className="text-[11px] text-zinc-400">
+              <p className="text-xs text-ink-muted">
                 {steps.length > 1
-                  ? `${steps.length - 1} categorias/extras apurados desde 17/11/2026`
-                  : 'Linha base inicial (17/11/2026) pronta — a curva evolui a cada vencedor anunciado!'}
+                  ? `${steps.length - 1} categorias/extras apurados ao longo do evento`
+                  : 'Linha base inicial pronta — a curva evolui a cada vencedor anunciado!'}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1 rounded-xl border border-zinc-800 bg-zinc-950 p-1">
+          <div className="flex items-center gap-1 rounded-lg border border-line bg-obsidian p-1">
             <button
               type="button"
               onClick={() => setChartMode('points')}
-              className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
+              className={`rounded-md px-3 py-1 text-xs font-bold transition ${
                 chartMode === 'points'
-                  ? 'bg-amber-500 text-zinc-950'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  ? 'bg-gold-500 text-obsidian'
+                  : 'text-ink-muted hover:text-ink'
               }`}
             >
               Pontos
@@ -113,10 +120,10 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
             <button
               type="button"
               onClick={() => setChartMode('position')}
-              className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
+              className={`rounded-md px-3 py-1 text-xs font-bold transition ${
                 chartMode === 'position'
-                  ? 'bg-amber-500 text-zinc-950'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  ? 'bg-gold-500 text-obsidian'
+                  : 'text-ink-muted hover:text-ink'
               }`}
             >
               Posição (#)
@@ -124,13 +131,11 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
           </div>
         </div>
 
-        {/* Interactive SVG Chart */}
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto rounded-lg border border-line bg-obsidian/70 p-2">
           <svg
             viewBox={`0 0 ${width} ${height}`}
             className="h-auto w-full min-w-[520px] select-none"
           >
-            {/* Horizontal grid lines */}
             {yTicks.map((tick, idx) => {
               const y =
                 chartMode === 'points'
@@ -143,15 +148,16 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
                     y1={y}
                     x2={width - pad.right}
                     y2={y}
-                    stroke="#27272a"
+                    stroke="#1E2C47"
                     strokeDasharray="3 3"
                   />
                   <text
                     x={pad.left - 10}
                     y={y + 4}
                     textAnchor="end"
-                    fill="#71717a"
+                    fill="#7D8FAD"
                     fontSize="11"
+                    fontFamily="JetBrains Mono, monospace"
                   >
                     {chartMode === 'points' ? `${tick}` : `#${tick}`}
                   </text>
@@ -159,20 +165,18 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
               );
             })}
 
-            {/* Vertical hover indicator */}
             {hoveredStepIdx !== null && (
               <line
                 x1={getX(hoveredStepIdx)}
                 y1={pad.top}
                 x2={getX(hoveredStepIdx)}
                 y2={pad.top + plotH}
-                stroke="#f59e0b"
-                strokeOpacity="0.4"
+                stroke="#F2B93B"
+                strokeOpacity="0.5"
                 strokeWidth="1.5"
               />
             )}
 
-            {/* Player lines */}
             {visibleVoters.map((voter) => {
               const colorIdx = voters.findIndex((v) => v.voter_id === voter.voter_id);
               const color = LINE_COLORS[colorIdx % LINE_COLORS.length];
@@ -191,7 +195,7 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
                       strokeWidth={isMe ? 3.5 : 2.2}
                       strokeLinejoin="round"
                       strokeLinecap="round"
-                      opacity={isMe ? 1 : 0.85}
+                      opacity={isMe ? 1 : 0.88}
                       points={pointsStr}
                     />
                   )}
@@ -202,7 +206,7 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
                       cy={getY(s.standings[voter.voter_id])}
                       r={hoveredStepIdx === sIdx ? 5.5 : isMe ? 4.5 : 3.5}
                       fill={color}
-                      stroke="#09090b"
+                      stroke="#070B14"
                       strokeWidth="1.5"
                     />
                   ))}
@@ -210,7 +214,6 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
               );
             })}
 
-            {/* X-axis labels & interactive columns */}
             {steps.map((s, sIdx) => {
               const x = getX(sIdx);
               const showLabel =
@@ -227,8 +230,9 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
                       x={x}
                       y={height - 14}
                       textAnchor="middle"
-                      fill={hoveredStepIdx === sIdx ? '#fbbf24' : '#71717a'}
+                      fill={hoveredStepIdx === sIdx ? '#F5C44F' : '#7D8FAD'}
                       fontSize="10"
+                      fontFamily="JetBrains Mono, monospace"
                       fontWeight={hoveredStepIdx === sIdx ? '700' : '500'}
                     >
                       {s.short_label}
@@ -251,17 +255,16 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
           </svg>
         </div>
 
-        {/* Active Step Tooltip Card */}
         {activeStep && (
-          <div className="mt-3 rounded-xl border border-zinc-800 bg-zinc-950/80 p-3">
+          <div className="mt-3 rounded-lg border border-line bg-obsidian/80 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-bold text-amber-300">{activeStep.label}</span>
-              <span className="text-[11px] text-zinc-500">
+              <span className="font-bold text-gold-300">{activeStep.label}</span>
+              <span className="font-mono text-[11px] text-ink-dim">
                 {activeStep.winner_name ? `Vencedor: ${activeStep.winner_name} · ` : ''}
                 {new Date(activeStep.timestamp).toLocaleDateString('pt-BR')}
               </span>
             </div>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-2.5 flex flex-wrap gap-2">
               {visibleVoters
                 .slice()
                 .sort(
@@ -276,14 +279,14 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
                   return (
                     <span
                       key={v.voter_id}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-xs"
+                      className="tabular-score inline-flex items-center gap-1.5 rounded-md border border-line bg-stage px-2.5 py-1 text-xs"
                     >
                       <span
                         className="h-2.5 w-2.5 rounded-full"
                         style={{ backgroundColor: color }}
                       />
-                      <span className="font-semibold text-zinc-200">{v.nickname}</span>
-                      <span className="text-zinc-400">
+                      <span className="font-bold text-ink">{v.nickname}</span>
+                      <span className="font-mono text-[11px] text-ink-muted">
                         #{st.position} ({st.points} pts)
                       </span>
                     </span>
@@ -293,9 +296,8 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
           </div>
         )}
 
-        {/* Interactive Legend */}
         <div className="mt-4 flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[11px] text-zinc-500">Participantes (clique para filtrar):</span>
+          <span className="mr-1 text-xs text-ink-dim">Participantes (clique para filtrar):</span>
           {voters.map((v, idx) => {
             const isHidden = hiddenVoters.has(v.voter_id);
             const color = LINE_COLORS[idx % LINE_COLORS.length];
@@ -304,15 +306,15 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
                 key={v.voter_id}
                 type="button"
                 onClick={() => toggleVoter(v.voter_id)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
+                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition ${
                   isHidden
-                    ? 'border-zinc-800 bg-zinc-950 text-zinc-600 line-through'
-                    : 'border-zinc-700 bg-zinc-900 text-zinc-200 hover:border-amber-500/40'
+                    ? 'border-line bg-obsidian text-ink-dim line-through opacity-60'
+                    : 'border-line-strong bg-panel text-ink hover:border-gold-500/45'
                 }`}
               >
                 <span
                   className="h-2 w-2 rounded-full"
-                  style={{ backgroundColor: isHidden ? '#3f3f46' : color }}
+                  style={{ backgroundColor: isHidden ? '#334873' : color }}
                 />
                 <span>{v.nickname}</span>
               </button>

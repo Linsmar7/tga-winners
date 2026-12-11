@@ -36,64 +36,85 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+    <div className="min-h-screen text-ink">
       <Navbar />
 
-      <main className="mx-auto flex max-w-md flex-col px-4 pt-16">
+      <main className="mx-auto flex max-w-md flex-col px-4 pt-14">
         {checking ? (
           <div className="flex justify-center py-12">
-            <Loader2 className="h-6 w-6 animate-spin text-amber-400" />
+            <Loader2 className="h-6 w-6 animate-spin text-gold-400" />
           </div>
         ) : (
           <form
             onSubmit={handleSubmit}
-            className="rounded-2xl border border-zinc-800 bg-zinc-900/90 p-6 shadow-xl"
+            className="animate-broadcast-in surface-stage overflow-hidden rounded-xl"
           >
-            <div className="mb-5 flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400 ring-1 ring-amber-500/30">
-                <Shield className="h-5 w-5" />
-              </span>
-              <div>
-                <h1 className="text-lg font-bold text-zinc-100">Acesso Admin</h1>
-                <p className="text-xs text-zinc-400">Gerenciar edições e apuração</p>
+            <div className="border-b border-line bg-panel/55 px-6 py-4">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-gold-500/40 bg-gold-500/15 text-gold-400">
+                  <Shield className="h-5 w-5" />
+                </span>
+                <div>
+                  <h1 className="font-display text-2xl font-extrabold uppercase leading-none tracking-wide text-ink">
+                    Acesso Admin
+                  </h1>
+                  <p className="mt-1 text-xs text-ink-muted">
+                    Gerenciar edições, categorias e apuração ao vivo
+                  </p>
+                </div>
               </div>
             </div>
 
-            {error && (
-              <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-300">
-                {error}
-              </div>
-            )}
+            <div className="space-y-4 p-6">
+              {error && (
+                <div
+                  role="alert"
+                  className="rounded-lg border border-crimson-500/40 bg-crimson-500/15 px-3.5 py-2.5 text-xs font-semibold text-crimson-300"
+                >
+                  {error}
+                </div>
+              )}
 
-            <div className="space-y-4">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-zinc-400">Usuário</label>
+                <label
+                  htmlFor="admin-username"
+                  className="mb-1.5 block text-xs font-semibold text-ink-muted"
+                >
+                  Usuário
+                </label>
                 <input
+                  id="admin-username"
                   type="text"
                   required
                   autoComplete="username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 outline-none transition focus:border-amber-500"
+                  className="w-full rounded-lg border border-line bg-obsidian px-3.5 py-2.5 text-sm text-ink transition hover:border-line-strong focus:border-gold-500"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-zinc-400">Senha</label>
+                <label
+                  htmlFor="admin-password"
+                  className="mb-1.5 block text-xs font-semibold text-ink-muted"
+                >
+                  Senha
+                </label>
                 <input
+                  id="admin-password"
                   type="password"
                   required
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 outline-none transition focus:border-amber-500"
+                  className="w-full rounded-lg border border-line bg-obsidian px-3.5 py-2.5 text-sm text-ink transition hover:border-line-strong focus:border-gold-500"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-zinc-950 transition hover:bg-amber-400 disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-gold-500 px-4 py-2.5 text-sm font-bold text-obsidian transition hover:bg-gold-400 disabled:opacity-60"
               >
                 {submitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

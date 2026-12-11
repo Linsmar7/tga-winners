@@ -60,7 +60,7 @@ export default function AccountModal({ open, onClose }) {
       subtitle={user.username}
       maxWidth="max-w-md"
     >
-      <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-xl border border-zinc-800 bg-zinc-900 p-1">
+      <div className="mb-4 grid grid-cols-2 gap-1 rounded-lg border border-line bg-obsidian p-1">
         <button
           type="button"
           onClick={() => {
@@ -68,8 +68,10 @@ export default function AccountModal({ open, onClose }) {
             setNewUsername(user.username);
             setFeedback(null);
           }}
-          className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition ${
-            tab === 'profile' ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
+          className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-bold transition ${
+            tab === 'profile'
+              ? 'bg-elevated text-ink ring-1 ring-line-strong'
+              : 'text-ink-muted hover:text-ink'
           }`}
         >
           <User className="h-3.5 w-3.5" />
@@ -81,8 +83,10 @@ export default function AccountModal({ open, onClose }) {
             setTab('password');
             setFeedback(null);
           }}
-          className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition ${
-            tab === 'password' ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
+          className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-bold transition ${
+            tab === 'password'
+              ? 'bg-elevated text-ink ring-1 ring-line-strong'
+              : 'text-ink-muted hover:text-ink'
           }`}
         >
           <KeyRound className="h-3.5 w-3.5" />
@@ -92,10 +96,11 @@ export default function AccountModal({ open, onClose }) {
 
       {feedback && (
         <div
-          className={`mb-4 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium ${
+          role="status"
+          className={`mb-4 flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold ${
             feedback.type === 'success'
-              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-              : 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+              ? 'border-live-500/35 bg-live-500/15 text-live-300'
+              : 'border-crimson-500/40 bg-crimson-500/15 text-crimson-300'
           }`}
         >
           {feedback.type === 'success' ? (
@@ -110,7 +115,7 @@ export default function AccountModal({ open, onClose }) {
       {tab === 'profile' ? (
         <form onSubmit={handleSaveUsername} className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+            <label className="mb-1.5 block text-xs font-semibold text-ink-muted">
               Novo nome de usuário / apelido no ranking
             </label>
             <input
@@ -120,13 +125,13 @@ export default function AccountModal({ open, onClose }) {
               maxLength={30}
               value={newUsername}
               onChange={(e) => setNewUsername(e.target.value)}
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-sm text-zinc-100 outline-none focus:border-amber-500"
+              className="w-full rounded-lg border border-line bg-obsidian px-3.5 py-2.5 text-sm text-ink transition focus:border-gold-500"
             />
           </div>
           <button
             type="submit"
             disabled={saving}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-zinc-950 transition hover:bg-amber-400 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-gold-500 px-4 py-2.5 text-sm font-bold text-obsidian transition hover:bg-gold-400 disabled:opacity-60"
           >
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>Salvar apelido</span>
@@ -135,26 +140,27 @@ export default function AccountModal({ open, onClose }) {
       ) : (
         <form onSubmit={handleSavePassword} className="space-y-3.5">
           <div>
-            <label className="mb-1 block text-xs font-medium text-zinc-400">Senha atual</label>
+            <label className="mb-1.5 block text-xs font-semibold text-ink-muted">Senha atual</label>
             <div className="relative">
               <input
                 type={showPass ? 'text' : 'password'}
                 required
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2 pr-10 text-sm text-zinc-100 outline-none focus:border-amber-500"
+                className="w-full rounded-lg border border-line bg-obsidian px-3.5 py-2.5 pr-10 text-sm text-ink transition focus:border-gold-500"
               />
               <button
                 type="button"
                 onClick={() => setShowPass((v) => !v)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200"
+                aria-label={showPass ? 'Ocultar senha' : 'Mostrar senha'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-dim hover:text-ink"
               >
                 {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-zinc-400">Nova senha</label>
+            <label className="mb-1.5 block text-xs font-semibold text-ink-muted">Nova senha</label>
             <input
               type={showPass ? 'text' : 'password'}
               required
@@ -163,11 +169,11 @@ export default function AccountModal({ open, onClose }) {
               placeholder="Mínimo 4 caracteres"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-sm text-zinc-100 outline-none focus:border-amber-500"
+              className="w-full rounded-lg border border-line bg-obsidian px-3.5 py-2.5 text-sm text-ink placeholder-ink-dim transition focus:border-gold-500"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-zinc-400">
+            <label className="mb-1.5 block text-xs font-semibold text-ink-muted">
               Confirmar nova senha
             </label>
             <input
@@ -177,13 +183,13 @@ export default function AccountModal({ open, onClose }) {
               maxLength={100}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-sm text-zinc-100 outline-none focus:border-amber-500"
+              className="w-full rounded-lg border border-line bg-obsidian px-3.5 py-2.5 text-sm text-ink transition focus:border-gold-500"
             />
           </div>
           <button
             type="submit"
             disabled={saving}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-zinc-950 transition hover:bg-amber-400 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-gold-500 px-4 py-2.5 text-sm font-bold text-obsidian transition hover:bg-gold-400 disabled:opacity-60"
           >
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>Atualizar senha</span>

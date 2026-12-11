@@ -12,9 +12,9 @@ const AdminPanel = lazy(() => import('./pages/AdminPanel'));
 
 function PageFallback() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-950 text-zinc-400">
-      <Loader2 className="h-7 w-7 animate-spin text-amber-400" />
-      <p className="mt-3 text-xs">Carregando...</p>
+    <div className="flex min-h-screen flex-col items-center justify-center bg-obsidian text-ink-muted">
+      <Loader2 className="h-7 w-7 animate-spin text-gold-400" />
+      <p className="mt-3 font-mono text-xs uppercase tracking-wider text-ink-dim">Carregando...</p>
     </div>
   );
 }

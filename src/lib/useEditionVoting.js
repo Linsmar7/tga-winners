@@ -336,7 +336,7 @@ export function useEditionVoting({ requestedYear, user, loadingAuth }) {
     });
     setFeedback({
       type: 'info',
-      text: `🎲 Modo Caos preencheu ${pendingCats.length} categorias pendentes!`,
+      text: `Modo Caos preencheu ${pendingCats.length} categorias pendentes!`,
     });
   }, [isVotingOpen, categories, edition?.year, persistDraft]);
 

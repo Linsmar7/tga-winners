@@ -12,48 +12,59 @@ export default function CategoryToolbar({
   counts,
 }) {
   const filters = [
-    { id: 'all', label: `Todas (${counts.total})` },
-    { id: 'pending', label: `Pendentes (${counts.pending})` },
-    { id: 'complete', label: `Completas (${counts.complete})` },
-    { id: 'partial', label: `Parciais (${counts.partial})` },
-    { id: 'empty', label: `Vazias (${counts.empty})` },
+    { id: 'all', label: 'Todas', count: counts.total },
+    { id: 'pending', label: 'Pendentes', count: counts.pending },
+    { id: 'complete', label: 'Completas', count: counts.complete },
+    { id: 'partial', label: 'Parciais', count: counts.partial },
+    { id: 'empty', label: 'Vazias', count: counts.empty },
   ];
 
   return (
-    <div className="mb-4 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mb-4 flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
       <SearchInput
         value={searchQuery}
         onChange={onSearchChange}
         placeholder="Buscar categoria ou jogo..."
+        className="lg:max-w-xs"
       />
 
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex flex-wrap items-center gap-1 rounded-xl border border-zinc-800 bg-zinc-950 p-1">
-          {filters.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => onFilterModeChange(f.id)}
-              className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${
-                filterMode === f.id
-                  ? 'bg-zinc-800 text-zinc-100'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
+      <div className="flex flex-wrap items-center justify-between gap-2 lg:justify-end">
+        <div className="flex flex-wrap items-center gap-1 rounded-lg border border-line bg-stage p-1">
+          {filters.map((f) => {
+            const active = filterMode === f.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => onFilterModeChange(f.id)}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+                  active
+                    ? 'bg-elevated text-ink ring-1 ring-line-strong'
+                    : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                <span>{f.label}</span>
+                <span
+                  className={`tabular-score font-mono text-[10px] ${
+                    active ? 'text-gold-300' : 'text-ink-dim'
+                  }`}
+                >
+                  {f.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        <div className="flex items-center gap-1 rounded-xl border border-zinc-800 bg-zinc-950 p-1">
+        <div className="flex items-center gap-1 rounded-lg border border-line bg-stage p-1">
           <button
             type="button"
             onClick={() => onViewModeChange('list')}
             title="Modo Lista"
-            className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
               viewMode === 'list'
-                ? 'bg-amber-500/20 text-amber-300'
-                : 'text-zinc-400 hover:text-zinc-200'
+                ? 'bg-gold-500/18 text-gold-300 ring-1 ring-gold-500/35'
+                : 'text-ink-muted hover:text-ink'
             }`}
           >
             <List className="h-3.5 w-3.5" />
@@ -63,10 +74,10 @@ export default function CategoryToolbar({
             type="button"
             onClick={() => onViewModeChange('focus')}
             title="Modo Foco (1 categoria por vez)"
-            className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
               viewMode === 'focus'
-                ? 'bg-amber-500/20 text-amber-300'
-                : 'text-zinc-400 hover:text-zinc-200'
+                ? 'bg-gold-500/18 text-gold-300 ring-1 ring-gold-500/35'
+                : 'text-ink-muted hover:text-ink'
             }`}
           >
             <Layers className="h-3.5 w-3.5" />

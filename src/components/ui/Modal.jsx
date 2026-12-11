@@ -23,23 +23,27 @@ export default function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-obsidian/80 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className={`flex max-h-[90vh] w-full ${maxWidth} flex-col overflow-hidden rounded-t-2xl border border-zinc-800 bg-zinc-950 shadow-2xl sm:rounded-2xl`}
+        role="dialog"
+        aria-modal="true"
+        className={`animate-broadcast-in flex max-h-[90vh] w-full ${maxWidth} flex-col overflow-hidden rounded-t-xl border border-line-strong bg-stage shadow-float sm:rounded-xl`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 px-5 py-4">
-          <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-panel/60 px-5 py-4">
+          <div className="flex min-w-0 items-center gap-3">
             {Icon && (
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-400">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gold-500/35 bg-gold-500/15 text-gold-400">
                 <Icon className="h-4 w-4" />
               </span>
             )}
             <div className="min-w-0">
-              <h3 className="truncate text-sm font-bold text-zinc-100 sm:text-base">{title}</h3>
-              {subtitle && <div className="mt-0.5 text-xs text-zinc-400">{subtitle}</div>}
+              <h3 className="truncate font-display text-xl font-bold uppercase tracking-wide text-ink">
+                {title}
+              </h3>
+              {subtitle && <div className="mt-0.5 text-xs text-ink-muted">{subtitle}</div>}
             </div>
           </div>
 
@@ -49,7 +53,7 @@ export default function Modal({
               type="button"
               onClick={onClose}
               aria-label="Fechar"
-              className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-100"
+              className="rounded-lg p-1.5 text-ink-muted transition hover:bg-elevated hover:text-ink"
             >
               <X className="h-5 w-5" />
             </button>
@@ -59,7 +63,7 @@ export default function Modal({
         <div className={`flex-1 overflow-y-auto ${bodyClassName}`}>{children}</div>
 
         {footer && (
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-zinc-800 px-5 py-3.5">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-panel/40 px-5 py-3.5">
             {footer}
           </div>
         )}

@@ -7,7 +7,7 @@ import {
   TrendingUp,
   Sparkles,
   Image as ImageIcon,
-  Radio,
+  Vote,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import CountdownBadge from '../components/CountdownBadge';
@@ -116,13 +116,21 @@ export default function Ranking() {
     onWinnerUpdated: (payload) => {
       loadRanking({ silent: true });
       if (payload?.winner) {
-        showToast(`🏆 ${payload.category_name}: ${payload.winner.name} venceu!`);
+        showToast({
+          title: `${payload.category_name}: ${payload.winner.name} venceu!`,
+          subtitle: 'Classificação atualizada em tempo real.',
+          celebrate: true,
+        });
       }
     },
     onSideBetUpdated: (payload) => {
       loadRanking({ silent: true });
       if (payload?.correct_option) {
-        showToast(`🎲 ${payload.question} → ${payload.correct_option}`);
+        showToast({
+          title: `Extra apurado: ${payload.question}`,
+          subtitle: `Resultado oficial: ${payload.correct_option}`,
+          celebrate: true,
+        });
       }
     },
     onEditionUpdated: () => loadRanking({ silent: true }),
@@ -138,8 +146,13 @@ export default function Ranking() {
     setCompareState({ open: true, a: defaultA, b: defaultB });
   };
 
+  const decidedPct =
+    rankingData?.categories_count > 0
+      ? Math.round((rankingData.decided_categories_count / rankingData.categories_count) * 100)
+      : 0;
+
   return (
-    <div className="min-h-screen bg-zinc-950 pb-16 text-zinc-100">
+    <div className="min-h-screen pb-16 text-ink">
       <ConfettiCanvas burstId={confettiBurst} />
       <Navbar
         editions={editions}
@@ -149,98 +162,134 @@ export default function Ranking() {
 
       <LiveNotificationBanner banner={liveToast} />
 
-      <main className="mx-auto max-w-4xl px-4 pt-6">
+      <main className="mx-auto max-w-5xl px-4 pt-6">
         {loading ? (
           <RankingSkeleton />
         ) : error ? (
-          <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-6 text-center text-sm text-rose-300">
+          <div className="rounded-xl border border-crimson-500/35 bg-crimson-500/10 p-6 text-center text-sm text-crimson-300">
             {error}
           </div>
         ) : !edition ? (
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-8 text-center">
-            <Trophy className="mx-auto h-10 w-10 text-amber-400/70" />
-            <p className="mt-3 text-sm text-zinc-400">Nenhuma edição encontrada.</p>
+          <div className="surface-stage rounded-xl p-10 text-center">
+            <Trophy className="mx-auto h-10 w-10 text-gold-400/70" />
+            <p className="mt-3 text-sm text-ink-muted">Nenhuma edição encontrada.</p>
           </div>
         ) : (
-          <>
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
-                    Ranking <span className="text-amber-400">{edition.year}</span>
-                  </h1>
-                  <CountdownBadge edition={edition} />
-                  {sseConnected && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
-                      <Radio className="h-3 w-3 animate-pulse" />
-                      Ao vivo
-                    </span>
-                  )}
+          <div className="animate-broadcast-in">
+            {/* Broadcast Scorebug Header */}
+            <section className="surface-stage mb-6 overflow-hidden rounded-xl">
+              <div className="p-4 sm:p-5">
+                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h1 className="font-display text-3xl font-extrabold uppercase leading-none tracking-wide text-ink sm:text-4xl">
+                        Ranking <span className="text-gold-400">{edition.year}</span>
+                      </h1>
+                      <CountdownBadge edition={edition} />
+                      {sseConnected && (
+                        <span className="inline-flex items-center gap-1.5 rounded-md border border-live-500/40 bg-live-500/15 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-live-300">
+                          <span className="relative flex h-2 w-2">
+                            <span className="animate-live-ping absolute inline-flex h-full w-full rounded-full bg-live-400" />
+                            <span className="relative inline-flex h-2 w-2 rounded-full bg-live-400" />
+                          </span>
+                          <span>Ao vivo</span>
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="tabular-score mt-2.5 text-xs text-ink-muted">
+                      <strong className="font-mono text-ink">
+                        {rankingData.decided_categories_count}
+                      </strong>{' '}
+                      de{' '}
+                      <strong className="font-mono text-ink">{rankingData.categories_count}</strong>{' '}
+                      categorias apuradas
+                      {rankingData.side_bets_count > 0 && (
+                        <>
+                          {' · '}
+                          <strong className="font-mono text-ink">
+                            {rankingData.decided_side_bets_count}/{rankingData.side_bets_count}
+                          </strong>{' '}
+                          extras
+                        </>
+                      )}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {ranking.length >= 2 && (
+                      <button
+                        type="button"
+                        onClick={() => openCompareWith(null)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-obsidian px-3 py-2 text-xs font-semibold text-ink transition hover:border-gold-500/45 hover:text-gold-300"
+                      >
+                        <Swords className="h-3.5 w-3.5 text-gold-400" />
+                        <span>Comparar</span>
+                      </button>
+                    )}
+
+                    {myEntry && (
+                      <button
+                        type="button"
+                        onClick={() => setShareOpen(true)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-gold-500/40 bg-gold-500/12 px-3 py-2 text-xs font-bold text-gold-300 transition hover:bg-gold-500/20"
+                      >
+                        <ImageIcon className="h-3.5 w-3.5" />
+                        <span>Meu Card</span>
+                      </button>
+                    )}
+
+                    <Link
+                      to={`/?year=${edition.year}`}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-obsidian px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-gold-500/45 hover:text-gold-300"
+                    >
+                      <Vote className="h-3.5 w-3.5 text-ink-muted" />
+                      <span>Ver Categorias</span>
+                    </Link>
+                  </div>
                 </div>
-                <p className="mt-1 text-xs text-zinc-400">
-                  {rankingData.decided_categories_count} de {rankingData.categories_count} categorias
-                  apuradas
-                  {rankingData.side_bets_count > 0 &&
-                    ` · ${rankingData.decided_side_bets_count}/${rankingData.side_bets_count} extras`}
-                </p>
+
+                {rankingData.categories_count > 0 && (
+                  <div className="mt-4 flex items-center gap-3 border-t border-line/80 pt-3.5">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-obsidian ring-1 ring-line">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-gold-500 to-live-400 transition-all duration-500"
+                        style={{ width: `${decidedPct}%` }}
+                      />
+                    </div>
+                    <span className="tabular-score shrink-0 font-mono text-[11px] font-semibold text-ink-muted">
+                      {decidedPct}% apurado
+                    </span>
+                  </div>
+                )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                {ranking.length >= 2 && (
-                  <button
-                    type="button"
-                    onClick={() => openCompareWith(null)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs font-semibold text-zinc-200 transition hover:border-amber-500/40 hover:text-amber-300"
-                  >
-                    <Swords className="h-3.5 w-3.5 text-amber-400" />
-                    <span>Comparar</span>
-                  </button>
-                )}
-
-                {myEntry && (
-                  <button
-                    type="button"
-                    onClick={() => setShareOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20"
-                  >
-                    <ImageIcon className="h-3.5 w-3.5" />
-                    <span>Meu Card</span>
-                  </button>
-                )}
-
-                <Link
-                  to={`/?year=${edition.year}`}
-                  className="rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:border-amber-500/40 hover:text-amber-400"
-                >
-                  Ver Categorias
-                </Link>
+              {/* Integrated View Tabs */}
+              <div className="flex flex-wrap gap-1.5 border-t border-line bg-panel/45 px-4 py-2.5 sm:px-5">
+                {RANKING_TABS.map((tab) => {
+                  const Icon = tab.icon;
+                  const active = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
+                        active
+                          ? 'bg-gold-500 text-obsidian'
+                          : 'border border-transparent text-ink-muted hover:border-line hover:bg-obsidian hover:text-ink'
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
               </div>
-            </div>
-
-            <div className="mb-6 flex flex-wrap gap-1.5 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-1.5">
-              {RANKING_TABS.map((tab) => {
-                const Icon = tab.icon;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
-                      activeTab === tab.id
-                        ? 'bg-amber-500 text-zinc-950'
-                        : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100'
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+            </section>
 
             {activeTab === 'leaderboard' && (
-              <>
-                <RankingHighlights stats={stats} />
+              <div className="space-y-6">
                 <RankingPodium
                   topThree={topThree}
                   myVoterId={myEntry?.voter_id}
@@ -252,7 +301,8 @@ export default function Ranking() {
                   decidedCategoriesCount={rankingData.decided_categories_count}
                   onSelectVoter={setSelectedVoterId}
                 />
-              </>
+                <RankingHighlights stats={stats} />
+              </div>
             )}
 
             {activeTab === 'consensus' && (
@@ -273,7 +323,7 @@ export default function Ranking() {
                 currentUserId={user?.id || null}
               />
             )}
-          </>
+          </div>
         )}
       </main>
 

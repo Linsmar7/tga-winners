@@ -82,16 +82,16 @@ export default function ShareCardModal({
       icon={ImageIcon}
       title={`Card Compartilhável (${mode === 'ranking' ? 'Resultado' : 'Palpites'})`}
       maxWidth="max-w-lg"
-      bodyClassName="bg-zinc-900/40 p-4"
+      bodyClassName="bg-obsidian/80 p-4"
       footer={
         <>
           <button
             type="button"
             onClick={handleCopyImage}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:border-amber-500/40"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-obsidian px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-gold-500/45 hover:text-gold-300"
           >
             {copiedImg ? (
-              <Check className="h-3.5 w-3.5 text-emerald-400" />
+              <Check className="h-3.5 w-3.5 text-live-400" />
             ) : (
               <Copy className="h-3.5 w-3.5" />
             )}
@@ -102,7 +102,7 @@ export default function ShareCardModal({
             <button
               type="button"
               onClick={handleShare}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:border-amber-500/40"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-obsidian px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-gold-500/45 hover:text-gold-300"
             >
               <Share2 className="h-3.5 w-3.5" />
               <span>Compartilhar</span>
@@ -112,7 +112,7 @@ export default function ShareCardModal({
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-zinc-950 transition hover:bg-amber-400"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-gold-500 px-4 py-2 text-xs font-bold text-obsidian transition hover:bg-gold-400"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Baixar PNG</span>
@@ -122,7 +122,7 @@ export default function ShareCardModal({
     >
       <canvas
         ref={canvasRef}
-        className="mx-auto w-full max-w-[360px] rounded-xl border border-zinc-800 shadow-2xl"
+        className="mx-auto w-full max-w-[360px] rounded-xl border border-line-strong shadow-float"
       />
     </Modal>
   );

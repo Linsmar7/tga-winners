@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
 import PositionBadge from '../ui/PositionBadge';
+import BadgeIcon from '../ui/BadgeIcon';
 
 export default function RankingLeaderboard({
   ranking = [],
@@ -8,68 +9,88 @@ export default function RankingLeaderboard({
   decidedCategoriesCount = 0,
   onSelectVoter,
 }) {
+  const maxPoints = Math.max(1, ...ranking.map((r) => r.total_points || 0));
+
   return (
-    <section className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/70">
-      <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3 sm:px-5">
-        <h2 className="text-sm font-semibold text-zinc-200">
-          Classificação Geral ({ranking.length})
+    <section className="surface-stage overflow-hidden rounded-xl">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-panel/55 px-4 py-3 sm:px-5">
+        <h2 className="font-display text-lg font-bold uppercase tracking-wide text-ink">
+          Classificação Geral{' '}
+          <span className="tabular-score font-mono text-sm text-gold-400">({ranking.length})</span>
         </h2>
-        <span className="text-[11px] text-zinc-500">Clique em um amigo para ver os palpites</span>
+        <span className="text-xs text-ink-dim">Clique em um amigo para ver os palpites</span>
       </div>
 
       {ranking.length === 0 ? (
-        <div className="p-8 text-center text-sm text-zinc-500">
+        <div className="p-10 text-center text-sm text-ink-muted">
           Nenhum palpite registrado nesta edição ainda.
         </div>
       ) : (
-        <div className="divide-y divide-zinc-800/80">
+        <div className="divide-y divide-line/80">
           {ranking.map((entry) => {
             const isMe = myVoterId === entry.voter_id;
+            const barWidth = entry.total_points > 0 ? Math.max(4, Math.round((entry.total_points / maxPoints) * 100)) : 0;
+
             return (
               <button
                 key={entry.voter_id}
                 type="button"
                 onClick={() => onSelectVoter(entry.voter_id)}
-                className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-zinc-800/40 sm:px-5 ${
-                  isMe ? 'bg-amber-500/10 ring-1 ring-inset ring-amber-500/35' : ''
+                className={`group flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition hover:bg-panel/60 sm:px-5 ${
+                  isMe ? 'bg-gold-500/10 ring-1 ring-inset ring-gold-500/35' : ''
                 }`}
               >
-                <div className="flex min-w-0 items-center gap-3">
+                <div className="flex min-w-0 flex-1 items-center gap-3.5">
                   <PositionBadge position={entry.position} />
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <p className="truncate text-sm font-semibold text-zinc-100">
+                      <p className="truncate text-sm font-bold text-ink transition group-hover:text-gold-300">
                         {entry.nickname}
                       </p>
                       {isMe && (
-                        <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-300 ring-1 ring-amber-500/30">
+                        <span className="rounded-md border border-gold-500/40 bg-gold-500/15 px-1.5 py-0.5 text-[10px] font-bold text-gold-300">
                           Você
                         </span>
                       )}
                       {(entry.badges || []).map((b) => (
-                        <span
-                          key={b.id}
-                          title={b.label}
-                          className="rounded-md bg-zinc-800/90 px-1.5 py-0.5 text-[10px] text-zinc-200"
-                        >
-                          {b.icon}
-                        </span>
+                        <BadgeIcon key={b.id} badge={b} />
                       ))}
                     </div>
-                    <p className="text-xs text-zinc-400">
-                      {entry.will_win_hits} Vai Ganhar
-                      {entry.want_win_bonus_hits > 0 && ` · ${entry.want_win_bonus_hits} Zebra`}
-                      {entry.side_bet_hits > 0 && ` · ${entry.side_bet_hits} Extra`}
-                      {decidedCategoriesCount > 0 && ` · ${entry.accuracy_pct}%`}
-                    </p>
+
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-muted">
+                      <span className="tabular-score">
+                        {entry.will_win_hits} Vai Ganhar
+                        {entry.want_win_bonus_hits > 0 && ` · ${entry.want_win_bonus_hits} Zebra`}
+                        {entry.side_bet_hits > 0 && ` · ${entry.side_bet_hits} Extra`}
+                        {decidedCategoriesCount > 0 && ` · ${entry.accuracy_pct}%`}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2">
-                  <span className="rounded-lg bg-zinc-950 px-2.5 py-1 text-sm font-bold text-amber-400 ring-1 ring-zinc-800">
-                    {entry.total_points} pts
-                  </span>
-                  <ChevronRight className="h-4 w-4 text-zinc-600" />
+                <div className="flex shrink-0 items-center gap-3">
+                  {/* Inline relative score bar on desktop */}
+                  <div className="hidden w-24 sm:block">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-obsidian ring-1 ring-line">
+                      <div
+                        className={`h-full rounded-full ${
+                          entry.position === 1 ? 'bg-gold-500' : 'bg-signal-400/80'
+                        }`}
+                        style={{ width: `${barWidth}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="tabular-score flex min-w-[74px] items-baseline justify-end gap-1 rounded-lg border border-line bg-obsidian px-2.5 py-1">
+                    <span className="font-display text-xl font-extrabold leading-none text-gold-300">
+                      {entry.total_points}
+                    </span>
+                    <span className="font-mono text-[10px] font-semibold uppercase text-ink-dim">
+                      pts
+                    </span>
+                  </div>
+
+                  <ChevronRight className="h-4 w-4 text-ink-dim transition group-hover:translate-x-0.5 group-hover:text-gold-400" />
                 </div>
               </button>
             );

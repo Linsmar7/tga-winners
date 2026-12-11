@@ -86,9 +86,9 @@ export default function Home() {
       showLiveBanner({
         title: `${payload.category_name}: ${payload.winner.name} venceu!`,
         subtitle: hitWill
-          ? `🎉 Você cravou (+${payload.points_weight || 5} pts)!`
+          ? `Você cravou (+${payload.points_weight || 5} pts)!`
           : hitBonus
-            ? '🔥 Você acertou a Zebra (+1 pt)!'
+            ? 'Você acertou a Zebra (+1 pt)!'
             : 'Placar atualizado ao vivo.',
         celebrate: hitWill || hitBonus,
       });
@@ -102,7 +102,7 @@ export default function Home() {
       showLiveBanner({
         title: `Extra apurado: ${payload.question}`,
         subtitle: hit
-          ? `🎲 Você acertou "${payload.correct_option}" (+${payload.points} pts)!`
+          ? `Você acertou "${payload.correct_option}" (+${payload.points} pts)!`
           : `Resultado oficial: ${payload.correct_option}`,
         celebrate: hit,
       });
@@ -185,7 +185,7 @@ export default function Home() {
   const filledSideBetsCount = sideBets.filter((sb) => Boolean(sideBetVotesMap[sb.id])).length;
 
   return (
-    <div className="min-h-screen bg-zinc-950 pb-36 text-zinc-100">
+    <div className="min-h-screen pb-36 text-ink">
       <ConfettiCanvas burstId={confettiBurst} />
       <Navbar
         editions={editions}
@@ -195,25 +195,29 @@ export default function Home() {
 
       <LiveNotificationBanner banner={liveBanner} />
 
-      <main className="mx-auto max-w-4xl px-4 pt-6">
+      <main className="mx-auto max-w-5xl px-4 pt-6">
         {loading ? (
           <HomeSkeleton />
         ) : !edition ? (
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-8 text-center">
-            <Trophy className="mx-auto h-10 w-10 text-amber-400/70" />
-            <h1 className="mt-3 text-lg font-bold text-zinc-100">Nenhuma edição cadastrada</h1>
-            <p className="mt-1 text-sm text-zinc-400">
-              Configure a primeira edição no painel administrativo.
+          <div className="surface-stage rounded-xl p-10 text-center">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-gold-500/35 bg-gold-500/15 text-gold-400">
+              <Trophy className="h-6 w-6" />
+            </span>
+            <h1 className="mt-4 font-display text-2xl font-extrabold uppercase tracking-wide text-ink">
+              Nenhuma edição cadastrada
+            </h1>
+            <p className="mx-auto mt-1.5 max-w-md text-sm text-ink-muted">
+              Configure a primeira edição do bolão no painel administrativo para liberar os palpites.
             </p>
             <Link
               to="/admin"
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-amber-400"
+              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-gold-500 px-5 py-2.5 text-sm font-bold text-obsidian transition hover:bg-gold-400"
             >
               Ir para Admin
             </Link>
           </div>
         ) : (
-          <>
+          <div className="animate-broadcast-in">
             <EditionHeader
               edition={edition}
               summary={summary}
@@ -242,19 +246,21 @@ export default function Home() {
                 />
 
                 {existingVoter && (
-                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-2.5 text-xs text-amber-200">
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gold-500/25 bg-gold-500/10 px-4 py-2.5 text-xs text-gold-300">
                     <span className="flex items-center gap-2">
-                      <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
-                      Palpites carregados para <strong>{existingVoter.nickname}</strong>.
-                      {isVotingOpen
-                        ? ' Clique duplo em um indicado marca Vai Ganhar + Quero.'
-                        : ' Votação travada.'}
+                      <Sparkles className="h-4 w-4 shrink-0 text-gold-400" />
+                      <span>
+                        Palpites carregados para <strong className="text-ink">{existingVoter.nickname}</strong>.
+                        {isVotingOpen
+                          ? ' Clique duplo em um indicado marca Vai Ganhar + Quero.'
+                          : ' Votação travada para esta edição.'}
+                      </span>
                     </span>
                   </div>
                 )}
 
                 {visibleCategories.length === 0 ? (
-                  <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-8 text-center text-sm text-zinc-400">
+                  <div className="surface-stage rounded-xl p-10 text-center text-sm text-ink-muted">
                     {searchQuery
                       ? 'Nenhuma categoria ou indicado corresponde à sua busca.'
                       : filterMode === 'pending'
@@ -296,7 +302,7 @@ export default function Home() {
                 onSelectOption={selectSideBet}
               />
             )}
-          </>
+          </div>
         )}
       </main>
 

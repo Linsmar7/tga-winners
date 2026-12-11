@@ -15,7 +15,7 @@ export default function WinnersTab({
 
   if (!currentEdition) {
     return (
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-8 text-center text-sm text-zinc-400">
+      <div className="surface-stage rounded-xl p-10 text-center text-sm text-ink-muted">
         Nenhuma edição selecionada.
       </div>
     );
@@ -66,23 +66,26 @@ export default function WinnersTab({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4">
+      <div className="surface-stage flex flex-wrap items-center justify-between gap-3 rounded-xl p-4 sm:p-5">
         <div>
-          <h2 className="text-sm font-bold text-zinc-100">
-            Apuração TGA {currentEdition.year} (Ao Vivo via SSE)
+          <h2 className="font-display text-xl font-bold uppercase tracking-wide text-ink">
+            Apuração TGA <span className="text-gold-400">{currentEdition.year}</span> (Ao Vivo via
+            SSE)
           </h2>
-          <p className="text-xs text-zinc-400">
-            {decidedCount}/{categories.length} categorias com vencedor definido
+          <p className="tabular-score mt-0.5 text-xs text-ink-muted">
+            <strong className="font-mono text-ink">{decidedCount}</strong>/
+            <strong className="font-mono text-ink">{categories.length}</strong> categorias com
+            vencedor definido
           </p>
         </div>
 
         <button
           type="button"
           onClick={handleToggleFinished}
-          className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
+          className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-bold transition ${
             currentEdition.is_finished
-              ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-              : 'border-zinc-700 bg-zinc-950 text-zinc-300 hover:border-amber-500/50'
+              ? 'border-live-500/45 bg-live-500/15 text-live-300'
+              : 'border-line-strong bg-obsidian text-ink hover:border-gold-500/50 hover:text-gold-300'
           }`}
         >
           <Check className="h-3.5 w-3.5" />
@@ -100,7 +103,7 @@ export default function WinnersTab({
           className="min-w-[220px]"
         />
 
-        <div className="flex items-center gap-1 rounded-xl border border-zinc-800 bg-zinc-950 p-1">
+        <div className="flex items-center gap-1 rounded-lg border border-line bg-stage p-1">
           {[
             { id: 'all', label: `Todas (${categories.length})` },
             { id: 'pending', label: `Faltam (${categories.length - decidedCount})` },
@@ -110,10 +113,10 @@ export default function WinnersTab({
               key={opt.id}
               type="button"
               onClick={() => setStatusFilter(opt.id)}
-              className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+              className={`tabular-score rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                 statusFilter === opt.id
-                  ? 'bg-zinc-800 text-zinc-100'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  ? 'bg-elevated text-ink ring-1 ring-line-strong'
+                  : 'text-ink-muted hover:text-ink'
               }`}
             >
               {opt.label}
@@ -123,32 +126,34 @@ export default function WinnersTab({
       </div>
 
       {visibleCategories.length === 0 ? (
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-8 text-center text-sm text-zinc-500">
+        <div className="surface-stage rounded-xl p-10 text-center text-sm text-ink-muted">
           Nenhuma categoria corresponde ao filtro.
         </div>
       ) : (
         visibleCategories.map((cat) => (
-          <div
-            key={cat.id}
-            className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4"
-          >
+          <div key={cat.id} className="surface-stage rounded-xl p-4">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-zinc-100">{cat.name}</h3>
-              <span className="text-[11px] text-zinc-500">+{cat.points_weight || 5} pts</span>
+              <h3 className="font-display text-lg font-bold uppercase tracking-wide text-ink">
+                {cat.name}
+              </h3>
+              <span className="tabular-score font-mono text-[11px] font-bold text-gold-300">
+                +{cat.points_weight || 5} pts
+              </span>
             </div>
             {cat.nominees.length === 0 ? (
-              <p className="text-xs text-zinc-500">Sem indicados cadastrados.</p>
+              <p className="text-xs text-ink-dim">Sem indicados cadastrados.</p>
             ) : (
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
                 {cat.nominees.map((nom) => (
                   <button
                     key={nom.id}
                     type="button"
+                    aria-pressed={Boolean(nom.is_winner)}
                     onClick={() => handleSetWinner(cat.id, nom.is_winner ? null : nom.id)}
-                    className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left text-xs font-medium transition ${
+                    className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-left text-xs font-semibold transition ${
                       nom.is_winner
-                        ? 'border-amber-500 bg-amber-500 font-bold text-zinc-950'
-                        : 'border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-amber-500/40'
+                        ? 'border-gold-400 bg-gold-500 font-bold text-obsidian shadow-sm'
+                        : 'border-line bg-obsidian text-ink-muted hover:border-gold-500/45 hover:text-ink'
                     }`}
                   >
                     <span className="truncate">{nom.name}</span>

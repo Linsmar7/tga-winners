@@ -41,35 +41,36 @@ export default function VotersTab({
 
   return (
     <div className="space-y-6">
-      {/* Participantes desta edição */}
-      <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/70">
-        <div className="border-b border-zinc-800 px-4 py-3">
-          <h2 className="text-sm font-bold text-zinc-100">
-            Palpites desta Edição ({voters.length})
+      <div className="surface-stage overflow-hidden rounded-xl">
+        <div className="border-b border-line bg-panel/55 px-4 py-3 sm:px-5">
+          <h2 className="font-display text-lg font-bold uppercase tracking-wide text-ink">
+            Palpites desta Edição{' '}
+            <span className="tabular-score font-mono text-sm text-gold-400">({voters.length})</span>
           </h2>
         </div>
 
         {voters.length === 0 ? (
-          <div className="p-8 text-center text-sm text-zinc-500">
+          <div className="p-10 text-center text-sm text-ink-muted">
             Nenhum participante registrou palpites nesta edição ainda.
           </div>
         ) : (
-          <div className="divide-y divide-zinc-800">
+          <div className="divide-y divide-line/80">
             {voters.map((v) => (
               <div
                 key={v.id}
-                className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
+                className="flex items-center justify-between gap-3 px-4 py-3 text-sm sm:px-5"
               >
                 <div>
-                  <p className="font-semibold text-zinc-100">{v.nickname}</p>
-                  <p className="text-xs text-zinc-500">
+                  <p className="font-bold text-ink">{v.nickname}</p>
+                  <p className="font-mono text-[11px] text-ink-dim">
                     Atualizado em {new Date(v.updated_at).toLocaleString('pt-BR')}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleDeleteVoter(v.id, v.nickname)}
-                  className="rounded-lg border border-zinc-800 p-2 text-zinc-400 hover:border-rose-500/40 hover:text-rose-400"
+                  aria-label={`Remover ${v.nickname}`}
+                  className="rounded-lg border border-line bg-obsidian p-2 text-ink-muted transition hover:border-crimson-500/45 hover:text-crimson-300"
                   title="Remover participante da edição"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -80,33 +81,33 @@ export default function VotersTab({
         )}
       </div>
 
-      {/* Contas de Usuários (Reset de Senha) */}
-      <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/70">
-        <div className="border-b border-zinc-800 px-4 py-3">
-          <h2 className="text-sm font-bold text-zinc-100">
-            Contas Cadastradas ({users.length})
+      <div className="surface-stage overflow-hidden rounded-xl">
+        <div className="border-b border-line bg-panel/55 px-4 py-3 sm:px-5">
+          <h2 className="font-display text-lg font-bold uppercase tracking-wide text-ink">
+            Contas Cadastradas{' '}
+            <span className="tabular-score font-mono text-sm text-gold-400">({users.length})</span>
           </h2>
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-ink-muted">
             Redefina a senha de um amigo caso ele esqueça o acesso
           </p>
         </div>
 
         {users.length === 0 ? (
-          <div className="p-8 text-center text-sm text-zinc-500">
+          <div className="p-10 text-center text-sm text-ink-muted">
             Nenhuma conta cadastrada ainda.
           </div>
         ) : (
-          <div className="divide-y divide-zinc-800">
+          <div className="divide-y divide-line/80">
             {users.map((u) => {
               const isResetting = resetTarget?.id === u.id;
               return (
                 <div
                   key={u.id}
-                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm sm:px-5"
                 >
                   <div>
-                    <p className="font-semibold text-zinc-100">{u.username}</p>
-                    <p className="text-xs text-zinc-500">
+                    <p className="font-bold text-ink">{u.username}</p>
+                    <p className="font-mono text-[11px] text-ink-dim">
                       Criado em {new Date(u.created_at).toLocaleDateString('pt-BR')}
                     </p>
                   </div>
@@ -120,11 +121,11 @@ export default function VotersTab({
                         placeholder="Nova senha (min 4)"
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
-                        className="w-40 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-100 outline-none focus:border-amber-500"
+                        className="w-40 rounded-lg border border-line-strong bg-obsidian px-2.5 py-1.5 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
                       />
                       <button
                         type="submit"
-                        className="rounded-lg bg-amber-500 p-1.5 text-zinc-950 hover:bg-amber-400"
+                        className="rounded-lg bg-gold-500 p-1.5 text-obsidian hover:bg-gold-400"
                         title="Confirmar nova senha"
                       >
                         <Check className="h-3.5 w-3.5" />
@@ -135,7 +136,7 @@ export default function VotersTab({
                           setResetTarget(null);
                           setNewPassword('');
                         }}
-                        className="rounded-lg border border-zinc-700 p-1.5 text-zinc-400"
+                        className="rounded-lg border border-line-strong p-1.5 text-ink-muted hover:text-ink"
                         title="Cancelar"
                       >
                         <X className="h-3.5 w-3.5" />
@@ -148,7 +149,7 @@ export default function VotersTab({
                         setResetTarget({ id: u.id, username: u.username });
                         setNewPassword('');
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-amber-500/40 hover:text-amber-300"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-obsidian px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:border-gold-500/45 hover:text-gold-300"
                     >
                       <KeyRound className="h-3.5 w-3.5" />
                       <span>Resetar senha</span>

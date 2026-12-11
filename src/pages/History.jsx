@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, ChevronUp, Crown, Loader2, Medal, Trophy } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronUp, Crown, Loader2, Medal, Trophy } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import PositionBadge from '../components/ui/PositionBadge';
 import { apiFetch } from '../lib/api';
@@ -24,45 +24,72 @@ export default function History() {
 
   const championsByYear = data?.champions_by_year || [];
   const leaderboard = data?.leaderboard || [];
+  const maxPoints = Math.max(1, ...leaderboard.map((p) => p.total_points || 0));
 
   return (
-    <div className="min-h-screen bg-zinc-950 pb-16 text-zinc-100">
+    <div className="min-h-screen pb-16 text-ink">
       <Navbar editions={data?.editions || []} />
 
-      <main className="mx-auto max-w-4xl px-4 pt-6">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400 ring-1 ring-amber-500/30">
+      <main className="mx-auto max-w-5xl px-4 pt-6">
+        {/* Broadcast Header Band */}
+        <section className="surface-stage mb-6 rounded-xl p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gold-500/40 bg-gold-500/15 text-gold-400">
                 <Crown className="h-5 w-5" />
               </span>
-              <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
-                Hall da <span className="text-amber-400">Fama</span>
-              </h1>
+              <div>
+                <h1 className="font-display text-3xl font-extrabold uppercase leading-none tracking-wide text-ink sm:text-4xl">
+                  Hall da <span className="text-gold-400">Fama</span>
+                </h1>
+                <p className="mt-1.5 text-xs text-ink-muted">
+                  Campeões de cada edição e ranking histórico acumulado de todos os anos
+                </p>
+              </div>
             </div>
-            <p className="mt-1 text-xs text-zinc-400">
-              Campeões de cada edição e ranking histórico acumulado de todos os anos
-            </p>
+
+            {!loading && !error && (
+              <div className="tabular-score flex items-center gap-3 font-mono text-xs text-ink-muted">
+                <div className="rounded-lg border border-line bg-obsidian px-3 py-2 text-center">
+                  <span className="block font-display text-xl font-extrabold leading-none text-gold-400">
+                    {championsByYear.length}
+                  </span>
+                  <span className="mt-0.5 block text-[10px] uppercase text-ink-dim">Edições</span>
+                </div>
+                <div className="rounded-lg border border-line bg-obsidian px-3 py-2 text-center">
+                  <span className="block font-display text-xl font-extrabold leading-none text-ink">
+                    {leaderboard.length}
+                  </span>
+                  <span className="mt-0.5 block text-[10px] uppercase text-ink-dim">Jogadores</span>
+                </div>
+              </div>
+            )}
           </div>
-        </div>
+        </section>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20 text-zinc-400">
-            <Loader2 className="h-7 w-7 animate-spin text-amber-400" />
-            <p className="mt-3 text-xs">Carregando histórico...</p>
+          <div className="flex flex-col items-center justify-center py-20 text-ink-muted">
+            <Loader2 className="h-7 w-7 animate-spin text-gold-400" />
+            <p className="mt-3 font-mono text-xs uppercase tracking-wider text-ink-dim">
+              Carregando histórico...
+            </p>
           </div>
         ) : error ? (
-          <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-6 text-center text-sm text-rose-300">
+          <div className="rounded-xl border border-crimson-500/35 bg-crimson-500/10 p-6 text-center text-sm text-crimson-300">
             {error}
           </div>
         ) : (
-          <div className="space-y-6">
+          <div className="animate-broadcast-in space-y-6">
+            {/* Yearly Champions Plaques */}
             <section>
-              <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-zinc-400">
-                Campeões por Edição
-              </h2>
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="font-display text-lg font-bold uppercase tracking-wide text-ink">
+                  Campeões por Edição
+                </h2>
+              </div>
+
               {championsByYear.length === 0 ? (
-                <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-8 text-center text-sm text-zinc-500">
+                <div className="surface-stage rounded-xl p-10 text-center text-sm text-ink-muted">
                   Nenhuma edição registrada ainda.
                 </div>
               ) : (
@@ -71,36 +98,51 @@ export default function History() {
                     <Link
                       key={ed.edition_id}
                       to={`/ranking?year=${ed.year}`}
-                      className="group rounded-2xl border border-zinc-800 bg-zinc-900/70 p-4 transition hover:border-amber-500/40"
+                      className="surface-stage group flex flex-col justify-between rounded-xl p-4 transition hover:border-gold-500/55"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-base font-black text-amber-400">TGA {ed.year}</span>
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                            ed.is_finished
-                              ? 'bg-emerald-500/15 text-emerald-400'
-                              : 'bg-zinc-800 text-zinc-400'
-                          }`}
-                        >
-                          {ed.is_finished ? 'Finalizada' : 'Em andamento'}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-display text-2xl font-extrabold uppercase tracking-wide text-gold-400">
+                          TGA {ed.year}
                         </span>
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${
+                              ed.is_finished
+                                ? 'border border-live-500/35 bg-live-500/15 text-live-300'
+                                : 'border border-line bg-obsidian text-ink-dim'
+                            }`}
+                          >
+                            {ed.is_finished ? 'Finalizada' : 'Em andamento'}
+                          </span>
+                          <ArrowUpRight className="h-4 w-4 text-ink-dim transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-gold-400" />
+                        </div>
                       </div>
 
                       {ed.champions.length > 0 ? (
-                        <div className="mt-3">
-                          <div className="flex items-center gap-1.5 text-sm font-bold text-zinc-100">
-                            <Trophy className="h-4 w-4 shrink-0 text-amber-400" />
-                            <span className="truncate">
-                              {ed.champions.map((c) => c.nickname).join(' & ')}
+                        <div className="mt-4 flex items-end justify-between gap-2 border-t border-line/80 pt-3">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 text-sm font-bold text-ink transition group-hover:text-gold-300">
+                              <Trophy className="h-4 w-4 shrink-0 text-gold-400" />
+                              <span className="truncate">
+                                {ed.champions.map((c) => c.nickname).join(' & ')}
+                              </span>
+                            </div>
+                            <p className="tabular-score mt-0.5 text-xs text-ink-muted">
+                              {ed.champions[0].will_win_hits} acertos · {ed.voters_count}{' '}
+                              participantes
+                            </p>
+                          </div>
+                          <div className="tabular-score shrink-0 text-right">
+                            <span className="font-display text-2xl font-extrabold leading-none text-ink">
+                              {ed.champions[0].total_points}
+                            </span>
+                            <span className="ml-1 font-mono text-[10px] uppercase text-ink-dim">
+                              pts
                             </span>
                           </div>
-                          <p className="mt-0.5 text-xs text-zinc-400">
-                            {ed.champions[0].total_points} pts · {ed.champions[0].will_win_hits}{' '}
-                            acertos
-                          </p>
                         </div>
                       ) : (
-                        <p className="mt-3 text-xs text-zinc-500">
+                        <p className="mt-4 border-t border-line/80 pt-3 text-xs text-ink-dim">
                           Aguardando apuração ({ed.voters_count} participantes)
                         </p>
                       )}
@@ -110,56 +152,65 @@ export default function History() {
               )}
             </section>
 
-            <section className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/70">
-              <div className="border-b border-zinc-800 px-5 py-3.5">
-                <h2 className="text-sm font-bold text-zinc-100">
-                  Ranking Geral Acumulado ({leaderboard.length})
+            {/* All-Time Cumulative Standings */}
+            <section className="surface-stage overflow-hidden rounded-xl">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-panel/55 px-4 py-3 sm:px-5">
+                <h2 className="font-display text-lg font-bold uppercase tracking-wide text-ink">
+                  Ranking Geral Acumulado{' '}
+                  <span className="tabular-score font-mono text-sm text-gold-400">
+                    ({leaderboard.length})
+                  </span>
                 </h2>
-                <p className="text-[11px] text-zinc-400">
+                <span className="text-xs text-ink-dim">
                   Clique em um jogador para ver o desempenho ano a ano
-                </p>
+                </span>
               </div>
 
               {leaderboard.length === 0 ? (
-                <div className="p-8 text-center text-sm text-zinc-500">
+                <div className="p-10 text-center text-sm text-ink-muted">
                   Nenhum participante registrado ainda.
                 </div>
               ) : (
-                <div className="divide-y divide-zinc-800/80">
+                <div className="divide-y divide-line/80">
                   {leaderboard.map((player) => {
                     const isExpanded = expandedKey === player.key;
                     const isMe = isUserEntry(player, user);
+                    const barWidth =
+                      player.total_points > 0
+                        ? Math.max(4, Math.round((player.total_points / maxPoints) * 100))
+                        : 0;
 
                     return (
                       <div key={player.key}>
                         <button
                           type="button"
                           onClick={() => setExpandedKey(isExpanded ? null : player.key)}
-                          className={`flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition hover:bg-zinc-800/40 sm:px-5 ${
-                            isMe ? 'bg-amber-500/10' : ''
+                          aria-expanded={isExpanded}
+                          className={`group flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition hover:bg-panel/60 sm:px-5 ${
+                            isMe ? 'bg-gold-500/10 ring-1 ring-inset ring-gold-500/35' : ''
                           }`}
                         >
-                          <div className="flex min-w-0 items-center gap-3">
+                          <div className="flex min-w-0 flex-1 items-center gap-3.5">
                             <PositionBadge position={player.position} />
 
-                            <div className="min-w-0">
+                            <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="truncate text-sm font-bold text-zinc-100">
+                                <span className="truncate text-sm font-bold text-ink transition group-hover:text-gold-300">
                                   {player.nickname}
                                 </span>
                                 {player.titles > 0 && (
-                                  <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+                                  <span className="inline-flex items-center gap-1 rounded-md border border-gold-500/35 bg-gold-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-gold-300">
                                     <Crown className="h-3 w-3" />
-                                    {player.titles}× campeão
+                                    <span>{player.titles}× campeão</span>
                                   </span>
                                 )}
                                 {isMe && (
-                                  <span className="rounded-full bg-zinc-800 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
+                                  <span className="rounded-md border border-gold-500/40 bg-gold-500/15 px-1.5 py-0.5 text-[10px] font-bold text-gold-300">
                                     Você
                                   </span>
                                 )}
                               </div>
-                              <p className="text-xs text-zinc-400">
+                              <p className="tabular-score mt-0.5 text-xs text-ink-muted">
                                 {player.editions_played}{' '}
                                 {player.editions_played === 1 ? 'edição' : 'edições'} ·{' '}
                                 {player.podiums} pódios · média {player.avg_accuracy_pct}%
@@ -167,41 +218,64 @@ export default function History() {
                             </div>
                           </div>
 
-                          <div className="flex shrink-0 items-center gap-2">
-                            <span className="rounded-lg bg-zinc-950 px-2.5 py-1 text-sm font-bold text-amber-400 ring-1 ring-zinc-800">
-                              {player.total_points} pts
-                            </span>
+                          <div className="flex shrink-0 items-center gap-3">
+                            <div className="hidden w-24 sm:block">
+                              <div className="h-1.5 w-full overflow-hidden rounded-full bg-obsidian ring-1 ring-line">
+                                <div
+                                  className={`h-full rounded-full ${
+                                    player.position === 1 ? 'bg-gold-500' : 'bg-signal-400/80'
+                                  }`}
+                                  style={{ width: `${barWidth}%` }}
+                                />
+                              </div>
+                            </div>
+
+                            <div className="tabular-score flex min-w-[76px] items-baseline justify-end gap-1 rounded-lg border border-line bg-obsidian px-2.5 py-1">
+                              <span className="font-display text-xl font-extrabold leading-none text-gold-300">
+                                {player.total_points}
+                              </span>
+                              <span className="font-mono text-[10px] font-semibold uppercase text-ink-dim">
+                                pts
+                              </span>
+                            </div>
+
                             {isExpanded ? (
-                              <ChevronUp className="h-4 w-4 text-zinc-500" />
+                              <ChevronUp className="h-4 w-4 text-gold-400" />
                             ) : (
-                              <ChevronDown className="h-4 w-4 text-zinc-500" />
+                              <ChevronDown className="h-4 w-4 text-ink-dim" />
                             )}
                           </div>
                         </button>
 
                         {isExpanded && (
-                          <div className="border-t border-zinc-800/70 bg-zinc-950/60 px-5 py-3">
+                          <div className="border-t border-line bg-obsidian/70 px-4 py-3.5 sm:px-5">
                             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                               {player.editions.map((ed) => (
                                 <Link
                                   key={ed.year}
                                   to={`/ranking?year=${ed.year}`}
-                                  className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/70 px-3.5 py-2.5 text-xs transition hover:border-amber-500/40"
+                                  className="flex items-center justify-between rounded-lg border border-line bg-stage px-3.5 py-2.5 text-xs transition hover:border-gold-500/45"
                                 >
                                   <div>
-                                    <span className="font-bold text-zinc-100">
-                                      TGA {ed.year} {ed.hit_goty ? '👑' : ''}
+                                    <span className="inline-flex items-center gap-1.5 font-display text-base font-bold uppercase tracking-wide text-ink">
+                                      <span>TGA {ed.year}</span>
+                                      {ed.hit_goty && (
+                                        <Crown
+                                          title="Cravou o GOTY"
+                                          className="h-3.5 w-3.5 text-gold-400"
+                                        />
+                                      )}
                                     </span>
-                                    <p className="text-[11px] text-zinc-400">
+                                    <p className="tabular-score text-[11px] text-ink-muted">
                                       {ed.will_win_hits} acertos · {ed.accuracy_pct}%
                                     </p>
                                   </div>
-                                  <div className="text-right">
-                                    <span className="inline-flex items-center gap-1 font-bold text-amber-400">
+                                  <div className="tabular-score text-right">
+                                    <span className="inline-flex items-center gap-1 font-mono font-bold text-gold-400">
                                       {ed.position && <Medal className="h-3.5 w-3.5" />}
                                       {ed.position ? `#${ed.position}` : '—'}
                                     </span>
-                                    <span className="block text-[11px] text-zinc-300">
+                                    <span className="block font-mono text-[11px] text-ink">
                                       {ed.total_points} pts
                                     </span>
                                   </div>

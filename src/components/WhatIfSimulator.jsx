@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, Loader2, Minus, RotateCcw, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowUp, Dices, Loader2, Minus, RotateCcw, Sparkles } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { computeSimulatedRanking } from '../lib/simulation';
 import PositionBadge from './ui/PositionBadge';
@@ -63,14 +63,14 @@ export default function WhatIfSimulator({ year, currentRanking = [], currentUser
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="h-6 w-6 animate-spin text-amber-400" />
+        <Loader2 className="h-6 w-6 animate-spin text-gold-400" />
       </div>
     );
   }
 
   if (pendingCategories.length === 0 && pendingSideBets.length === 0) {
     return (
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-8 text-center text-sm text-zinc-400">
+      <div className="surface-stage rounded-xl p-10 text-center text-sm text-ink-muted">
         Todas as categorias desta edição já foram apuradas! Não há mais cenários pendentes para
         simular.
       </div>
@@ -80,12 +80,13 @@ export default function WhatIfSimulator({ year, currentRanking = [], currentUser
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
       <div className="space-y-3 lg:col-span-7">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-500/20 bg-amber-500/5 px-4 py-3">
-          <div className="flex items-center gap-2 text-xs text-amber-200">
-            <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gold-500/30 bg-gold-500/10 px-4 py-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-gold-300">
+            <Sparkles className="h-4 w-4 shrink-0 text-gold-400" />
             <span>
-              Clique nos vencedores hipotéticos ({selectedCount} simulados) para ver quem leva o
-              bolão!
+              Clique nos vencedores hipotéticos (
+              <strong className="tabular-score font-mono text-ink">{selectedCount}</strong>{' '}
+              simulados) para projetar quem leva o bolão.
             </span>
           </div>
           {selectedCount > 0 && (
@@ -95,7 +96,7 @@ export default function WhatIfSimulator({ year, currentRanking = [], currentUser
                 setHypWinners({});
                 setHypSideBets({});
               }}
-              className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-xs font-semibold text-zinc-300 hover:text-zinc-100"
+              className="inline-flex items-center gap-1 rounded-lg border border-line-strong bg-obsidian px-2.5 py-1 text-xs font-semibold text-ink transition hover:border-gold-500/45 hover:text-gold-300"
             >
               <RotateCcw className="h-3 w-3" />
               <span>Limpar</span>
@@ -104,13 +105,14 @@ export default function WhatIfSimulator({ year, currentRanking = [], currentUser
         </div>
 
         {pendingCategories.map((cat) => (
-          <div
-            key={cat.id}
-            className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3.5"
-          >
-            <div className="mb-2 flex items-center justify-between">
-              <h4 className="text-xs font-bold text-zinc-200">{cat.name}</h4>
-              <span className="text-[10px] text-zinc-500">+{cat.points_weight} pts</span>
+          <div key={cat.id} className="surface-stage rounded-xl p-4">
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <h4 className="font-display text-base font-bold uppercase tracking-wide text-ink">
+                {cat.name}
+              </h4>
+              <span className="tabular-score font-mono text-[11px] font-bold text-gold-300">
+                +{cat.points_weight} pts
+              </span>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {cat.nominees.map((nom) => {
@@ -119,16 +121,17 @@ export default function WhatIfSimulator({ year, currentRanking = [], currentUser
                   <button
                     key={nom.id}
                     type="button"
+                    aria-pressed={selected}
                     onClick={() =>
                       setHypWinners((prev) => ({
                         ...prev,
                         [cat.id]: selected ? null : nom.id,
                       }))
                     }
-                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
                       selected
-                        ? 'border-amber-500 bg-amber-500 font-bold text-zinc-950'
-                        : 'border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-amber-500/40'
+                        ? 'border-gold-400 bg-gold-500 font-bold text-obsidian'
+                        : 'border-line bg-obsidian text-ink-muted hover:border-gold-500/45 hover:text-ink'
                     }`}
                   >
                     {nom.name}
@@ -140,13 +143,15 @@ export default function WhatIfSimulator({ year, currentRanking = [], currentUser
         ))}
 
         {pendingSideBets.map((sb) => (
-          <div
-            key={sb.id}
-            className="rounded-2xl border border-zinc-800 bg-zinc-900/70 p-3.5"
-          >
-            <div className="mb-2 flex items-center justify-between">
-              <h4 className="text-xs font-bold text-zinc-200">🎲 {sb.question}</h4>
-              <span className="text-[10px] text-zinc-500">+{sb.points} pts</span>
+          <div key={sb.id} className="surface-stage rounded-xl p-4">
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <h4 className="flex items-center gap-1.5 text-xs font-bold text-ink">
+                <Dices className="h-3.5 w-3.5 shrink-0 text-gold-400" />
+                <span>{sb.question}</span>
+              </h4>
+              <span className="tabular-score shrink-0 font-mono text-[11px] font-bold text-gold-300">
+                +{sb.points} pts
+              </span>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {sb.options.map((opt) => {
@@ -155,16 +160,17 @@ export default function WhatIfSimulator({ year, currentRanking = [], currentUser
                   <button
                     key={opt}
                     type="button"
+                    aria-pressed={selected}
                     onClick={() =>
                       setHypSideBets((prev) => ({
                         ...prev,
                         [sb.id]: selected ? null : opt,
                       }))
                     }
-                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
                       selected
-                        ? 'border-amber-500 bg-amber-500 font-bold text-zinc-950'
-                        : 'border-zinc-800 bg-zinc-950 text-zinc-300 hover:border-amber-500/40'
+                        ? 'border-gold-400 bg-gold-500 font-bold text-obsidian'
+                        : 'border-line bg-obsidian text-ink-muted hover:border-gold-500/45 hover:text-ink'
                     }`}
                   >
                     {opt}
@@ -177,12 +183,14 @@ export default function WhatIfSimulator({ year, currentRanking = [], currentUser
       </div>
 
       <div className="lg:col-span-5">
-        <div className="sticky top-20 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/80">
-          <div className="border-b border-zinc-800 px-4 py-3">
-            <h3 className="text-sm font-bold text-amber-400">Placar Simulado</h3>
-            <p className="text-[11px] text-zinc-400">Comparado com a classificação atual</p>
+        <div className="surface-stage sticky top-20 overflow-hidden rounded-xl">
+          <div className="border-b border-line bg-panel/55 px-4 py-3">
+            <h3 className="font-display text-lg font-bold uppercase tracking-wide text-gold-400">
+              Placar Simulado
+            </h3>
+            <p className="text-xs text-ink-muted">Comparado com a classificação atual</p>
           </div>
-          <div className="divide-y divide-zinc-800/70">
+          <div className="divide-y divide-line/75">
             {simulatedRanking.map((entry) => {
               const prev = currentPosMap.get(entry.voter_id);
               const posDelta = prev ? prev.position - entry.position : 0;
@@ -193,34 +201,32 @@ export default function WhatIfSimulator({ year, currentRanking = [], currentUser
                 <div
                   key={entry.voter_id}
                   className={`flex items-center justify-between gap-2 px-4 py-2.5 ${
-                    isMe ? 'bg-amber-500/10' : ''
+                    isMe ? 'bg-gold-500/10' : ''
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <PositionBadge position={entry.position} size="sm" />
-                    <span className="truncate text-xs font-semibold text-zinc-100">
-                      {entry.nickname}
-                    </span>
+                    <span className="truncate text-xs font-bold text-ink">{entry.nickname}</span>
                     {posDelta > 0 ? (
-                      <span className="inline-flex items-center text-[10px] font-bold text-emerald-400">
+                      <span className="tabular-score inline-flex items-center font-mono text-[11px] font-bold text-live-400">
                         <ArrowUp className="h-3 w-3" />
                         {posDelta}
                       </span>
                     ) : posDelta < 0 ? (
-                      <span className="inline-flex items-center text-[10px] font-bold text-rose-400">
+                      <span className="tabular-score inline-flex items-center font-mono text-[11px] font-bold text-crimson-400">
                         <ArrowDown className="h-3 w-3" />
                         {Math.abs(posDelta)}
                       </span>
                     ) : (
-                      <Minus className="h-3 w-3 text-zinc-600" />
+                      <Minus className="h-3 w-3 text-ink-dim" />
                     )}
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-1.5 text-xs">
+                  <div className="tabular-score flex shrink-0 items-center gap-2 text-xs">
                     {ptsDelta > 0 && (
-                      <span className="font-semibold text-emerald-400">+{ptsDelta}</span>
+                      <span className="font-mono font-bold text-live-400">+{ptsDelta}</span>
                     )}
-                    <span className="rounded-md bg-zinc-950 px-2 py-0.5 font-bold text-amber-400">
+                    <span className="rounded-md border border-line bg-obsidian px-2 py-0.5 font-mono font-bold text-gold-300">
                       {entry.total_points} pts
                     </span>
                   </div>

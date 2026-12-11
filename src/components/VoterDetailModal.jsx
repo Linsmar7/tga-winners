@@ -57,8 +57,8 @@ export default function VoterDetailModal({
   };
 
   const subtitle = data?.voter ? (
-    <span>
-      <span className="font-semibold text-amber-400">{data.voter.total_points} pts</span>
+    <span className="tabular-score">
+      <span className="font-mono font-bold text-gold-400">{data.voter.total_points} pts</span>
       {' · '}
       {data.voter.will_win_hits} acertos em Vai Ganhar
       {data.voter.want_win_bonus_hits > 0 && ` · ${data.voter.want_win_bonus_hits} bônus zebra`}
@@ -72,10 +72,10 @@ export default function VoterDetailModal({
         type="button"
         onClick={handleCopyText}
         title="Copiar resumo para WhatsApp/Discord"
-        className="inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-amber-500/40 hover:text-amber-300"
+        className="inline-flex items-center gap-1 rounded-lg border border-line bg-obsidian px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-gold-500/45 hover:text-gold-300"
       >
         {copied ? (
-          <Check className="h-3.5 w-3.5 text-emerald-400" />
+          <Check className="h-3.5 w-3.5 text-live-400" />
         ) : (
           <Copy className="h-3.5 w-3.5" />
         )}
@@ -86,7 +86,7 @@ export default function VoterDetailModal({
         <button
           type="button"
           onClick={() => onCompareWith(data.voter.id)}
-          className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20"
+          className="inline-flex items-center gap-1 rounded-lg border border-gold-500/40 bg-gold-500/12 px-2.5 py-1.5 text-xs font-bold text-gold-300 transition hover:bg-gold-500/20"
         >
           <Swords className="h-3.5 w-3.5" />
           <span>Comparar</span>
@@ -105,42 +105,41 @@ export default function VoterDetailModal({
       maxWidth="max-w-2xl"
     >
       {loading ? (
-        <div className="flex items-center justify-center py-12 text-zinc-400">
-          <Loader2 className="h-6 w-6 animate-spin text-amber-400" />
+        <div className="flex items-center justify-center py-12 text-ink-muted">
+          <Loader2 className="h-6 w-6 animate-spin text-gold-400" />
         </div>
       ) : error ? (
-        <p className="py-8 text-center text-sm text-rose-400">{error}</p>
+        <p className="py-8 text-center text-sm text-crimson-300">{error}</p>
       ) : !data ? null : (
         <div className="space-y-3">
           {data.categories.map((item) => (
-            <div
-              key={item.category_id}
-              className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-3.5"
-            >
+            <div key={item.category_id} className="surface-inset rounded-lg p-3.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                <span className="font-display text-sm font-bold uppercase tracking-wide text-ink">
                   {item.category_name}
                   {item.points_weight !== 5 && (
-                    <span className="ml-1.5 text-amber-400">(+{item.points_weight} pts)</span>
+                    <span className="tabular-score ml-1.5 font-mono text-xs text-gold-400">
+                      (+{item.points_weight} pts)
+                    </span>
                   )}
                 </span>
                 {item.winner ? (
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                    className={`tabular-score rounded-md px-2 py-0.5 font-mono text-[11px] font-bold ${
                       item.points > 0
-                        ? 'bg-amber-500/15 text-amber-400'
-                        : 'bg-zinc-800 text-zinc-500'
+                        ? 'border border-gold-500/35 bg-gold-500/15 text-gold-300'
+                        : 'border border-line bg-stage text-ink-dim'
                     }`}
                   >
                     +{item.points} pts
                   </span>
                 ) : (
-                  <span className="text-[11px] text-zinc-600">Aguardando</span>
+                  <span className="font-mono text-[11px] text-ink-dim">Aguardando</span>
                 )}
               </div>
 
               {item.winner && (
-                <div className="mt-1.5 flex items-center gap-1.5 text-xs text-amber-300">
+                <div className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-gold-300">
                   <Award className="h-3.5 w-3.5 shrink-0" />
                   <span>Vencedor: {item.winner.name}</span>
                 </div>
@@ -148,45 +147,45 @@ export default function VoterDetailModal({
 
               <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div
-                  className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs ${
+                  className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs font-medium ${
                     item.will_win_correct === true
-                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                      ? 'border-live-500/45 bg-live-500/12 text-live-300'
                       : item.will_win_correct === false
-                        ? 'border-zinc-800 bg-zinc-950/60 text-zinc-500'
-                        : 'border-zinc-800 bg-zinc-950/60 text-zinc-300'
+                        ? 'border-line bg-stage/60 text-ink-dim'
+                        : 'border-line bg-stage text-ink'
                   }`}
                 >
                   {item.will_win?.image_url ? (
                     <NomineeImage
                       src={item.will_win.image_url}
                       alt={item.will_win.name}
-                      className="h-6 w-6 rounded"
+                      className="h-7 w-10 rounded"
                       iconClassName="h-3.5 w-3.5"
                     />
                   ) : (
-                    <Trophy className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                    <Trophy className="h-3.5 w-3.5 shrink-0 text-gold-400" />
                   )}
                   <span className="truncate">{item.will_win ? item.will_win.name : '—'}</span>
                 </div>
 
                 <div
-                  className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs ${
+                  className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs font-medium ${
                     item.upset_bonus
-                      ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+                      ? 'border-gold-500/45 bg-gold-500/12 text-gold-300'
                       : item.want_win_correct === false
-                        ? 'border-zinc-800 bg-zinc-950/60 text-zinc-500'
-                        : 'border-zinc-800 bg-zinc-950/60 text-zinc-300'
+                        ? 'border-line bg-stage/60 text-ink-dim'
+                        : 'border-line bg-stage text-ink'
                   }`}
                 >
                   {item.want_win?.image_url ? (
                     <NomineeImage
                       src={item.want_win.image_url}
                       alt={item.want_win.name}
-                      className="h-6 w-6 rounded"
+                      className="h-7 w-10 rounded"
                       iconClassName="h-3.5 w-3.5"
                     />
                   ) : (
-                    <Heart className="h-3.5 w-3.5 shrink-0 text-rose-400" />
+                    <Heart className="h-3.5 w-3.5 shrink-0 text-crimson-400" />
                   )}
                   <span className="truncate">{item.want_win ? item.want_win.name : '—'}</span>
                 </div>
@@ -196,34 +195,34 @@ export default function VoterDetailModal({
 
           {data.side_bets && data.side_bets.length > 0 && (
             <div className="pt-2">
-              <div className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-400">
-                <Dices className="h-3.5 w-3.5" />
+              <div className="mb-2.5 flex items-center gap-1.5 font-display text-base font-bold uppercase tracking-wide text-gold-400">
+                <Dices className="h-4 w-4" />
                 <span>Palpites Extras (Bingo)</span>
               </div>
               <div className="space-y-2">
                 {data.side_bets.map((sb) => (
                   <div
                     key={sb.side_bet_id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-900/70 px-3.5 py-2.5 text-xs"
+                    className="surface-inset flex flex-wrap items-center justify-between gap-2 rounded-lg px-3.5 py-2.5 text-xs"
                   >
                     <div className="min-w-0">
-                      <p className="font-medium text-zinc-200">{sb.question}</p>
-                      <p className="mt-0.5 text-zinc-400">
-                        Palpite: <strong className="text-zinc-100">{sb.selected_option || '—'}</strong>
+                      <p className="font-semibold text-ink">{sb.question}</p>
+                      <p className="mt-0.5 text-ink-muted">
+                        Palpite: <strong className="text-ink">{sb.selected_option || '—'}</strong>
                         {sb.correct_option && (
                           <>
                             {' · '}Oficial:{' '}
-                            <strong className="text-emerald-400">{sb.correct_option}</strong>
+                            <strong className="text-live-300">{sb.correct_option}</strong>
                           </>
                         )}
                       </p>
                     </div>
                     {sb.correct_option && (
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                        className={`tabular-score rounded-md px-2 py-0.5 font-mono text-[11px] font-bold ${
                           sb.points > 0
-                            ? 'bg-emerald-500/15 text-emerald-300'
-                            : 'bg-zinc-800 text-zinc-500'
+                            ? 'border border-live-500/35 bg-live-500/15 text-live-300'
+                            : 'border border-line bg-stage text-ink-dim'
                         }`}
                       >
                         +{sb.points} pts

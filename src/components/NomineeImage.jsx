@@ -4,7 +4,7 @@ import { Gamepad2 } from 'lucide-react';
 export default function NomineeImage({
   src,
   alt = '',
-  className = 'h-14 w-14',
+  className = 'h-16 w-16',
   iconClassName = 'h-6 w-6',
 }) {
   const [failed, setFailed] = useState(false);
@@ -16,7 +16,7 @@ export default function NomineeImage({
   if (!src || failed) {
     return (
       <div
-        className={`flex shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-600 ${className}`}
+        className={`flex shrink-0 items-center justify-center rounded-lg border border-line bg-panel text-ink-dim ${className}`}
         aria-hidden="true"
       >
         <Gamepad2 className={iconClassName} />
@@ -30,7 +30,7 @@ export default function NomineeImage({
       alt={alt}
       loading="lazy"
       onError={() => setFailed(true)}
-      className={`shrink-0 rounded-lg border border-zinc-800 bg-zinc-900 object-cover ${className}`}
+      className={`shrink-0 rounded-lg border border-line bg-panel object-cover ${className}`}
     />
   );
 }
