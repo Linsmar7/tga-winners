@@ -17,6 +17,7 @@ import { apiFetch } from '../../lib/api';
 import NomineeImage from '../NomineeImage';
 import SearchInput from '../ui/SearchInput';
 import Modal from '../ui/Modal';
+import ConfirmModal from '../ui/ConfirmModal';
 import { AnnouncementTypeBadge } from '../announcements/AnnouncementCard';
 
 const EMPTY_FORM = {
@@ -51,6 +52,8 @@ export default function AnnouncementsTab({
   const [importOpen, setImportOpen] = useState(false);
   const [importJsonText, setImportJsonText] = useState('');
   const [importing, setImporting] = useState(false);
+  const [confirmDeleteItem, setConfirmDeleteItem] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -187,17 +190,23 @@ export default function AnnouncementsTab({
     }
   };
 
-  const handleDelete = async (item) => {
-    if (!window.confirm(`Remover "${item.title}" dos anúncios do TGA ${currentEdition.year}?`)) {
-      return;
-    }
+  const handleDelete = (item) => {
+    setConfirmDeleteItem(item);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!confirmDeleteItem || deleting) return;
+    setDeleting(true);
     try {
-      await apiFetch(`/api/admin/announcements/${item.id}`, { method: 'DELETE' });
-      if (editingId === item.id) resetForm();
+      await apiFetch(`/api/admin/announcements/${confirmDeleteItem.id}`, { method: 'DELETE' });
+      if (editingId === confirmDeleteItem.id) resetForm();
       await onReload(selectedEditionId);
       notify('Anúncio removido.');
+      setConfirmDeleteItem(null);
     } catch (err) {
       notify(err.message, 'error');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -282,7 +291,7 @@ export default function AnnouncementsTab({
                 type="button"
                 onClick={handleSeedPreset}
                 disabled={seeding}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-gold-500/40 bg-gold-500/12 px-3 py-1.5 text-xs font-bold text-gold-300 transition hover:bg-gold-500 hover:text-obsidian disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-gold-500/40 bg-gold-500/15 px-3 py-1.5 text-xs font-bold text-gold-300 transition hover:bg-gold-500 hover:text-obsidian disabled:opacity-50"
               >
                 {seeding ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -306,25 +315,35 @@ export default function AnnouncementsTab({
 
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
           <div className="sm:col-span-6">
-            <label className="mb-1 block text-xs font-semibold text-ink-muted">
+            <label
+              htmlFor="ann-title"
+              className="mb-1 block text-xs font-semibold text-ink-muted"
+            >
               Título do jogo *
             </label>
             <input
+              id="ann-title"
               type="text"
               required
               placeholder="Ex: The Witcher IV"
               value={form.title}
               onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
-              className="w-full rounded-lg border border-line bg-obsidian px-3 py-2 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
+              className="w-full rounded-lg border border-line-control bg-obsidian px-3 py-2 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
             />
           </div>
 
           <div className="sm:col-span-3">
-            <label className="mb-1 block text-xs font-semibold text-ink-muted">Tipo</label>
+            <label
+              htmlFor="ann-type"
+              className="mb-1 block text-xs font-semibold text-ink-muted"
+            >
+              Tipo
+            </label>
             <select
+              id="ann-type"
               value={form.announcement_type}
               onChange={(e) => setForm((p) => ({ ...p, announcement_type: e.target.value }))}
-              className="w-full rounded-lg border border-line bg-obsidian px-3 py-2 text-xs font-semibold text-ink focus:border-gold-500"
+              className="w-full rounded-lg border border-line-control bg-obsidian px-3 py-2 text-xs font-semibold text-ink focus:border-gold-500"
             >
               <option value="world_premiere">Estreia Mundial</option>
               <option value="trailer">Novo Trailer</option>
@@ -333,71 +352,94 @@ export default function AnnouncementsTab({
           </div>
 
           <div className="sm:col-span-3">
-            <label className="mb-1 block text-xs font-semibold text-ink-muted">
+            <label
+              htmlFor="ann-release"
+              className="mb-1 block text-xs font-semibold text-ink-muted"
+            >
               Lançamento
             </label>
             <input
+              id="ann-release"
               type="text"
               placeholder="Ex: 2028 ou 27 abr. 2027"
               value={form.release_window}
               onChange={(e) => setForm((p) => ({ ...p, release_window: e.target.value }))}
-              className="w-full rounded-lg border border-line bg-obsidian px-3 py-2 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
+              className="w-full rounded-lg border border-line-control bg-obsidian px-3 py-2 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
             />
           </div>
 
           <div className="sm:col-span-6">
-            <label className="mb-1 block text-xs font-semibold text-ink-muted">
+            <label
+              htmlFor="ann-developer"
+              className="mb-1 block text-xs font-semibold text-ink-muted"
+            >
               Estúdio / Publisher
             </label>
             <input
+              id="ann-developer"
               type="text"
               placeholder="Ex: CD Projekt Red"
               value={form.developer}
               onChange={(e) => setForm((p) => ({ ...p, developer: e.target.value }))}
-              className="w-full rounded-lg border border-line bg-obsidian px-3 py-2 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
+              className="w-full rounded-lg border border-line-control bg-obsidian px-3 py-2 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
             />
           </div>
 
           <div className="sm:col-span-6">
-            <label className="mb-1 block text-xs font-semibold text-ink-muted">Plataformas</label>
+            <label
+              htmlFor="ann-platforms"
+              className="mb-1 block text-xs font-semibold text-ink-muted"
+            >
+              Plataformas
+            </label>
             <input
+              id="ann-platforms"
               type="text"
               placeholder="Ex: PS5, Xbox Series X|S, Switch 2, PC"
               value={form.platforms}
               onChange={(e) => setForm((p) => ({ ...p, platforms: e.target.value }))}
-              className="w-full rounded-lg border border-line bg-obsidian px-3 py-2 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
+              className="w-full rounded-lg border border-line-control bg-obsidian px-3 py-2 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
             />
           </div>
 
           <div className="sm:col-span-12">
-            <label className="mb-1 block text-xs font-semibold text-ink-muted">
+            <label
+              htmlFor="ann-description"
+              className="mb-1 block text-xs font-semibold text-ink-muted"
+            >
               Resumo do anúncio
             </label>
             <textarea
+              id="ann-description"
               rows={2}
               placeholder="Resumo curto do que foi revelado na cerimônia..."
               value={form.description}
               onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
-              className="w-full rounded-lg border border-line bg-obsidian px-3 py-2 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
+              className="w-full rounded-lg border border-line-control bg-obsidian px-3 py-2 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
             />
           </div>
 
           <div className="sm:col-span-6">
-            <label className="mb-1 block text-xs font-semibold text-ink-muted">
+            <label
+              htmlFor="ann-image-url"
+              className="mb-1 block text-xs font-semibold text-ink-muted"
+            >
               URL da capa
             </label>
             <div className="flex gap-1.5">
               <input
+                id="ann-image-url"
                 type="text"
                 placeholder="https://... ou /uploads/..."
                 value={form.image_url}
                 onChange={(e) => setForm((p) => ({ ...p, image_url: e.target.value }))}
-                className="min-w-0 flex-1 rounded-lg border border-line bg-obsidian px-3 py-2 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
+                className="min-w-0 flex-1 rounded-lg border border-line-control bg-obsidian px-3 py-2 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
               />
               <button
                 type="button"
                 onClick={handleLookupImage}
                 disabled={lookingUp}
+                aria-label="Buscar capa automaticamente na Steam/Wikipedia"
                 title="Buscar capa automaticamente na Steam/Wikipedia"
                 className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-line bg-obsidian px-2.5 py-2 text-xs font-semibold text-gold-300 transition hover:border-gold-500/45 disabled:opacity-50"
               >
@@ -410,8 +452,9 @@ export default function AnnouncementsTab({
               </button>
               <label
                 title="Enviar imagem local"
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-line bg-obsidian px-2.5 py-2 text-xs font-semibold text-ink-muted transition hover:border-line-strong hover:text-ink"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-line-control bg-obsidian px-2.5 py-2 text-xs font-semibold text-ink-muted transition focus-within:ring-2 focus-within:ring-gold-500/70 hover:border-gold-500/60 hover:text-ink"
               >
+                <span className="sr-only">Enviar imagem local</span>
                 {uploading ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
@@ -420,7 +463,7 @@ export default function AnnouncementsTab({
                 <input
                   type="file"
                   accept="image/*"
-                  className="hidden"
+                  className="sr-only"
                   onChange={(e) => handleUploadImage(e.target.files?.[0])}
                 />
               </label>
@@ -428,28 +471,36 @@ export default function AnnouncementsTab({
           </div>
 
           <div className="sm:col-span-3">
-            <label className="mb-1 block text-xs font-semibold text-ink-muted">
+            <label
+              htmlFor="ann-trailer-url"
+              className="mb-1 block text-xs font-semibold text-ink-muted"
+            >
               Link do Trailer (opcional)
             </label>
             <input
+              id="ann-trailer-url"
               type="url"
               placeholder="https://youtube.com/..."
               value={form.trailer_url}
               onChange={(e) => setForm((p) => ({ ...p, trailer_url: e.target.value }))}
-              className="w-full rounded-lg border border-line bg-obsidian px-3 py-2 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
+              className="w-full rounded-lg border border-line-control bg-obsidian px-3 py-2 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
             />
           </div>
 
           <div className="sm:col-span-3">
-            <label className="mb-1 block text-xs font-semibold text-ink-muted">
+            <label
+              htmlFor="ann-source-url"
+              className="mb-1 block text-xs font-semibold text-ink-muted"
+            >
               Steam / Site (opcional)
             </label>
             <input
+              id="ann-source-url"
               type="url"
               placeholder="https://store.steampowered.com/..."
               value={form.source_url}
               onChange={(e) => setForm((p) => ({ ...p, source_url: e.target.value }))}
-              className="w-full rounded-lg border border-line bg-obsidian px-3 py-2 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
+              className="w-full rounded-lg border border-line-control bg-obsidian px-3 py-2 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
             />
           </div>
         </div>
@@ -460,7 +511,7 @@ export default function AnnouncementsTab({
               type="checkbox"
               checked={form.is_highlight}
               onChange={(e) => setForm((p) => ({ ...p, is_highlight: e.target.checked }))}
-              className="h-4 w-4 rounded border-line bg-obsidian text-gold-500 focus:ring-gold-500"
+              className="h-4 w-4 rounded accent-gold-500"
             />
             <Sparkles className="h-3.5 w-3.5 text-gold-400" />
             <span>Destacar na seção &ldquo;Destaques da Noite&rdquo;</span>
@@ -623,13 +674,13 @@ export default function AnnouncementsTab({
       >
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-line-strong bg-obsidian px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-gold-500/45 hover:text-gold-300">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-line-control bg-obsidian px-3.5 py-2 text-xs font-semibold text-ink transition focus-within:ring-2 focus-within:ring-gold-500/70 hover:border-gold-500/60 hover:text-gold-300">
               <Upload className="h-3.5 w-3.5 text-gold-400" />
               <span>Selecionar arquivo .json</span>
               <input
                 type="file"
                 accept=".json,application/json"
-                className="hidden"
+                className="sr-only"
                 onChange={async (e) => {
                   const file = e.target.files?.[0];
                   if (file) setImportJsonText(await file.text());
@@ -651,13 +702,28 @@ export default function AnnouncementsTab({
 
           <textarea
             rows={10}
+            aria-label="JSON de anúncios para importar"
             placeholder='{"announcements": [{"title": "The Witcher IV", "announcement_type": "trailer", "developer": "CD Projekt Red", "release_window": "2028"}]}'
             value={importJsonText}
             onChange={(e) => setImportJsonText(e.target.value)}
-            className="w-full rounded-lg border border-line bg-obsidian p-3 font-mono text-xs text-ink placeholder-ink-dim focus:border-gold-500"
+            className="w-full rounded-lg border border-line-control bg-obsidian p-3 font-mono text-xs text-ink placeholder-ink-dim focus:border-gold-500"
           />
         </div>
       </Modal>
+
+      <ConfirmModal
+        open={Boolean(confirmDeleteItem)}
+        onClose={() => setConfirmDeleteItem(null)}
+        onConfirm={handleConfirmDelete}
+        title="Remover anúncio?"
+        description={
+          confirmDeleteItem
+            ? `Remover "${confirmDeleteItem.title}" dos anúncios do TGA ${currentEdition.year}?`
+            : ''
+        }
+        confirmLabel="Remover anúncio"
+        loading={deleting}
+      />
     </div>
   );
 }

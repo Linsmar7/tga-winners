@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Plus, Pencil, Trash2, Download, Database } from 'lucide-react';
+import { Plus, Pencil, Trash2, Download, Database, Loader2 } from 'lucide-react';
 import { apiFetch } from '../../lib/api';
+import ConfirmModal from '../ui/ConfirmModal';
 
 function toLocalDatetimeInput(iso) {
   if (!iso) return '';
@@ -35,9 +36,19 @@ export default function EditionsTab({
     import_previous: true,
   });
   const [editingEdition, setEditingEdition] = useState(null);
+  const [submittingCreate, setSubmittingCreate] = useState(false);
+  const [submittingEdit, setSubmittingEdit] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const handleCreateEdition = async (e) => {
     e.preventDefault();
+    if (submittingCreate) return;
+    if (new Date(newEdition.voting_end) <= new Date(newEdition.voting_start)) {
+      notify('O fim da votação precisa ser posterior ao início da votação.', 'error');
+      return;
+    }
+    setSubmittingCreate(true);
     try {
       const res = await apiFetch('/api/admin/editions', {
         method: 'POST',
@@ -59,12 +70,19 @@ export default function EditionsTab({
       );
     } catch (err) {
       notify(err.message, 'error');
+    } finally {
+      setSubmittingCreate(false);
     }
   };
 
   const handleUpdateEdition = async (e) => {
     e.preventDefault();
-    if (!editingEdition) return;
+    if (!editingEdition || submittingEdit) return;
+    if (new Date(editingEdition.voting_end) <= new Date(editingEdition.voting_start)) {
+      notify('O fim da votação precisa ser posterior ao início da votação.', 'error');
+      return;
+    }
+    setSubmittingEdit(true);
     try {
       await apiFetch(`/api/admin/editions/${editingEdition.id}`, {
         method: 'PUT',
@@ -73,7 +91,7 @@ export default function EditionsTab({
           voting_start: new Date(editingEdition.voting_start).toISOString(),
           voting_end: new Date(editingEdition.voting_end).toISOString(),
           event_date: new Date(editingEdition.event_date).toISOString(),
-          is_finished: editingEdition.is_finished,
+          is_finished: Boolean(editingEdition.is_finished),
         },
       });
       setEditingEdition(null);
@@ -81,17 +99,23 @@ export default function EditionsTab({
       notify('Edição atualizada!');
     } catch (err) {
       notify(err.message, 'error');
+    } finally {
+      setSubmittingEdit(false);
     }
   };
 
-  const handleDeleteEdition = async (id, year) => {
-    if (!window.confirm(`Excluir toda a edição ${year} e seus votos?`)) return;
+  const handleConfirmDeleteEdition = async () => {
+    if (!confirmDelete || deleting) return;
+    setDeleting(true);
     try {
-      await apiFetch(`/api/admin/editions/${id}`, { method: 'DELETE' });
+      await apiFetch(`/api/admin/editions/${confirmDelete.id}`, { method: 'DELETE' });
       await onReload();
-      notify(`Edição ${year} removida.`);
+      notify(`Edição ${confirmDelete.year} removida.`);
+      setConfirmDelete(null);
     } catch (err) {
       notify(err.message, 'error');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -107,8 +131,11 @@ export default function EditionsTab({
           </h2>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-ink-muted">Ano</label>
+            <label htmlFor="new-edition-year" className="mb-1.5 block text-xs font-semibold text-ink-muted">
+              Ano
+            </label>
             <input
+              id="new-edition-year"
               type="number"
               required
               min={2014}
@@ -122,52 +149,64 @@ export default function EditionsTab({
                   ...(String(y).length === 4 ? defaultEditionDates(y) : {}),
                 }));
               }}
-              className="tabular-score w-full rounded-lg border border-line bg-obsidian px-3 py-2 font-mono text-sm text-ink focus:border-gold-500"
+              className="tabular-score w-full rounded-lg border border-line-control bg-obsidian px-3 py-2 font-mono text-sm text-ink focus:border-gold-500"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-ink-muted">
+            <label
+              htmlFor="new-edition-start"
+              className="mb-1.5 block text-xs font-semibold text-ink-muted"
+            >
               Início da Votação
             </label>
             <input
+              id="new-edition-start"
               type="datetime-local"
               required
               value={newEdition.voting_start}
               onChange={(e) =>
                 setNewEdition((prev) => ({ ...prev, voting_start: e.target.value }))
               }
-              className="w-full rounded-lg border border-line bg-obsidian px-3 py-2 text-sm text-ink focus:border-gold-500"
+              className="w-full rounded-lg border border-line-control bg-obsidian px-3 py-2 text-sm text-ink focus:border-gold-500"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-ink-muted">
+            <label
+              htmlFor="new-edition-end"
+              className="mb-1.5 block text-xs font-semibold text-ink-muted"
+            >
               Fim da Votação
             </label>
             <input
+              id="new-edition-end"
               type="datetime-local"
               required
               value={newEdition.voting_end}
               onChange={(e) =>
                 setNewEdition((prev) => ({ ...prev, voting_end: e.target.value }))
               }
-              className="w-full rounded-lg border border-line bg-obsidian px-3 py-2 text-sm text-ink focus:border-gold-500"
+              className="w-full rounded-lg border border-line-control bg-obsidian px-3 py-2 text-sm text-ink focus:border-gold-500"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-ink-muted">
+            <label
+              htmlFor="new-edition-event"
+              className="mb-1.5 block text-xs font-semibold text-ink-muted"
+            >
               Data do Evento TGA
             </label>
             <input
+              id="new-edition-event"
               type="datetime-local"
               required
               value={newEdition.event_date}
               onChange={(e) =>
                 setNewEdition((prev) => ({ ...prev, event_date: e.target.value }))
               }
-              className="w-full rounded-lg border border-line bg-obsidian px-3 py-2 text-sm text-ink focus:border-gold-500"
+              className="w-full rounded-lg border border-line-control bg-obsidian px-3 py-2 text-sm text-ink focus:border-gold-500"
             />
           </div>
 
@@ -187,9 +226,14 @@ export default function EditionsTab({
 
           <button
             type="submit"
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-gold-500 px-4 py-2.5 text-sm font-bold text-obsidian transition hover:bg-gold-400"
+            disabled={submittingCreate}
+            className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-gold-500 px-4 py-2.5 text-sm font-bold text-obsidian transition hover:bg-gold-400 disabled:opacity-60"
           >
-            <Plus className="h-4 w-4" />
+            {submittingCreate ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Plus className="h-4 w-4" />
+            )}
             <span>Criar Edição</span>
           </button>
         </form>
@@ -208,71 +252,101 @@ export default function EditionsTab({
                     <form onSubmit={handleUpdateEdition} className="space-y-3">
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div>
-                          <label className="mb-1 block text-xs font-semibold text-ink-muted">
+                          <label
+                            htmlFor={`edit-edition-year-${ed.id}`}
+                            className="mb-1 block text-xs font-semibold text-ink-muted"
+                          >
                             Ano
                           </label>
                           <input
+                            id={`edit-edition-year-${ed.id}`}
                             type="number"
                             value={editingEdition.year}
                             onChange={(e) =>
                               setEditingEdition((p) => ({ ...p, year: e.target.value }))
                             }
-                            className="w-full rounded-lg border border-line-strong bg-obsidian px-3 py-1.5 text-sm text-ink"
+                            className="w-full rounded-lg border border-line-control bg-obsidian px-3 py-1.5 text-sm text-ink focus:border-gold-500"
                           />
                         </div>
                         <div>
-                          <label className="mb-1 block text-xs font-semibold text-ink-muted">
+                          <label
+                            htmlFor={`edit-edition-start-${ed.id}`}
+                            className="mb-1 block text-xs font-semibold text-ink-muted"
+                          >
                             Início
                           </label>
                           <input
+                            id={`edit-edition-start-${ed.id}`}
                             type="datetime-local"
                             value={editingEdition.voting_start}
                             onChange={(e) =>
                               setEditingEdition((p) => ({ ...p, voting_start: e.target.value }))
                             }
-                            className="w-full rounded-lg border border-line-strong bg-obsidian px-3 py-1.5 text-sm text-ink"
+                            className="w-full rounded-lg border border-line-control bg-obsidian px-3 py-1.5 text-sm text-ink focus:border-gold-500"
                           />
                         </div>
                         <div>
-                          <label className="mb-1 block text-xs font-semibold text-ink-muted">
+                          <label
+                            htmlFor={`edit-edition-end-${ed.id}`}
+                            className="mb-1 block text-xs font-semibold text-ink-muted"
+                          >
                             Fim
                           </label>
                           <input
+                            id={`edit-edition-end-${ed.id}`}
                             type="datetime-local"
                             value={editingEdition.voting_end}
                             onChange={(e) =>
                               setEditingEdition((p) => ({ ...p, voting_end: e.target.value }))
                             }
-                            className="w-full rounded-lg border border-line-strong bg-obsidian px-3 py-1.5 text-sm text-ink"
+                            className="w-full rounded-lg border border-line-control bg-obsidian px-3 py-1.5 text-sm text-ink focus:border-gold-500"
                           />
                         </div>
                         <div>
-                          <label className="mb-1 block text-xs font-semibold text-ink-muted">
+                          <label
+                            htmlFor={`edit-edition-event-${ed.id}`}
+                            className="mb-1 block text-xs font-semibold text-ink-muted"
+                          >
                             Evento
                           </label>
                           <input
+                            id={`edit-edition-event-${ed.id}`}
                             type="datetime-local"
                             value={editingEdition.event_date}
                             onChange={(e) =>
                               setEditingEdition((p) => ({ ...p, event_date: e.target.value }))
                             }
-                            className="w-full rounded-lg border border-line-strong bg-obsidian px-3 py-1.5 text-sm text-ink"
+                            className="w-full rounded-lg border border-line-control bg-obsidian px-3 py-1.5 text-sm text-ink focus:border-gold-500"
                           />
                         </div>
                       </div>
+                      <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-ink-muted">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(editingEdition.is_finished)}
+                          onChange={(e) =>
+                            setEditingEdition((p) => ({ ...p, is_finished: e.target.checked }))
+                          }
+                          className="h-4 w-4 rounded accent-gold-500"
+                        />
+                        <span>Marcar edição como finalizada</span>
+                      </label>
                       <div className="flex justify-end gap-2">
                         <button
                           type="button"
+                          disabled={submittingEdit}
                           onClick={() => setEditingEdition(null)}
-                          className="rounded-lg border border-line-strong px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-ink"
+                          className="rounded-lg border border-line-strong px-3 py-1.5 text-xs font-semibold text-ink-muted hover:text-ink disabled:opacity-50"
                         >
                           Cancelar
                         </button>
                         <button
                           type="submit"
-                          className="rounded-lg bg-gold-500 px-3.5 py-1.5 text-xs font-bold text-obsidian hover:bg-gold-400"
+                          disabled={submittingEdit}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-gold-500 px-3.5 py-1.5 text-xs font-bold text-obsidian hover:bg-gold-400 disabled:opacity-60"
                         >
-                          Salvar
+                          {submittingEdit && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                          <span>Salvar</span>
                         </button>
                       </div>
                     </form>
@@ -285,7 +359,7 @@ export default function EditionsTab({
                           </span>
                           {ed.is_finished && (
                             <span className="rounded-md border border-live-500/35 bg-live-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-live-300">
-                              Finalizado
+                              Finalizada
                             </span>
                           )}
                         </div>
@@ -328,7 +402,7 @@ export default function EditionsTab({
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleDeleteEdition(ed.id, ed.year)}
+                          onClick={() => setConfirmDelete({ id: ed.id, year: ed.year })}
                           className="rounded-lg border border-line bg-obsidian p-2 text-ink-muted transition hover:border-crimson-500/45 hover:text-crimson-300"
                           title="Excluir"
                           aria-label={`Excluir TGA ${ed.year}`}
@@ -361,12 +435,25 @@ export default function EditionsTab({
         <a
           href="/api/admin/backup/db"
           download
-          className="inline-flex items-center gap-1.5 rounded-lg border border-gold-500/40 bg-gold-500/12 px-3.5 py-2 text-xs font-bold text-gold-300 transition hover:bg-gold-500/20"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-gold-500/40 bg-gold-500/15 px-3.5 py-2 text-xs font-bold text-gold-300 transition hover:bg-gold-500/20"
         >
           <Download className="h-3.5 w-3.5" />
           <span>Baixar database.sqlite</span>
         </a>
       </div>
+      <ConfirmModal
+        open={Boolean(confirmDelete)}
+        onClose={() => setConfirmDelete(null)}
+        onConfirm={handleConfirmDeleteEdition}
+        title={confirmDelete ? `Excluir edição TGA ${confirmDelete.year}?` : ''}
+        description={
+          confirmDelete
+            ? `Isso apagará permanentemente todas as categorias, indicados, anúncios e palpites da edição ${confirmDelete.year}.`
+            : ''
+        }
+        confirmLabel="Excluir edição"
+        loading={deleting}
+      />
     </div>
   );
 }

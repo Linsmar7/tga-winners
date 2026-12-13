@@ -49,40 +49,39 @@ export function renderShareCardToCanvas(
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
-  // Outer broadcast frame
+  // Outer broadcast frame + clipped top signal strip
+  ctx.save();
   roundRect(ctx, 42, 42, W - 84, H - 84, 24);
-  ctx.strokeStyle = 'rgba(34, 49, 79, 0.95)';
-  ctx.lineWidth = 3;
-  ctx.stroke();
-
-  // Top broadcast signal strip
+  ctx.clip();
   const topBarGrad = ctx.createLinearGradient(42, 42, W - 42, 42);
   topBarGrad.addColorStop(0, '#D69A1E');
   topBarGrad.addColorStop(0.55, '#F5C44F');
   topBarGrad.addColorStop(1, '#34D399');
   ctx.fillStyle = topBarGrad;
   ctx.fillRect(42, 42, W - 84, 8);
+  ctx.restore();
+
+  roundRect(ctx, 42, 42, W - 84, H - 84, 24);
+  ctx.strokeStyle = 'rgba(34, 49, 79, 0.95)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#F5C44F';
-  ctx.font = '700 26px "JetBrains Mono", ui-monospace, monospace';
-  ctx.fillText('THE GAME AWARDS · BOLÃO ENTRE AMIGOS', W / 2, 128);
-
   ctx.fillStyle = '#F1F5F9';
-  ctx.font = '800 84px "Barlow Condensed", system-ui, sans-serif';
-  ctx.fillText(`TGA WINNERS ${year || ''}`, W / 2, 214);
+  ctx.font = '800 92px "Barlow Condensed", system-ui, sans-serif';
+  ctx.fillText(`TGA WINNERS ${year || ''}`, W / 2, 192);
 
   const nickLabel = nickname ? nickname.toUpperCase() : 'MEUS PALPITES';
   ctx.font = '700 30px "Manrope", system-ui, sans-serif';
   const nickW = Math.min(720, ctx.measureText(nickLabel).width + 80);
-  roundRect(ctx, (W - nickW) / 2, 244, nickW, 60, 14);
+  roundRect(ctx, (W - nickW) / 2, 232, nickW, 60, 14);
   ctx.fillStyle = 'rgba(242, 185, 59, 0.14)';
   ctx.fill();
   ctx.strokeStyle = 'rgba(242, 185, 59, 0.45)';
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.fillStyle = '#F9D97E';
-  ctx.fillText(truncateText(ctx, nickLabel, nickW - 44), W / 2, 284);
+  ctx.fillText(truncateText(ctx, nickLabel, nickW - 44), W / 2, 272);
 
   if (mode === 'ranking' && rankingEntry) {
     renderRankingBody(ctx, W, rankingEntry, totalParticipants);
@@ -91,9 +90,9 @@ export function renderShareCardToCanvas(
   }
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#7D8FAD';
+  ctx.fillStyle = '#8A9CB8';
   ctx.font = '600 22px "JetBrains Mono", ui-monospace, monospace';
-  ctx.fillText('TGA WINNERS · PLACAR AO VIVO', W / 2, H - 76);
+  ctx.fillText('TGA WINNERS · BOLÃO ENTRE AMIGOS', W / 2, H - 76);
 }
 
 function renderRankingBody(ctx, W, rankingEntry, totalParticipants) {
@@ -173,10 +172,10 @@ function renderRankingBody(ctx, W, rankingEntry, totalParticipants) {
 
 function renderPicksBody(ctx, W, picks) {
   const shown = picks.slice(0, 7);
-  let y = 352;
+  let y = 326;
 
   if (shown.length === 0) {
-    ctx.fillStyle = '#7D8FAD';
+    ctx.fillStyle = '#8A9CB8';
     ctx.font = '600 30px "Manrope", system-ui, sans-serif';
     ctx.fillText('Nenhum palpite preenchido ainda.', W / 2, 660);
     return;
@@ -184,7 +183,7 @@ function renderPicksBody(ctx, W, picks) {
 
   ctx.textAlign = 'left';
   shown.forEach((item) => {
-    roundRect(ctx, 84, y, W - 168, 114, 16);
+    roundRect(ctx, 84, y, W - 168, 106, 16);
     ctx.fillStyle = '#0D1424';
     ctx.fill();
     ctx.strokeStyle = '#22314F';
@@ -192,24 +191,24 @@ function renderPicksBody(ctx, W, picks) {
     ctx.stroke();
 
     ctx.fillStyle = '#9AA8C2';
-    ctx.font = '700 20px "JetBrains Mono", ui-monospace, monospace';
-    ctx.fillText(truncateText(ctx, item.categoryName.toUpperCase(), W - 220), 114, y + 38);
+    ctx.font = '700 19px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillText(truncateText(ctx, item.categoryName.toUpperCase(), W - 220), 114, y + 36);
 
     ctx.fillStyle = '#F5C44F';
-    ctx.font = '700 26px "Manrope", system-ui, sans-serif';
-    ctx.fillText(`VAI: ${truncateText(ctx, item.willWinName || '—', 390)}`, 114, y + 84);
+    ctx.font = '700 25px "Manrope", system-ui, sans-serif';
+    ctx.fillText(`VAI: ${truncateText(ctx, item.willWinName || '—', 390)}`, 114, y + 78);
 
     ctx.fillStyle = '#FB7185';
-    ctx.font = '700 24px "Manrope", system-ui, sans-serif';
-    ctx.fillText(`QUERO: ${truncateText(ctx, item.wantWinName || '—', 350)}`, 565, y + 84);
+    ctx.font = '700 23px "Manrope", system-ui, sans-serif';
+    ctx.fillText(`QUERO: ${truncateText(ctx, item.wantWinName || '—', 350)}`, 565, y + 78);
 
-    y += 128;
+    y += 118;
   });
 
   if (picks.length > shown.length) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#9AA8C2';
     ctx.font = '600 22px "JetBrains Mono", ui-monospace, monospace';
-    ctx.fillText(`+ ${picks.length - shown.length} OUTRAS CATEGORIAS PREENCHIDAS`, W / 2, y + 24);
+    ctx.fillText(`+ ${picks.length - shown.length} OUTRAS CATEGORIAS PREENCHIDAS`, W / 2, y + 34);
   }
 }

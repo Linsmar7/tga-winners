@@ -20,18 +20,32 @@ export function useEditionVoting({ requestedYear, user, loadingAuth }) {
   });
   const [autoSaveStatus, setAutoSaveStatus] = useState(null); // null | 'saving' | 'saved'
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
+  const [pendingDraft, setPendingDraft] = useState(null);
+  const [lockNotice, setLockNotice] = useState(null);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState(null);
+  const [autoSavePausedUntil, setAutoSavePausedUntil] = useState(0);
 
   const votesMapRef = useRef(votesMap);
   votesMapRef.current = votesMap;
   const sideBetVotesRef = useRef(sideBetVotesMap);
   sideBetVotesRef.current = sideBetVotesMap;
+  const feedbackTimerRef = useRef(null);
+  const chaosPrevVotesRef = useRef(null);
+
+  useEffect(() => {
+    clearTimeout(feedbackTimerRef.current);
+    if (!feedback || feedback.type === 'error' || feedback.action) return;
+    feedbackTimerRef.current = setTimeout(() => setFeedback(null), 4500);
+    return () => clearTimeout(feedbackTimerRef.current);
+  }, [feedback]);
 
   const loadData = useCallback(
     async ({ silent = false } = {}) => {
       if (!silent) {
         setLoading(true);
+        setLoadError(null);
         setFeedback(null);
       }
       try {
@@ -81,20 +95,35 @@ export function useEditionVoting({ requestedYear, user, loadingAuth }) {
             serverSbMap[sv.side_bet_id] = sv.selected_option;
           }
 
-          setSavedSnapshot(serializeVoteState(serverMap, serverSbMap));
+          const serverSnap = serializeVoteState(serverMap, serverSbMap);
+          setSavedSnapshot(serverSnap);
 
           let initialVotes = serverMap;
           let initialSb = serverSbMap;
+          let nextPendingDraft = null;
           try {
             const rawDraft = localStorage.getItem(draftKey);
             if (rawDraft) {
               const parsed = JSON.parse(rawDraft);
               if (parsed && typeof parsed === 'object') {
-                if (parsed.votes || parsed.sideBets) {
-                  if (serverVotes.length === 0 && parsed.votes) initialVotes = parsed.votes;
-                  if (serverSbVotes.length === 0 && parsed.sideBets) initialSb = parsed.sideBets;
-                } else if (serverVotes.length === 0) {
-                  initialVotes = parsed;
+                const draftVotes =
+                  parsed.votes || (!parsed.sideBets && !parsed.updatedAt ? parsed : {});
+                const draftSb = parsed.sideBets || {};
+                const draftSnap = serializeVoteState(draftVotes, draftSb);
+                const hasDraftContent =
+                  Object.keys(draftVotes).length > 0 || Object.keys(draftSb).length > 0;
+
+                if (hasDraftContent && draftSnap !== serverSnap) {
+                  if (serverVotes.length === 0 && serverSbVotes.length === 0) {
+                    initialVotes = draftVotes;
+                    initialSb = draftSb;
+                  } else {
+                    nextPendingDraft = {
+                      votes: draftVotes,
+                      sideBets: draftSb,
+                      updatedAt: parsed.updatedAt || null,
+                    };
+                  }
                 }
               }
             }
@@ -102,12 +131,15 @@ export function useEditionVoting({ requestedYear, user, loadingAuth }) {
             // ignore storage errors
           }
 
+          setPendingDraft(nextPendingDraft);
           setVotesMap(initialVotes);
           setSideBetVotesMap(initialSb);
           setExistingVoter(myVotesRes.voter || null);
         }
       } catch (err) {
-        if (!silent) setFeedback({ type: 'error', text: err.message });
+        if (!silent) {
+          setLoadError(err.message || 'Não foi possível carregar os dados desta edição.');
+        }
       } finally {
         if (!silent) setLoading(false);
       }
@@ -133,18 +165,56 @@ export function useEditionVoting({ requestedYear, user, loadingAuth }) {
     try {
       localStorage.setItem(
         `tga_draft_${year}`,
-        JSON.stringify({ votes: nextVotes, sideBets: nextSideBets })
+        JSON.stringify({ votes: nextVotes, sideBets: nextSideBets, updatedAt: Date.now() })
       );
     } catch {
       // ignore storage errors
     }
   }, []);
 
+  const restorePendingDraft = useCallback(() => {
+    if (!pendingDraft) return;
+    setVotesMap(pendingDraft.votes || {});
+    setSideBetVotesMap(pendingDraft.sideBets || {});
+    setPendingDraft(null);
+    setAutoSaveStatus(null);
+    setFeedback({
+      type: 'info',
+      text: 'Rascunho local restaurado! Clique em Salvar Palpites ou aguarde o auto-save.',
+    });
+  }, [pendingDraft]);
+
+  const discardPendingDraft = useCallback(() => {
+    if (edition?.year) {
+      try {
+        localStorage.removeItem(`tga_draft_${edition.year}`);
+      } catch {
+        // ignore
+      }
+    }
+    setPendingDraft(null);
+  }, [edition?.year]);
+
   const currentSnapshot = useMemo(
     () => serializeVoteState(votesMap, sideBetVotesMap),
     [votesMap, sideBetVotesMap]
   );
-  const isDirty = Boolean(edition && isVotingOpen && currentSnapshot !== savedSnapshot);
+  const hasUnsavedChanges = Boolean(edition && currentSnapshot !== savedSnapshot);
+  const isDirty = Boolean(isVotingOpen && hasUnsavedChanges);
+
+  const wasVotingOpenRef = useRef(false);
+  useEffect(() => {
+    if (wasVotingOpenRef.current && !isVotingOpen && isAfterEnd && edition) {
+      if (hasUnsavedChanges) {
+        setLockNotice(
+          'O prazo encerrou agora. Seus últimos palpites já enviados ao servidor estão garantidos; alterações locais pendentes não podem mais ser enviadas.'
+        );
+      } else if (existingVoter) {
+        setLockNotice('Prazo encerrado! Todos os seus palpites salvos no servidor estão garantidos.');
+      }
+    }
+    wasVotingOpenRef.current = isVotingOpen;
+  }, [isVotingOpen, isAfterEnd, edition, hasUnsavedChanges, existingVoter]);
 
   useEffect(() => {
     if (!isDirty) return;
@@ -215,11 +285,22 @@ export function useEditionVoting({ requestedYear, user, loadingAuth }) {
 
   useEffect(() => {
     if (!autoSaveEnabled || !user || !isVotingOpen || !isDirty || loading) return;
+    const now = Date.now();
+    const delay = Math.max(1500, autoSavePausedUntil - now);
     const timer = setTimeout(() => {
       saveVotesToServer({ isAuto: true });
-    }, 1500);
+    }, delay);
     return () => clearTimeout(timer);
-  }, [autoSaveEnabled, user, isVotingOpen, isDirty, loading, currentSnapshot, saveVotesToServer]);
+  }, [
+    autoSaveEnabled,
+    user,
+    isVotingOpen,
+    isDirty,
+    loading,
+    currentSnapshot,
+    autoSavePausedUntil,
+    saveVotesToServer,
+  ]);
 
   const toggleAutoSave = useCallback(() => {
     setAutoSaveEnabled((prev) => {
@@ -301,7 +382,26 @@ export function useEditionVoting({ requestedYear, user, loadingAuth }) {
     [edition?.year, persistDraft]
   );
 
-  const chaosFill = useCallback(() => {
+  const getChaosPendingCount = useCallback(() => {
+    if (!isVotingOpen) return 0;
+    return categories.filter((c) => {
+      if (c.nominees.length === 0) return false;
+      const v = votesMapRef.current[c.id];
+      return !v || v.will_win_nominee_id == null || v.want_win_nominee_id == null;
+    }).length;
+  }, [isVotingOpen, categories]);
+
+  const undoChaosFill = useCallback(() => {
+    const prevSnapshot = chaosPrevVotesRef.current;
+    if (!prevSnapshot) return;
+    chaosPrevVotesRef.current = null;
+    setVotesMap(prevSnapshot);
+    persistDraft(edition?.year, prevSnapshot, sideBetVotesRef.current);
+    setAutoSaveStatus(null);
+    setFeedback({ type: 'info', text: 'Modo Caos desfeito — suas escolhas anteriores voltaram.' });
+  }, [edition?.year, persistDraft]);
+
+  const executeChaosFill = useCallback(() => {
     if (!isVotingOpen) return;
     const pendingCats = categories.filter((c) => {
       if (c.nominees.length === 0) return false;
@@ -312,13 +412,9 @@ export function useEditionVoting({ requestedYear, user, loadingAuth }) {
       setFeedback({ type: 'info', text: 'Todas as categorias já estão preenchidas!' });
       return;
     }
-    if (
-      !window.confirm(
-        `Modo Caos: preencher aleatoriamente ${pendingCats.length} categoria(s) pendente(s)? (Suas escolhas já feitas serão mantidas.)`
-      )
-    ) {
-      return;
-    }
+
+    chaosPrevVotesRef.current = { ...votesMapRef.current };
+    setAutoSavePausedUntil(Date.now() + 5500);
 
     setVotesMap((prev) => {
       const next = { ...prev };
@@ -334,11 +430,13 @@ export function useEditionVoting({ requestedYear, user, loadingAuth }) {
       persistDraft(edition?.year, next, sideBetVotesRef.current);
       return next;
     });
+    setAutoSaveStatus(null);
     setFeedback({
       type: 'info',
-      text: `Modo Caos preencheu ${pendingCats.length} categorias pendentes!`,
+      text: `Modo Caos preencheu ${pendingCats.length} categoria(s) pendente(s)!`,
+      action: { label: 'Desfazer Modo Caos', onClick: undoChaosFill },
     });
-  }, [isVotingOpen, categories, edition?.year, persistDraft]);
+  }, [isVotingOpen, categories, edition?.year, persistDraft, undoChaosFill]);
 
   const counts = useMemo(() => {
     let complete = 0;
@@ -383,6 +481,11 @@ export function useEditionVoting({ requestedYear, user, loadingAuth }) {
     autoSaveStatus,
     toggleAutoSave,
     loading,
+    loadError,
+    pendingDraft,
+    restorePendingDraft,
+    discardPendingDraft,
+    lockNotice,
     saving,
     feedback,
     setFeedback,
@@ -393,6 +496,7 @@ export function useEditionVoting({ requestedYear, user, loadingAuth }) {
     selectWantWin,
     selectBoth,
     selectSideBet,
-    chaosFill,
+    getChaosPendingCount,
+    executeChaosFill,
   };
 }

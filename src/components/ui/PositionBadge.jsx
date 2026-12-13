@@ -8,9 +8,9 @@ export default function PositionBadge({ position, size = 'md' }) {
     position === 1
       ? 'bg-gold-500 text-obsidian ring-1 ring-gold-300/60'
       : position === 2
-        ? 'bg-slate-200 text-obsidian ring-1 ring-white/40'
+        ? 'bg-medal-silver text-obsidian ring-1 ring-ink/35'
         : position === 3
-          ? 'bg-amber-700 text-ink ring-1 ring-amber-500/40'
+          ? 'bg-medal-bronze-deep text-ink ring-1 ring-medal-bronze/50'
           : 'border border-line bg-panel text-ink-muted';
 
   return (

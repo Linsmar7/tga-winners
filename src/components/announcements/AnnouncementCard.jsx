@@ -6,6 +6,7 @@ import {
   Layers,
   Monitor,
   Play,
+  Search,
   Sparkles,
   Star,
 } from 'lucide-react';
@@ -112,16 +113,16 @@ export function AnnouncementCard({ item, editionYear, featured = false }) {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/80 bg-panel/40 px-4 py-2.5">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-dim">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-dim">
           {item.release_window && (
             <span className="tabular-score inline-flex items-center gap-1 font-mono font-semibold text-ink">
-              <Calendar className="h-3 w-3 shrink-0 text-gold-400" />
+              <Calendar className="h-3 w-3 shrink-0 text-gold-400" aria-hidden="true" />
               <span>{item.release_window}</span>
             </span>
           )}
           {item.platforms && (
             <span className="inline-flex min-w-0 items-center gap-1 truncate text-ink-muted">
-              <Monitor className="h-3 w-3 shrink-0 text-ink-dim" />
+              <Monitor className="h-3 w-3 shrink-0 text-ink-dim" aria-hidden="true" />
               <span className="truncate">{item.platforms}</span>
             </span>
           )}
@@ -133,9 +134,10 @@ export function AnnouncementCard({ item, editionYear, featured = false }) {
               href={item.source_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-md border border-line bg-obsidian px-2 py-1 text-[11px] font-semibold text-ink-muted transition hover:border-line-strong hover:text-ink"
+              aria-label={`Abrir ${isSteamSource ? 'página Steam' : 'página oficial'} de ${item.title}`}
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-md border border-line bg-obsidian px-2.5 py-1 text-xs font-semibold text-ink-muted transition hover:border-line-strong hover:text-ink"
             >
-              <ExternalLink className="h-3 w-3" />
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
               <span>{isSteamSource ? 'Steam' : 'Página'}</span>
             </a>
           )}
@@ -143,10 +145,15 @@ export function AnnouncementCard({ item, editionYear, featured = false }) {
             href={trailerHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 rounded-md border border-gold-500/35 bg-gold-500/12 px-2.5 py-1 text-[11px] font-bold text-gold-300 transition hover:bg-gold-500 hover:text-obsidian"
+            aria-label={`${item.trailer_url ? 'Assistir' : 'Buscar'} trailer de ${item.title}`}
+            className="inline-flex min-h-[34px] items-center gap-1 rounded-md border border-gold-500/35 bg-gold-500/15 px-2.5 py-1 text-xs font-bold text-gold-300 transition hover:bg-gold-500 hover:text-obsidian"
           >
-            <Play className="h-3 w-3 fill-current" />
-            <span>{item.trailer_url ? 'Trailer' : 'Ver trailer'}</span>
+            {item.trailer_url ? (
+              <Play className="h-3 w-3 fill-current" aria-hidden="true" />
+            ) : (
+              <Search className="h-3 w-3" aria-hidden="true" />
+            )}
+            <span>{item.trailer_url ? 'Assistir trailer' : 'Buscar trailer'}</span>
           </a>
         </div>
       </div>
@@ -189,8 +196,8 @@ export function AnnouncementRow({ item, editionYear }) {
           </p>
 
           {item.platforms && (
-            <p className="mt-1 flex items-center gap-1 text-[11px] text-ink-dim">
-              <Monitor className="h-3 w-3 shrink-0" />
+            <p className="mt-1 flex items-center gap-1 text-xs text-ink-dim">
+              <Monitor className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span className="truncate">{item.platforms}</span>
             </p>
           )}
@@ -200,7 +207,7 @@ export function AnnouncementRow({ item, editionYear }) {
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 sm:flex-col sm:items-end">
         {item.release_window && (
           <span className="tabular-score inline-flex items-center gap-1 rounded-md border border-line bg-obsidian px-2 py-0.5 font-mono text-[11px] font-semibold text-ink">
-            <Calendar className="h-3 w-3 text-gold-400" />
+            <Calendar className="h-3 w-3 text-gold-400" aria-hidden="true" />
             <span>{item.release_window}</span>
           </span>
         )}
@@ -211,9 +218,10 @@ export function AnnouncementRow({ item, editionYear }) {
               href={item.source_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-md border border-line bg-obsidian px-2 py-1 text-[11px] font-semibold text-ink-muted transition hover:border-line-strong hover:text-ink"
+              aria-label={`Abrir ${isSteamSource ? 'página Steam' : 'página oficial'} de ${item.title}`}
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-md border border-line bg-obsidian px-2.5 py-1 text-xs font-semibold text-ink-muted transition hover:border-line-strong hover:text-ink"
             >
-              <ExternalLink className="h-3 w-3" />
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
               <span>{isSteamSource ? 'Steam' : 'Página'}</span>
             </a>
           )}
@@ -221,10 +229,15 @@ export function AnnouncementRow({ item, editionYear }) {
             href={trailerHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 rounded-md border border-gold-500/35 bg-gold-500/12 px-2.5 py-1 text-[11px] font-bold text-gold-300 transition hover:bg-gold-500 hover:text-obsidian"
+            aria-label={`${item.trailer_url ? 'Assistir' : 'Buscar'} trailer de ${item.title}`}
+            className="inline-flex min-h-[34px] items-center gap-1 rounded-md border border-gold-500/35 bg-gold-500/15 px-2.5 py-1 text-xs font-bold text-gold-300 transition hover:bg-gold-500 hover:text-obsidian"
           >
-            <Play className="h-3 w-3 fill-current" />
-            <span>Trailer</span>
+            {item.trailer_url ? (
+              <Play className="h-3 w-3 fill-current" aria-hidden="true" />
+            ) : (
+              <Search className="h-3 w-3" aria-hidden="true" />
+            )}
+            <span>{item.trailer_url ? 'Assistir trailer' : 'Buscar trailer'}</span>
           </a>
         </div>
       </div>

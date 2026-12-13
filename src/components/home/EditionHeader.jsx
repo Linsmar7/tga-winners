@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Check,
   Copy,
   Dices,
+  HelpCircle,
   Heart,
   Image as ImageIcon,
   Shuffle,
@@ -10,6 +11,7 @@ import {
   Users,
 } from 'lucide-react';
 import CountdownBadge from '../CountdownBadge';
+import RulesModal from '../RulesModal';
 
 export default function EditionHeader({
   edition,
@@ -25,8 +27,11 @@ export default function EditionHeader({
   sectionTab,
   onChangeSectionTab,
 }) {
+  const [rulesOpen, setRulesOpen] = useState(false);
+
   return (
-    <section className="surface-stage mb-5 overflow-hidden rounded-xl">
+    <>
+      <section className="surface-stage mb-5 overflow-hidden rounded-xl">
       <div className="p-4 sm:p-5">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
@@ -38,27 +43,45 @@ export default function EditionHeader({
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-muted">
-              <span className="inline-flex items-center gap-1.5">
-                <Trophy className="h-3.5 w-3.5 text-gold-400" />
+              <span
+                className="inline-flex items-center gap-1.5"
+                title="Pontuação padrão de +5 pts (categorias com peso especial exibem o valor no título)"
+              >
+                <Trophy className="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
                 <span>Vai Ganhar</span>
-                <strong className="tabular-score font-mono text-gold-300">+5 pts</strong>
+                <strong className="tabular-score font-mono text-gold-300">+5 pts*</strong>
               </span>
               <span aria-hidden="true" className="hidden h-3 w-px bg-line sm:inline-block" />
-              <span className="inline-flex items-center gap-1.5">
-                <Heart className="h-3.5 w-3.5 text-crimson-400" />
-                <span>Quero (zebra)</span>
+              <span
+                className="inline-flex items-center gap-1.5"
+                title="Bônus de +1 pt somente quando o indicado em Quero for diferente do seu Vai Ganhar"
+              >
+                <Heart className="h-3.5 w-3.5 text-crimson-400" aria-hidden="true" />
+                <span>Quero (se diferente)</span>
                 <strong className="tabular-score font-mono text-crimson-300">+1 pt</strong>
               </span>
               <span aria-hidden="true" className="hidden h-3 w-px bg-line sm:inline-block" />
               <span className="inline-flex items-center gap-1.5">
-                <Users className="h-3.5 w-3.5 text-signal-400" />
+                <Users className="h-3.5 w-3.5 text-signal-400" aria-hidden="true" />
                 <strong className="tabular-score font-mono text-ink">{summary.total_voters}</strong>
                 <span>participantes</span>
               </span>
             </div>
+            <p className="mt-1.5 text-[11px] text-ink-dim">
+              *Pesos especiais aparecem no topo da categoria · o +1 pt de zebra só vale para palpites diferentes.
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setRulesOpen(true)}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line bg-obsidian px-3 py-2 text-xs font-semibold text-ink-muted transition hover:border-gold-500/45 hover:text-gold-300"
+            >
+              <HelpCircle className="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
+              <span>Regras</span>
+            </button>
+
             {counts.anyFilled > 0 && (
               <>
                 <button
@@ -92,7 +115,7 @@ export default function EditionHeader({
                 type="button"
                 onClick={onChaosFill}
                 title="Preencher aleatoriamente as categorias pendentes"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-gold-500/40 bg-gold-500/12 px-3 py-2 text-xs font-bold text-gold-300 transition hover:bg-gold-500/20"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-gold-500/40 bg-gold-500/15 px-3 py-2 text-xs font-bold text-gold-300 transition hover:bg-gold-500/20"
               >
                 <Shuffle className="h-3.5 w-3.5" />
                 <span>Modo Caos</span>
@@ -119,11 +142,17 @@ export default function EditionHeader({
       </div>
 
       {sideBetsCount > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 border-t border-line bg-panel/45 px-4 py-2.5 sm:px-5">
+        <div
+          role="tablist"
+          aria-label="Seções da cartela"
+          className="flex flex-wrap items-center gap-1.5 border-t border-line bg-panel/45 px-4 py-2.5 sm:px-5"
+        >
           <button
             type="button"
+            role="tab"
+            aria-selected={sectionTab === 'categories'}
             onClick={() => onChangeSectionTab('categories')}
-            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
+            className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
               sectionTab === 'categories'
                 ? 'bg-gold-500 text-obsidian'
                 : 'border border-line bg-obsidian text-ink-muted hover:border-line-strong hover:text-ink'
@@ -142,8 +171,10 @@ export default function EditionHeader({
 
           <button
             type="button"
+            role="tab"
+            aria-selected={sectionTab === 'side_bets'}
             onClick={() => onChangeSectionTab('side_bets')}
-            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
+            className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
               sectionTab === 'side_bets'
                 ? 'bg-gold-500 text-obsidian'
                 : 'border border-line bg-obsidian text-ink-muted hover:border-line-strong hover:text-ink'
@@ -161,6 +192,9 @@ export default function EditionHeader({
           </button>
         </div>
       )}
-    </section>
+      </section>
+
+      <RulesModal open={rulesOpen} onClose={() => setRulesOpen(false)} />
+    </>
   );
 }

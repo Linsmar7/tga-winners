@@ -85,7 +85,7 @@ export default function RankingHighlights({ stats = {} }) {
         <div className="grid grid-cols-1 divide-y divide-line md:grid-cols-2 md:divide-x md:divide-y-0">
           <HighlightRow
             icon={Target}
-            tone="text-live-400 border-live-500/35 bg-live-500/12"
+            tone="text-live-400 border-live-500/35 bg-live-500/15"
             label="Barbada do Ano"
             title={stats.barbada ? stats.barbada.winner_name : 'Aguardando apuração'}
             subtitle={
@@ -98,7 +98,7 @@ export default function RankingHighlights({ stats = {} }) {
 
           <HighlightRow
             icon={Zap}
-            tone="text-gold-400 border-gold-500/35 bg-gold-500/12"
+            tone="text-gold-400 border-gold-500/35 bg-gold-500/15"
             label="Zebra do Ano"
             title={stats.zebra ? stats.zebra.winner_name : 'Aguardando apuração'}
             subtitle={
@@ -113,7 +113,7 @@ export default function RankingHighlights({ stats = {} }) {
         <div className="grid grid-cols-1 divide-y divide-line border-t border-line md:grid-cols-2 md:divide-x md:divide-y-0">
           <HighlightRow
             icon={Heart}
-            tone="text-crimson-400 border-crimson-500/35 bg-crimson-500/12"
+            tone="text-crimson-400 border-crimson-500/35 bg-crimson-500/15"
             label="Queridinho da Galera"
             title={stats.queridinho ? stats.queridinho.nominee_name : 'Sem votos ainda'}
             subtitle={
@@ -126,7 +126,7 @@ export default function RankingHighlights({ stats = {} }) {
 
           <HighlightRow
             icon={Flame}
-            tone="text-amber-400 border-amber-500/35 bg-amber-500/12"
+            tone="text-crimson-400 border-crimson-500/35 bg-crimson-500/15"
             label="Mais Iludido"
             title={stats.mais_iludido ? stats.mais_iludido.nickname : 'Aguardando apuração'}
             subtitle={
@@ -138,16 +138,16 @@ export default function RankingHighlights({ stats = {} }) {
         </div>
 
         {funAwards.length > 0 && (
-          <div className="border-t border-line bg-obsidian/55">
-            <div className="grid grid-cols-1 divide-y divide-line/75 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-3">
+          <div className="border-t border-line bg-line">
+            <div className="grid grid-cols-1 gap-px sm:grid-cols-2 lg:grid-cols-3">
               {funAwards.map((award) => {
                 const Icon = award.icon;
                 return (
                   <div
                     key={award.key}
-                    className="flex items-start gap-2.5 border-line/70 px-4 py-3 sm:border-b sm:border-r"
+                    className="flex items-start gap-2.5 bg-obsidian/90 px-4 py-3"
                   >
-                    <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${award.tone}`} />
+                    <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${award.tone}`} aria-hidden="true" />
                     <div className="min-w-0">
                       <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-ink-dim">
                         {award.label}
@@ -168,7 +168,7 @@ export default function RankingHighlights({ stats = {} }) {
 
 function HighlightRow({ icon: Icon, tone, label, title, subtitle, imageUrl }) {
   return (
-    <div className="flex items-center gap-3.5 p-4 sm:p-4.5">
+    <div className="flex items-center gap-3.5 p-4 sm:p-5">
       {imageUrl !== undefined ? (
         <NomineeImage
           src={imageUrl}

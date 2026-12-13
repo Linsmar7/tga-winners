@@ -56,9 +56,10 @@ export default function CategoryAdminCard({
           >
             <input
               type="text"
+              aria-label="Nome da categoria"
               value={editingCat.name}
               onChange={(e) => setEditingCat((p) => ({ ...p, name: e.target.value }))}
-              className="min-w-[160px] flex-1 rounded-lg border border-line-strong bg-obsidian px-2.5 py-1.5 text-sm text-ink"
+              className="min-w-[160px] flex-1 rounded-lg border border-line-control bg-obsidian px-2.5 py-1.5 text-sm text-ink focus:border-gold-500"
             />
             <label className="flex items-center gap-1.5 text-xs font-semibold text-ink-muted">
               <span>Peso:</span>
@@ -68,7 +69,7 @@ export default function CategoryAdminCard({
                 max={100}
                 value={editingCat.points_weight}
                 onChange={(e) => setEditingCat((p) => ({ ...p, points_weight: e.target.value }))}
-                className="tabular-score w-16 rounded-lg border border-line-strong bg-obsidian px-2 py-1 text-center font-mono text-xs font-bold text-gold-300"
+                className="tabular-score w-16 rounded-lg border border-line-control bg-obsidian px-2 py-1 text-center font-mono text-xs font-bold text-gold-300 focus:border-gold-500"
               />
             </label>
             <button
@@ -113,7 +114,7 @@ export default function CategoryAdminCard({
               <span className="tabular-score rounded-md border border-line bg-obsidian px-2 py-0.5 font-mono text-[11px] text-ink-muted">
                 {category.nominees.length} indicados
               </span>
-              <span className="tabular-score rounded-md border border-gold-500/35 bg-gold-500/12 px-2 py-0.5 font-mono text-[11px] font-bold text-gold-300">
+              <span className="tabular-score rounded-md border border-gold-500/35 bg-gold-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-gold-300">
                 +{category.points_weight || 5} pts
               </span>
             </button>
@@ -158,10 +159,10 @@ export default function CategoryAdminCard({
           </button>
           <button
             type="button"
-            onClick={() => onDeleteCategory(category.id)}
+            onClick={() => onDeleteCategory(category)}
             className="rounded-lg p-1.5 text-ink-muted transition hover:bg-elevated hover:text-crimson-300"
             title="Excluir"
-            aria-label="Excluir categoria"
+            aria-label={`Excluir categoria ${category.name}`}
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -193,6 +194,7 @@ export default function CategoryAdminCard({
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-ink-dim hover:text-gold-400"
+                            aria-label={`Abrir link externo de ${nom.name}`}
                             title="Abrir link externo"
                           >
                             <ExternalLink className="h-3 w-3" />
@@ -216,7 +218,7 @@ export default function CategoryAdminCard({
                     </button>
                     <button
                       type="button"
-                      onClick={() => onDeleteNominee(nom.id)}
+                      onClick={() => onDeleteNominee(nom)}
                       aria-label={`Excluir ${nom.name}`}
                       className="rounded-lg p-1.5 text-ink-muted transition hover:bg-elevated hover:text-crimson-300"
                     >

@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  AlertCircle,
   Award,
   LogOut,
   Loader2,
   Check,
   Calendar,
   ListChecks,
+  RefreshCw,
   Users,
   X,
   Dices,
@@ -22,23 +24,26 @@ import AnnouncementsTab from '../components/admin/AnnouncementsTab';
 import VotersTab from '../components/admin/VotersTab';
 import ImportJsonModal from '../components/admin/ImportJsonModal';
 import { apiFetch } from '../lib/api';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 
 export default function AdminPanel() {
+  useDocumentTitle('Painel Admin');
   const navigate = useNavigate();
 
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [editions, setEditions] = useState([]);
   const [selectedEditionId, setSelectedEditionId] = useState(null);
   const [editionDetail, setEditionDetail] = useState(null);
+  const [loadError, setLoadError] = useState(null);
   const [activeTab, setActiveTab] = useState('categories'); // 'editions' | 'categories' | 'winners' | 'side_bets' | 'voters'
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
 
-  const notify = useCallback((text, type = 'success') => {
+  const notify = useCallback((text, type = 'success', action = null) => {
     clearTimeout(toastTimerRef.current);
-    setToast({ text, type });
-    toastTimerRef.current = setTimeout(() => setToast(null), 3500);
+    setToast({ text, type, action });
+    toastTimerRef.current = setTimeout(() => setToast(null), action ? 6000 : 3500);
   }, []);
 
   useEffect(() => {
@@ -46,16 +51,22 @@ export default function AdminPanel() {
   }, []);
 
   const loadEditions = useCallback(async () => {
-    const res = await apiFetch('/api/admin/editions');
-    const list = res.editions || [];
-    setEditions(list);
-    if (list.length > 0) {
-      setSelectedEditionId((prev) =>
-        prev && list.some((e) => e.id === prev) ? prev : list[0].id
-      );
-    } else {
-      setSelectedEditionId(null);
-      setEditionDetail(null);
+    setLoadError(null);
+    try {
+      const res = await apiFetch('/api/admin/editions');
+      const list = res.editions || [];
+      setEditions(list);
+      if (list.length > 0) {
+        setSelectedEditionId((prev) =>
+          prev && list.some((e) => e.id === prev) ? prev : list[0].id
+        );
+      } else {
+        setSelectedEditionId(null);
+        setEditionDetail(null);
+        setActiveTab('editions');
+      }
+    } catch (err) {
+      setLoadError(err.message || 'Erro ao carregar edições do painel.');
     }
   }, []);
 
@@ -64,8 +75,13 @@ export default function AdminPanel() {
       setEditionDetail(null);
       return;
     }
-    const res = await apiFetch(`/api/admin/editions/${edId}/categories`);
-    setEditionDetail(res);
+    setLoadError(null);
+    try {
+      const res = await apiFetch(`/api/admin/editions/${edId}/categories`);
+      setEditionDetail(res);
+    } catch (err) {
+      setLoadError(err.message || 'Erro ao carregar detalhes da edição.');
+    }
   }, []);
 
   const reloadAll = useCallback(
@@ -102,11 +118,11 @@ export default function AdminPanel() {
 
   if (checkingAuth) {
     return (
-      <div className="min-h-screen text-ink">
+      <div className="min-h-[100dvh] text-ink">
         <Navbar />
-        <div className="flex justify-center py-24">
+        <main id="main-content" className="flex justify-center py-24" role="status" aria-busy="true">
           <Loader2 className="h-7 w-7 animate-spin text-gold-400" />
-        </div>
+        </main>
       </div>
     );
   }
@@ -120,21 +136,42 @@ export default function AdminPanel() {
   const currentEdition = editionDetail?.edition || null;
 
   return (
-    <div className="min-h-screen pb-20 text-ink">
+    <div className="min-h-[100dvh] pb-24 text-ink sm:pb-20">
       <Navbar />
 
-      <main className="mx-auto max-w-5xl px-4 pt-6">
+      <main id="main-content" className="mx-auto max-w-5xl px-4 pt-6">
         {toast && (
           <div
-            role="status"
-            className={`animate-broadcast-in fixed right-4 top-[68px] z-50 flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold shadow-float ${
+            role={toast.type === 'error' ? 'alert' : 'status'}
+            aria-live={toast.type === 'error' ? 'assertive' : 'polite'}
+            className={`animate-broadcast-in fixed left-4 right-4 top-[68px] z-50 flex items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-xs font-bold shadow-float sm:left-auto sm:max-w-md ${
               toast.type === 'error'
                 ? 'border-crimson-500/45 bg-stage text-crimson-300'
                 : 'border-live-500/45 bg-stage text-live-300'
             }`}
           >
-            {toast.type === 'error' ? <X className="h-4 w-4" /> : <Check className="h-4 w-4" />}
-            <span>{toast.text}</span>
+            <span className="flex items-center gap-2">
+              {toast.type === 'error' ? (
+                <X className="h-4 w-4 shrink-0" />
+              ) : (
+                <Check className="h-4 w-4 shrink-0" />
+              )}
+              <span>{toast.text}</span>
+            </span>
+            {toast.action && (
+              <button
+                type="button"
+                onClick={() => {
+                  clearTimeout(toastTimerRef.current);
+                  const fn = toast.action.onClick;
+                  setToast(null);
+                  fn?.();
+                }}
+                className="shrink-0 rounded-md border border-gold-500/45 bg-gold-500/15 px-2.5 py-1 text-[11px] font-bold text-gold-300 transition hover:bg-gold-500/25"
+              >
+                {toast.action.label}
+              </button>
+            )}
           </div>
         )}
 
@@ -161,7 +198,7 @@ export default function AdminPanel() {
                   aria-label="Edição selecionada no admin"
                   value={selectedEditionId || ''}
                   onChange={(e) => setSelectedEditionId(Number(e.target.value))}
-                  className="tabular-score rounded-lg border border-line bg-obsidian px-3 py-2 font-mono text-xs font-semibold text-gold-300 transition hover:border-line-strong focus:border-gold-500"
+                  className="tabular-score rounded-lg border border-line-control bg-obsidian px-3 py-2 font-mono text-xs font-semibold text-gold-300 transition hover:border-gold-500/60 focus:border-gold-500"
                 >
                   {editions.map((ed) => (
                     <option key={ed.id} value={ed.id}>
@@ -183,7 +220,11 @@ export default function AdminPanel() {
           </div>
 
           {/* Integrated Navigation Tabs */}
-          <div className="flex flex-wrap gap-1.5 border-t border-line bg-panel/45 px-4 py-2.5 sm:px-5">
+          <div
+            role="tablist"
+            aria-label="Abas do painel administrativo"
+            className="flex flex-wrap gap-1.5 border-t border-line bg-panel/45 px-4 py-2.5 sm:px-5"
+          >
             {[
               { id: 'categories', label: 'Categorias & Indicados', icon: ListChecks },
               { id: 'winners', label: 'Apuração (Ao Vivo)', icon: Award },
@@ -198,8 +239,10 @@ export default function AdminPanel() {
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                     active
                       ? 'bg-gold-500 text-obsidian'
                       : 'border border-transparent text-ink-muted hover:border-line hover:bg-obsidian hover:text-ink'
@@ -212,6 +255,26 @@ export default function AdminPanel() {
             })}
           </div>
         </section>
+
+        {loadError && (
+          <div
+            role="alert"
+            className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-crimson-500/40 bg-crimson-500/15 px-4 py-3 text-xs font-semibold text-crimson-300"
+          >
+            <span className="inline-flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{loadError}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => reloadAll(selectedEditionId)}
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-crimson-500/40 bg-obsidian px-3 py-1 font-bold text-ink transition hover:border-gold-500/50 hover:text-gold-300"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              <span>Tentar novamente</span>
+            </button>
+          </div>
+        )}
 
         <div className="animate-broadcast-in">
           {activeTab === 'editions' && (
@@ -242,6 +305,7 @@ export default function AdminPanel() {
             <WinnersTab
               currentEdition={currentEdition}
               categories={categories}
+              sideBets={sideBets}
               selectedEditionId={selectedEditionId}
               onReload={reloadAll}
               notify={notify}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Award, Check, Copy, Dices, Heart, Loader2, Swords, Trophy } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { formatVoterDetailsForClipboard } from '../lib/formatters';
@@ -16,6 +16,11 @@ export default function VoterDetailModal({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
+  const copiedTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => clearTimeout(copiedTimerRef.current);
+  }, []);
 
   useEffect(() => {
     if (!voterId || !year) return;
@@ -50,7 +55,8 @@ export default function VoterDetailModal({
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      clearTimeout(copiedTimerRef.current);
+      copiedTimerRef.current = setTimeout(() => setCopied(false), 2000);
     } catch {
       // ignore clipboard errors
     }
@@ -86,7 +92,7 @@ export default function VoterDetailModal({
         <button
           type="button"
           onClick={() => onCompareWith(data.voter.id)}
-          className="inline-flex items-center gap-1 rounded-lg border border-gold-500/40 bg-gold-500/12 px-2.5 py-1.5 text-xs font-bold text-gold-300 transition hover:bg-gold-500/20"
+          className="inline-flex items-center gap-1 rounded-lg border border-gold-500/40 bg-gold-500/15 px-2.5 py-1.5 text-xs font-bold text-gold-300 transition hover:bg-gold-500/20"
         >
           <Swords className="h-3.5 w-3.5" />
           <span>Comparar</span>
@@ -109,7 +115,9 @@ export default function VoterDetailModal({
           <Loader2 className="h-6 w-6 animate-spin text-gold-400" />
         </div>
       ) : error ? (
-        <p className="py-8 text-center text-sm text-crimson-300">{error}</p>
+        <p role="alert" className="py-8 text-center text-sm text-crimson-300">
+          {error}
+        </p>
       ) : !data ? null : (
         <div className="space-y-3">
           {data.categories.map((item) => (
@@ -147,47 +155,59 @@ export default function VoterDetailModal({
 
               <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div
-                  className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs font-medium ${
+                  className={`flex flex-col gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-medium ${
                     item.will_win_correct === true
-                      ? 'border-live-500/45 bg-live-500/12 text-live-300'
+                      ? 'border-live-500/45 bg-live-500/15 text-live-300'
                       : item.will_win_correct === false
                         ? 'border-line bg-stage/60 text-ink-dim'
                         : 'border-line bg-stage text-ink'
                   }`}
                 >
-                  {item.will_win?.image_url ? (
-                    <NomineeImage
-                      src={item.will_win.image_url}
-                      alt={item.will_win.name}
-                      className="h-7 w-10 rounded"
-                      iconClassName="h-3.5 w-3.5"
-                    />
-                  ) : (
-                    <Trophy className="h-3.5 w-3.5 shrink-0 text-gold-400" />
-                  )}
-                  <span className="truncate">{item.will_win ? item.will_win.name : '—'}</span>
+                  <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-gold-300">
+                    <Trophy className="h-3 w-3 shrink-0 text-gold-400" aria-hidden="true" />
+                    <span>Vai Ganhar</span>
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {item.will_win?.image_url && (
+                      <NomineeImage
+                        src={item.will_win.image_url}
+                        alt={item.will_win.name}
+                        className="h-7 w-10 shrink-0 rounded"
+                        iconClassName="h-3.5 w-3.5"
+                      />
+                    )}
+                    <span className="truncate font-semibold">
+                      {item.will_win ? item.will_win.name : '—'}
+                    </span>
+                  </div>
                 </div>
 
                 <div
-                  className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs font-medium ${
+                  className={`flex flex-col gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-medium ${
                     item.upset_bonus
-                      ? 'border-gold-500/45 bg-gold-500/12 text-gold-300'
+                      ? 'border-gold-500/45 bg-gold-500/15 text-gold-300'
                       : item.want_win_correct === false
                         ? 'border-line bg-stage/60 text-ink-dim'
                         : 'border-line bg-stage text-ink'
                   }`}
                 >
-                  {item.want_win?.image_url ? (
-                    <NomineeImage
-                      src={item.want_win.image_url}
-                      alt={item.want_win.name}
-                      className="h-7 w-10 rounded"
-                      iconClassName="h-3.5 w-3.5"
-                    />
-                  ) : (
-                    <Heart className="h-3.5 w-3.5 shrink-0 text-crimson-400" />
-                  )}
-                  <span className="truncate">{item.want_win ? item.want_win.name : '—'}</span>
+                  <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-crimson-300">
+                    <Heart className="h-3 w-3 shrink-0 text-crimson-400" aria-hidden="true" />
+                    <span>Quero (zebra)</span>
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {item.want_win?.image_url && (
+                      <NomineeImage
+                        src={item.want_win.image_url}
+                        alt={item.want_win.name}
+                        className="h-7 w-10 shrink-0 rounded"
+                        iconClassName="h-3.5 w-3.5"
+                      />
+                    )}
+                    <span className="truncate font-semibold">
+                      {item.want_win ? item.want_win.name : '—'}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>

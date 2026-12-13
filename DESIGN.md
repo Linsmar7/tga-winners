@@ -7,6 +7,7 @@ colors:
   championship-gold-deep: "#D69A1E"
   underdog-crimson: "#F43F5E"
   underdog-crimson-light: "#FB7185"
+  underdog-crimson-deep: "#E11D48"
   broadcast-emerald: "#10B981"
   broadcast-emerald-light: "#34D399"
   telemetry-blue: "#60A5FA"
@@ -16,9 +17,12 @@ colors:
   elevated-surface: "#1B2845"
   hairline-border: "#22314F"
   hairline-strong: "#334873"
+  control-border: "#506896"
+  medal-silver: "#CBD5E6"
+  medal-bronze: "#D48A52"
   ink-primary: "#F1F5F9"
   ink-muted: "#9AA8C2"
-  ink-dim: "#7D8FAD"
+  ink-dim: "#8A9CB8"
 typography:
   display:
     fontFamily: "Barlow Condensed, ui-sans-serif, system-ui, sans-serif"
@@ -62,7 +66,7 @@ components:
   button-will-win-hover:
     backgroundColor: "{colors.championship-gold-light}"
   button-want-win:
-    backgroundColor: "{colors.underdog-crimson}"
+    backgroundColor: "{colors.underdog-crimson-deep}"
     textColor: "#FFFFFF"
     rounded: "{rounded.md}"
     padding: "8px 14px"
@@ -100,7 +104,7 @@ Color performs operational work across every route—never scattering decorative
 - **Championship Gold** (`#F2B93B`, light `#F5C44F`, deep `#D69A1E`): Primary CTA fills (paired with `#070B14` ink for >10:1 contrast), active *Vai Ganhar* selections, official winner stamps, #1 podium crowns, and edition year accents.
 
 ### Secondary
-- **Underdog Crimson** (`#F43F5E`, light `#FB7185`): Active *Quero que Ganhe* (zebra/underdog) selections, consensus heart bars, negative rank deltas, and destructive/error states.
+- **Underdog Crimson** (`#F43F5E`, light `#FB7185`, deep `#E11D48`): Active *Quero que Ganhe* (zebra/underdog) selections (`#E11D48` fill with `#FFFFFF` ink for >=4.7:1 WCAG AA contrast), consensus heart bars, negative rank deltas, and destructive/error states.
 
 ### Tertiary
 - **Broadcast Emerald** (`#10B981`, light `#34D399`): Live SSE connection pulse, completed category pills, hit confirmations, positive rank/point deltas, and finished-edition indicators.
@@ -111,8 +115,9 @@ Color performs operational work across every route—never scattering decorative
 - **Stage Surface** (`#0D1424`): Primary cards, category ballot modules, broadcast headers, and modal shells.
 - **Panel Surface** (`#131D33`): Section header strips, integrated tab bars, and active selected nominee containers.
 - **Elevated Surface** (`#1B2845`): Active filter pills, segmented tab toggles, and hover affordances.
-- **Hairline Border** (`#22314F`, strong `#334873`): 1px structural framing across all stages, tables, and controls.
-- **Ink Scale** (`#F1F5F9` primary, `#9AA8C2` muted, `#7D8FAD` dim): Navy-tinted light neutrals calibrated for >=4.5:1 legibility on dark obsidian and stage surfaces.
+- **Hairline Border** (`#22314F`, strong `#334873`, interactive controls `#506896` for >=3:1 WCAG 1.4.11 non-text contrast): 1px structural framing across stages, tables, and form inputs.
+- **Podium Medals** (`medal-silver` `#CBD5E6`, `medal-bronze` `#D48A52` / `#8C522B`): Navy-calibrated metallic tokens reserved exclusively for #2 and #3 Olympic podium and position badges.
+- **Ink Scale** (`#F1F5F9` primary, `#9AA8C2` muted, `#8A9CB8` dim): Navy-tinted light neutrals calibrated for >=4.5:1 legibility across obsidian, stage, panel, and elevated surfaces.
 
 ### Named Rules
 **The Split-Vote Color Rule.** Gold always means *Vai Ganhar* (head/prediction) and Crimson always means *Quero* (heart/underdog). Never swap or blend those hues on voting, consensus, comparison, or share-card surfaces.

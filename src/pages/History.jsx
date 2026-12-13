@@ -5,9 +5,11 @@ import Navbar from '../components/Navbar';
 import PositionBadge from '../components/ui/PositionBadge';
 import { apiFetch } from '../lib/api';
 import { useAuth } from '../lib/AuthContext';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { isUserEntry } from '../lib/formatters';
 
 export default function History() {
+  useDocumentTitle('Hall da Fama');
   const { user } = useAuth();
   const [data, setData] = useState(null);
   const [expandedKey, setExpandedKey] = useState(null);
@@ -25,12 +27,13 @@ export default function History() {
   const championsByYear = data?.champions_by_year || [];
   const leaderboard = data?.leaderboard || [];
   const maxPoints = Math.max(1, ...leaderboard.map((p) => p.total_points || 0));
+  const isCompletelyEmpty = championsByYear.length === 0 && leaderboard.length === 0;
 
   return (
-    <div className="min-h-screen pb-16 text-ink">
+    <div className="min-h-[100dvh] pb-24 text-ink sm:pb-16">
       <Navbar editions={data?.editions || []} />
 
-      <main className="mx-auto max-w-5xl px-4 pt-6">
+      <main id="main-content" className="mx-auto max-w-5xl px-4 pt-6">
         {/* Broadcast Header Band */}
         <section className="surface-stage mb-6 rounded-xl p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -48,7 +51,7 @@ export default function History() {
               </div>
             </div>
 
-            {!loading && !error && (
+            {!loading && !error && !isCompletelyEmpty && (
               <div className="tabular-score flex items-center gap-3 font-mono text-xs text-ink-muted">
                 <div className="rounded-lg border border-line bg-obsidian px-3 py-2 text-center">
                   <span className="block font-display text-xl font-extrabold leading-none text-gold-400">
@@ -75,8 +78,32 @@ export default function History() {
             </p>
           </div>
         ) : error ? (
-          <div className="rounded-xl border border-crimson-500/35 bg-crimson-500/10 p-6 text-center text-sm text-crimson-300">
+          <div
+            role="alert"
+            className="rounded-xl border border-crimson-500/35 bg-crimson-500/10 p-6 text-center text-sm text-crimson-300"
+          >
             {error}
+          </div>
+        ) : isCompletelyEmpty ? (
+          <div className="surface-stage rounded-xl p-8 text-center sm:p-10">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-gold-500/35 bg-gold-500/15 text-gold-400">
+              <Trophy className="h-6 w-6" />
+            </span>
+            <h2 className="mt-4 font-display text-2xl font-extrabold uppercase tracking-wide text-ink">
+              Esperando o primeiro campeão
+            </h2>
+            <p className="mx-auto mt-1.5 max-w-md text-sm text-ink-muted">
+              Assim que a primeira edição do bolão for disputada, os campeões anuais e o ranking
+              acumulado de todos os anos ficarão eternizados aqui.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-gold-500 px-5 py-2.5 text-sm font-bold text-obsidian transition hover:bg-gold-400"
+              >
+                <span>Ir para Palpites</span>
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="animate-broadcast-in space-y-6">
@@ -260,10 +287,13 @@ export default function History() {
                                     <span className="inline-flex items-center gap-1.5 font-display text-base font-bold uppercase tracking-wide text-ink">
                                       <span>TGA {ed.year}</span>
                                       {ed.hit_goty && (
-                                        <Crown
+                                        <span
                                           title="Cravou o GOTY"
-                                          className="h-3.5 w-3.5 text-gold-400"
-                                        />
+                                          className="inline-flex items-center gap-1 rounded-md border border-gold-500/35 bg-gold-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-gold-300"
+                                        >
+                                          <Crown className="h-3 w-3" aria-hidden="true" />
+                                          <span>GOTY</span>
+                                        </span>
                                       )}
                                     </span>
                                     <p className="tabular-score text-[11px] text-ink-muted">

@@ -1,5 +1,5 @@
-import React from 'react';
-import { ChevronRight } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { ChevronRight, Info } from 'lucide-react';
 import PositionBadge from '../ui/PositionBadge';
 import BadgeIcon from '../ui/BadgeIcon';
 
@@ -9,7 +9,18 @@ export default function RankingLeaderboard({
   decidedCategoriesCount = 0,
   onSelectVoter,
 }) {
+  const [showLegend, setShowLegend] = useState(false);
   const maxPoints = Math.max(1, ...ranking.map((r) => r.total_points || 0));
+
+  const uniqueBadges = useMemo(() => {
+    const map = new Map();
+    for (const r of ranking) {
+      for (const b of r.badges || []) {
+        if (!map.has(b.id)) map.set(b.id, b);
+      }
+    }
+    return Array.from(map.values());
+  }, [ranking]);
 
   return (
     <section className="surface-stage overflow-hidden rounded-xl">
@@ -18,8 +29,31 @@ export default function RankingLeaderboard({
           Classificação Geral{' '}
           <span className="tabular-score font-mono text-sm text-gold-400">({ranking.length})</span>
         </h2>
-        <span className="text-xs text-ink-dim">Clique em um amigo para ver os palpites</span>
+        <div className="flex items-center gap-2.5">
+          {uniqueBadges.length > 0 && (
+            <button
+              type="button"
+              aria-expanded={showLegend}
+              onClick={() => setShowLegend((v) => !v)}
+              className="inline-flex min-h-[32px] items-center gap-1 rounded-md border border-line bg-obsidian px-2.5 py-1 text-xs font-semibold text-ink-muted transition hover:border-gold-500/45 hover:text-gold-300"
+            >
+              <Info className="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
+              <span>Legenda dos selos</span>
+            </button>
+          )}
+          <span className="hidden text-xs text-ink-dim sm:inline">
+            Clique em um amigo para ver os palpites
+          </span>
+        </div>
       </div>
+
+      {showLegend && uniqueBadges.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-line bg-obsidian/70 px-4 py-2.5 sm:px-5">
+          {uniqueBadges.map((b) => (
+            <BadgeIcon key={b.id} badge={b} showLabel />
+          ))}
+        </div>
+      )}
 
       {ranking.length === 0 ? (
         <div className="p-10 text-center text-sm text-ink-muted">

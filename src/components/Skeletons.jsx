@@ -2,7 +2,12 @@ import React from 'react';
 
 export function HomeSkeleton() {
   return (
-    <div className="animate-pulse space-y-5">
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Carregando categorias do bolão"
+      className="animate-pulse space-y-5"
+    >
       <div className="rounded-xl border border-line bg-stage p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-2.5">
@@ -30,7 +35,7 @@ export function HomeSkeleton() {
                 className="space-y-3 rounded-lg border border-line/70 bg-obsidian/60 p-3"
               >
                 <div className="flex items-center gap-3">
-                  <div className="h-16 w-16 rounded-lg bg-panel" />
+                  <div className="h-[62px] w-[92px] shrink-0 rounded-lg bg-panel sm:h-[66px] sm:w-[98px]" />
                   <div className="flex-1 space-y-2">
                     <div className="h-4 w-3/4 rounded bg-panel" />
                     <div className="h-3 w-1/2 rounded bg-panel/70" />
@@ -51,7 +56,12 @@ export function HomeSkeleton() {
 
 export function RankingSkeleton() {
   return (
-    <div className="animate-pulse space-y-6">
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Carregando ranking"
+      className="animate-pulse space-y-6"
+    >
       <div className="rounded-xl border border-line bg-stage p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-2">
@@ -96,7 +106,12 @@ export function RankingSkeleton() {
 
 export function AnnouncementsSkeleton() {
   return (
-    <div className="animate-pulse space-y-6">
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Carregando anúncios"
+      className="animate-pulse space-y-6"
+    >
       <div className="overflow-hidden rounded-xl border border-line bg-stage">
         <div className="flex flex-wrap items-center justify-between gap-4 p-5">
           <div className="space-y-2">

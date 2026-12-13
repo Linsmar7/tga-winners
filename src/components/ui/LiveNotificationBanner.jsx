@@ -13,7 +13,7 @@ export default function LiveNotificationBanner({ banner }) {
     <div
       role="status"
       aria-live="polite"
-      className={`animate-broadcast-in fixed right-4 top-[68px] z-50 max-w-sm rounded-xl border px-4 py-3 shadow-float backdrop-blur-md ${
+      className={`animate-broadcast-in fixed left-4 right-4 top-[68px] z-50 rounded-xl border px-4 py-3 shadow-float backdrop-blur-md sm:left-auto sm:max-w-sm ${
         celebrate
           ? 'border-gold-500/60 bg-stage/95 text-ink'
           : 'border-line-strong bg-stage/95 text-ink'
@@ -31,7 +31,7 @@ export default function LiveNotificationBanner({ banner }) {
         </span>
         <div className="min-w-0">
           <p className="text-xs font-bold leading-snug text-ink">{title}</p>
-          {subtitle && <p className="mt-0.5 text-[11px] font-medium text-ink-muted">{subtitle}</p>}
+          {subtitle && <p className="mt-0.5 text-xs font-medium text-ink-muted">{subtitle}</p>}
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
  * Subscreve ao stream SSE (/api/editions/:year/stream) da edição ativa
@@ -8,21 +8,28 @@ export function useEditionStream(
   year,
   { onWinnerUpdated, onSideBetUpdated, onEditionUpdated } = {}
 ) {
-  const [connected, setConnected] = useState(false);
+  const [status, setStatus] = useState('idle'); // 'idle' | 'connecting' | 'connected' | 'reconnecting'
+  const [retryTick, setRetryTick] = useState(0);
 
   const handlersRef = useRef({ onWinnerUpdated, onSideBetUpdated, onEditionUpdated });
   handlersRef.current = { onWinnerUpdated, onSideBetUpdated, onEditionUpdated };
 
+  const reconnect = useCallback(() => {
+    setRetryTick((t) => t + 1);
+  }, []);
+
   useEffect(() => {
     if (!year || typeof EventSource === 'undefined') {
-      setConnected(false);
+      setStatus('idle');
       return;
     }
 
+    setStatus('connecting');
     const es = new EventSource(`/api/editions/${year}/stream`);
 
-    es.addEventListener('connected', () => setConnected(true));
-    es.onerror = () => setConnected(false);
+    es.onopen = () => setStatus('connected');
+    es.addEventListener('connected', () => setStatus('connected'));
+    es.onerror = () => setStatus('reconnecting');
 
     es.addEventListener('winner_updated', (ev) => {
       try {
@@ -53,9 +60,13 @@ export function useEditionStream(
 
     return () => {
       es.close();
-      setConnected(false);
+      setStatus('idle');
     };
-  }, [year]);
+  }, [year, retryTick]);
 
-  return { connected };
+  return {
+    connected: status === 'connected',
+    status,
+    reconnect,
+  };
 }

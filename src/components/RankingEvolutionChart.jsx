@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { TrendingUp } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RotateCcw, TrendingUp } from 'lucide-react';
 
 const LINE_COLORS = [
   '#F2B93B', // championship gold
@@ -26,6 +26,12 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
     () => voters.filter((v) => !hiddenVoters.has(v.voter_id)),
     [voters, hiddenVoters]
   );
+
+  const isMultiDay = useMemo(() => {
+    if (steps.length < 2) return false;
+    const firstDay = new Date(steps[0].timestamp).toDateString();
+    return steps.some((s) => new Date(s.timestamp).toDateString() !== firstDay);
+  }, [steps]);
 
   if (voters.length === 0 || steps.length === 0) {
     return (
@@ -83,7 +89,21 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
           Math.round(1 + (idx / Math.max(1, Math.min(maxPos, 6) - 1)) * (maxPos - 1))
         );
 
-  const activeStep = hoveredStepIdx !== null ? steps[hoveredStepIdx] : steps[steps.length - 1];
+  const activeIdx = hoveredStepIdx !== null ? hoveredStepIdx : steps.length - 1;
+  const activeStep = steps[activeIdx];
+
+  const formatStepTime = (ts) => {
+    const d = new Date(ts);
+    if (Number.isNaN(d.getTime())) return '';
+    return isMultiDay
+      ? d.toLocaleString('pt-BR', {
+          day: '2-digit',
+          month: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      : d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  };
 
   return (
     <div className="space-y-4">
@@ -91,12 +111,12 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-gold-500/35 bg-gold-500/15 text-gold-400">
-              <TrendingUp className="h-4 w-4" />
+              <TrendingUp className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
-              <h3 className="font-display text-lg font-bold uppercase tracking-wide text-ink">
+              <h2 className="font-display text-lg font-bold uppercase tracking-wide text-ink">
                 Evolução ao Longo da Cerimônia
-              </h3>
+              </h2>
               <p className="text-xs text-ink-muted">
                 {steps.length > 1
                   ? `${steps.length - 1} categorias/extras apurados ao longo do evento`
@@ -105,11 +125,16 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
             </div>
           </div>
 
-          <div className="flex items-center gap-1 rounded-lg border border-line bg-obsidian p-1">
+          <div
+            role="group"
+            aria-label="Métrica do gráfico"
+            className="flex items-center gap-1 rounded-lg border border-line bg-obsidian p-1"
+          >
             <button
               type="button"
+              aria-pressed={chartMode === 'points'}
               onClick={() => setChartMode('points')}
-              className={`rounded-md px-3 py-1 text-xs font-bold transition ${
+              className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-bold transition ${
                 chartMode === 'points'
                   ? 'bg-gold-500 text-obsidian'
                   : 'text-ink-muted hover:text-ink'
@@ -119,8 +144,9 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
             </button>
             <button
               type="button"
+              aria-pressed={chartMode === 'position'}
               onClick={() => setChartMode('position')}
-              className={`rounded-md px-3 py-1 text-xs font-bold transition ${
+              className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-bold transition ${
                 chartMode === 'position'
                   ? 'bg-gold-500 text-obsidian'
                   : 'text-ink-muted hover:text-ink'
@@ -133,6 +159,8 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
 
         <div className="overflow-x-auto rounded-lg border border-line bg-obsidian/70 p-2">
           <svg
+            role="img"
+            aria-label={`Gráfico de evolução do ranking por ${chartMode === 'points' ? 'pontos' : 'posição'} com ${steps.length} marcos`}
             viewBox={`0 0 ${width} ${height}`}
             className="h-auto w-full min-w-[520px] select-none"
           >
@@ -155,7 +183,7 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
                     x={pad.left - 10}
                     y={y + 4}
                     textAnchor="end"
-                    fill="#7D8FAD"
+                    fill="#8A9CB8"
                     fontSize="11"
                     fontFamily="JetBrains Mono, monospace"
                   >
@@ -230,7 +258,7 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
                       x={x}
                       y={height - 14}
                       textAnchor="middle"
-                      fill={hoveredStepIdx === sIdx ? '#F5C44F' : '#7D8FAD'}
+                      fill={hoveredStepIdx === sIdx ? '#F5C44F' : '#8A9CB8'}
                       fontSize="10"
                       fontFamily="JetBrains Mono, monospace"
                       fontWeight={hoveredStepIdx === sIdx ? '700' : '500'}
@@ -258,10 +286,36 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
         {activeStep && (
           <div className="mt-3 rounded-lg border border-line bg-obsidian/80 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-bold text-gold-300">{activeStep.label}</span>
-              <span className="font-mono text-[11px] text-ink-dim">
+              <div className="flex items-center gap-2">
+                {steps.length > 1 && (
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      disabled={activeIdx <= 0}
+                      onClick={() => setHoveredStepIdx(Math.max(0, activeIdx - 1))}
+                      aria-label="Marco anterior no gráfico"
+                      className="flex h-7 w-7 items-center justify-center rounded-md border border-line bg-stage text-ink-muted transition hover:border-gold-500/45 hover:text-gold-300 disabled:opacity-40"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={activeIdx >= steps.length - 1}
+                      onClick={() =>
+                        setHoveredStepIdx(Math.min(steps.length - 1, activeIdx + 1))
+                      }
+                      aria-label="Próximo marco no gráfico"
+                      className="flex h-7 w-7 items-center justify-center rounded-md border border-line bg-stage text-ink-muted transition hover:border-gold-500/45 hover:text-gold-300 disabled:opacity-40"
+                    >
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                )}
+                <span className="font-bold text-gold-300">{activeStep.label}</span>
+              </div>
+              <span className="tabular-score font-mono text-[11px] text-ink-dim">
                 {activeStep.winner_name ? `Vencedor: ${activeStep.winner_name} · ` : ''}
-                {new Date(activeStep.timestamp).toLocaleDateString('pt-BR')}
+                {formatStepTime(activeStep.timestamp)}
               </span>
             </div>
             <div className="mt-2.5 flex flex-wrap gap-2">
@@ -305,21 +359,38 @@ export default function RankingEvolutionChart({ evolution, highlightVoterId = nu
               <button
                 key={v.voter_id}
                 type="button"
+                aria-pressed={!isHidden}
                 onClick={() => toggleVoter(v.voter_id)}
-                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition ${
+                className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition ${
                   isHidden
-                    ? 'border-line bg-obsidian text-ink-dim line-through opacity-60'
+                    ? 'border-line bg-obsidian text-ink-dim line-through hover:border-line-strong hover:text-ink-muted'
                     : 'border-line-strong bg-panel text-ink hover:border-gold-500/45'
                 }`}
               >
                 <span
-                  className="h-2 w-2 rounded-full"
-                  style={{ backgroundColor: isHidden ? '#334873' : color }}
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 rounded-full"
+                  style={
+                    isHidden
+                      ? { backgroundColor: 'transparent', border: `1.5px solid ${color}` }
+                      : { backgroundColor: color }
+                  }
                 />
                 <span>{v.nickname}</span>
               </button>
             );
           })}
+
+          {hiddenVoters.size > 0 && (
+            <button
+              type="button"
+              onClick={() => setHiddenVoters(new Set())}
+              className="inline-flex min-h-[32px] items-center gap-1 rounded-md border border-gold-500/40 bg-gold-500/15 px-2.5 py-1 text-xs font-bold text-gold-300 transition hover:bg-gold-500/20"
+            >
+              <RotateCcw className="h-3 w-3" />
+              <span>Mostrar todos</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

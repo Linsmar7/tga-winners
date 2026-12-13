@@ -20,20 +20,22 @@ import {
   AnnouncementRow,
 } from '../components/announcements/AnnouncementCard';
 import { apiFetch } from '../lib/api';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 
-function matchesReleaseFilter(releaseWindow, filter) {
+function matchesReleaseFilter(releaseWindow, filter, baseYear) {
   if (filter === 'all') return true;
   const val = (releaseWindow || '').toLowerCase();
+  const y0 = String(baseYear);
+  const y1 = String(baseYear + 1);
+  const y2 = String(baseYear + 2);
   if (filter === 'now') {
-    return (
-      val.includes('já disponível') ||
-      val.includes('ativo') ||
-      val.includes('dez. 2026') ||
-      val.includes('2026')
-    );
+    return val.includes('já disponível') || val.includes('ativo') || val.includes(y0);
   }
-  if (filter === '2027') return val.includes('2027');
-  if (filter === '2028') return val.includes('2028');
+  if (filter === 'next') return val.includes(y1);
+  if (filter === 'later') {
+    const yearMatch = val.match(/\b(20\d{2})\b/);
+    return val.includes(y2) || (yearMatch ? Number(yearMatch[1]) >= baseYear + 2 : false);
+  }
   if (filter === 'tba') {
     return (
       !val ||
@@ -91,6 +93,8 @@ export default function Announcements() {
   }, [loadAnnouncements]);
 
   const edition = data?.edition || null;
+  const baseYear = edition?.year || new Date().getFullYear();
+  useDocumentTitle(edition ? `Anúncios TGA ${edition.year}` : 'Anúncios');
   const announcements = data?.announcements || [];
   const summary = data?.summary || {
     total: 0,
@@ -111,7 +115,7 @@ export default function Announcements() {
     return announcements.filter((item) => {
       if (typeFilter !== 'all' && item.announcement_type !== typeFilter) return false;
       if (onlyHighlights && !item.is_highlight) return false;
-      if (!matchesReleaseFilter(item.release_window, releaseFilter)) return false;
+      if (!matchesReleaseFilter(item.release_window, releaseFilter, baseYear)) return false;
 
       if (q) {
         const hay = [
@@ -129,7 +133,7 @@ export default function Announcements() {
 
       return true;
     });
-  }, [announcements, typeFilter, onlyHighlights, releaseFilter, searchQuery]);
+  }, [announcements, typeFilter, onlyHighlights, releaseFilter, baseYear, searchQuery]);
 
   const showSpotlight = !hasActiveFilters && summary.highlights > 0;
   const spotlightItems = useMemo(
@@ -159,7 +163,7 @@ export default function Announcements() {
   ];
 
   return (
-    <div className="min-h-screen pb-16 text-ink">
+    <div className="min-h-[100dvh] pb-24 text-ink sm:pb-16">
       <Navbar
         editions={editions}
         selectedYear={edition?.year}
@@ -169,30 +173,42 @@ export default function Announcements() {
         }}
       />
 
-      <main className="mx-auto max-w-5xl px-4 pt-6">
+      <main id="main-content" className="mx-auto max-w-5xl px-4 pt-6">
         {loading ? (
           <AnnouncementsSkeleton />
         ) : error ? (
-          <div className="rounded-xl border border-crimson-500/35 bg-crimson-500/10 p-6 text-center text-sm text-crimson-300">
+          <div
+            role="alert"
+            className="rounded-xl border border-crimson-500/35 bg-crimson-500/10 p-6 text-center text-sm text-crimson-300"
+          >
             {error}
           </div>
         ) : !edition ? (
-          <div className="surface-stage rounded-xl p-10 text-center">
+          <div className="surface-stage rounded-xl p-8 text-center sm:p-10">
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-gold-500/35 bg-gold-500/15 text-gold-400">
               <Megaphone className="h-6 w-6" />
             </span>
             <h1 className="mt-4 font-display text-2xl font-extrabold uppercase tracking-wide text-ink">
-              Nenhuma edição cadastrada
+              Anúncios ainda não publicados
             </h1>
             <p className="mx-auto mt-1.5 max-w-md text-sm text-ink-muted">
-              Cadastre a primeira edição do TGA no painel administrativo para listar os jogos anunciados.
+              Assim que a cerimônia começar e o organizador cadastrar os trailers e estreias, todos
+              os jogos revelados aparecem aqui.
             </p>
-            <Link
-              to="/admin"
-              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-gold-500 px-5 py-2.5 text-sm font-bold text-obsidian transition hover:bg-gold-400"
-            >
-              Ir para Admin
-            </Link>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-gold-500 px-5 py-2.5 text-sm font-bold text-obsidian transition hover:bg-gold-400"
+              >
+                <span>Voltar para Palpites</span>
+              </Link>
+              <Link
+                to="/admin"
+                className="inline-flex min-h-[44px] items-center px-3 py-2 text-xs font-semibold text-ink-muted underline decoration-line-strong underline-offset-4 transition hover:text-gold-300"
+              >
+                É o organizador? Abrir painel
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="animate-broadcast-in space-y-6">
@@ -224,76 +240,18 @@ export default function Announcements() {
                       )}
                     </div>
                   </div>
-
-                  {/* Telemetry Counters */}
-                  <div className="tabular-score grid grid-cols-4 gap-2 font-mono text-xs sm:flex sm:items-center sm:gap-2.5">
-                    <div className="rounded-lg border border-line bg-obsidian px-2.5 py-2 text-center sm:min-w-[74px]">
-                      <span className="block font-display text-xl font-extrabold leading-none text-ink">
-                        {summary.total}
-                      </span>
-                      <span className="mt-0.5 block text-[10px] uppercase text-ink-dim">Jogos</span>
-                    </div>
-                    <div className="rounded-lg border border-line bg-obsidian px-2.5 py-2 text-center sm:min-w-[74px]">
-                      <span className="block font-display text-xl font-extrabold leading-none text-gold-400">
-                        {summary.world_premiere}
-                      </span>
-                      <span className="mt-0.5 block text-[10px] uppercase text-ink-dim">Estreias</span>
-                    </div>
-                    <div className="rounded-lg border border-line bg-obsidian px-2.5 py-2 text-center sm:min-w-[74px]">
-                      <span className="block font-display text-xl font-extrabold leading-none text-signal-400">
-                        {summary.trailer}
-                      </span>
-                      <span className="mt-0.5 block text-[10px] uppercase text-ink-dim">Trailers</span>
-                    </div>
-                    <div className="rounded-lg border border-line bg-obsidian px-2.5 py-2 text-center sm:min-w-[74px]">
-                      <span className="block font-display text-xl font-extrabold leading-none text-live-400">
-                        {summary.update}
-                      </span>
-                      <span className="mt-0.5 block text-[10px] uppercase text-ink-dim">Updates</span>
-                    </div>
-                  </div>
                 </div>
-
-                {/* Multi-edition pill bar when more than one TGA is registered */}
-                {editions.length > 1 && (
-                  <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-line/80 pt-3.5">
-                    <span className="mr-1 font-mono text-[11px] font-semibold uppercase text-ink-dim">
-                      Edições:
-                    </span>
-                    {editions.map((ed) => {
-                      const active = ed.year === edition.year;
-                      return (
-                        <button
-                          key={ed.id}
-                          type="button"
-                          onClick={() => {
-                            resetFilters();
-                            setSearchParams({ year: String(ed.year) });
-                          }}
-                          className={`tabular-score inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-xs font-bold transition ${
-                            active
-                              ? 'border-gold-500/50 bg-gold-500/15 text-gold-300'
-                              : 'border-line bg-obsidian text-ink-muted hover:border-line-strong hover:text-ink'
-                          }`}
-                        >
-                          <span>TGA {ed.year}</span>
-                          {typeof ed.announcements_count === 'number' && (
-                            <span className="text-[10px] text-ink-dim">
-                              ({ed.announcements_count})
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
               </div>
 
               {/* Integrated Filter & Search Strip */}
               {summary.total > 0 && (
                 <div className="space-y-3 border-t border-line bg-panel/45 px-4 py-3 sm:px-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap gap-1.5">
+                    <div
+                      role="tablist"
+                      aria-label="Filtrar por tipo de anúncio"
+                      className="flex flex-wrap gap-1.5"
+                    >
                       {typeTabs.map((tab) => {
                         const Icon = tab.icon;
                         const active = typeFilter === tab.id;
@@ -301,14 +259,16 @@ export default function Announcements() {
                           <button
                             key={tab.id}
                             type="button"
+                            role="tab"
+                            aria-selected={active}
                             onClick={() => setTypeFilter(tab.id)}
-                            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                               active
                                 ? 'bg-gold-500 text-obsidian'
                                 : 'border border-line bg-obsidian text-ink-muted hover:border-line-strong hover:text-ink'
                             }`}
                           >
-                            <Icon className="h-3.5 w-3.5" />
+                            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>{tab.label}</span>
                             <span
                               className={`tabular-score font-mono text-[11px] ${
@@ -328,13 +288,14 @@ export default function Announcements() {
                           type="button"
                           aria-pressed={onlyHighlights}
                           onClick={() => setOnlyHighlights((prev) => !prev)}
-                          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
+                          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
                             onlyHighlights
-                              ? 'border-gold-500/55 bg-gold-500/18 text-gold-300'
+                              ? 'border-gold-500/55 bg-gold-500/20 text-gold-300'
                               : 'border-line bg-obsidian text-ink-muted hover:border-line-strong hover:text-ink'
                           }`}
                         >
                           <Star
+                            aria-hidden="true"
                             className={`h-3.5 w-3.5 ${
                               onlyHighlights ? 'fill-gold-400 text-gold-400' : ''
                             }`}
@@ -353,26 +314,26 @@ export default function Announcements() {
                           onClick={() => setViewMode('grid')}
                           aria-label="Visualização em grade"
                           aria-pressed={viewMode === 'grid'}
-                          className={`rounded-md p-1.5 transition ${
+                          className={`flex h-9 w-9 items-center justify-center rounded-md transition ${
                             viewMode === 'grid'
                               ? 'bg-elevated text-gold-400'
                               : 'text-ink-dim hover:text-ink'
                           }`}
                         >
-                          <LayoutGrid className="h-3.5 w-3.5" />
+                          <LayoutGrid className="h-4 w-4" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={() => setViewMode('list')}
                           aria-label="Visualização em lista"
                           aria-pressed={viewMode === 'list'}
-                          className={`rounded-md p-1.5 transition ${
+                          className={`flex h-9 w-9 items-center justify-center rounded-md transition ${
                             viewMode === 'list'
                               ? 'bg-elevated text-gold-400'
                               : 'text-ink-dim hover:text-ink'
                           }`}
                         >
-                          <List className="h-3.5 w-3.5" />
+                          <List className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
@@ -389,12 +350,12 @@ export default function Announcements() {
                       aria-label="Filtrar por janela de lançamento"
                       value={releaseFilter}
                       onChange={(e) => setReleaseFilter(e.target.value)}
-                      className="rounded-lg border border-line bg-obsidian px-3 py-2 text-xs font-semibold text-ink transition hover:border-line-strong focus:border-gold-500 sm:w-48"
+                      className="min-h-[40px] rounded-lg border border-line-control bg-obsidian px-3 py-2 text-xs font-semibold text-ink transition hover:border-gold-500/60 focus:border-gold-500 sm:w-52"
                     >
                       <option value="all">Qualquer lançamento</option>
-                      <option value="now">Já disponível / 2026</option>
-                      <option value="2027">Previsto para 2027</option>
-                      <option value="2028">Previsto para 2028+</option>
+                      <option value="now">Já disponível / {baseYear}</option>
+                      <option value="next">Previsto para {baseYear + 1}</option>
+                      <option value="later">Previsto para {baseYear + 2}+</option>
                       <option value="tba">A definir</option>
                     </select>
 

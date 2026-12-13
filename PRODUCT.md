@@ -24,12 +24,13 @@ Unlike a shared spreadsheet, Google Form, or generic poll, TGA Winners is built 
 - **Pre-show voting (`/`):** Friends vote across categories in List or Focus mode (keyboard arrows and mobile swipe), with quick actions (double-click, *"Igual ao Vai Ganhar"*, *Modo Caos*, instant search and status filters), auto-save with debounce (`1.5s`), local draft recovery, and automatic lock at the deadline.
 - **Sharing & banter:** Friends export PNG pick/result cards and copy formatted text summaries to post in WhatsApp or Discord.
 - **Live broadcast (`/ranking`):** As the admin marks winners and side-bet outcomes, connected clients update live via SSE with score changes, real tie positions (`#1`, `#1`, `#3`), GOTY crown badge, consensus bars, score evolution timeline, head-to-head diff view, and *"E se...?"* projections.
+- **Ceremony reveals (`/anuncios`):** Catalog of World Premieres, new trailers, and DLC/updates revealed during each TGA edition with spotlight highlights, search, and dynamic release-window filtering.
 - **Multi-year memory (`/historico`):** Hall of Fame tracking yearly champions and cumulative all-time rankings.
 - **Administration (`/admin`):** Edition cloning, custom category weights, drag-and-drop category ordering, nominee image upload or Steam/Wikipedia/iTunes cover lookup, JSON import/export, voter management, and SQLite backup.
 
 ## Capabilities and Constraints
 
-- **Routes:** `/` (voting), `/ranking` (live leaderboard and stats), `/historico` (Hall of Fame), `/entrar` (JWT `httpOnly` participant auth with legacy nickname linking), `/admin/login` and `/admin` (admin panel).
+- **Routes:** `/` (voting), `/ranking` (live leaderboard and stats), `/anuncios` (ceremony reveals catalog), `/historico` (Hall of Fame), `/entrar` (JWT `httpOnly` participant auth with legacy nickname linking), `/admin/login` and `/admin` (admin panel).
 - **Language & terminology:** Strictly Brazilian Portuguese (`pt-BR`), preserving established pool terms (*bolão*, *Vai Ganhar*, *Quero que Ganhe*, *Barbada do Ano*, *Zebra do Ano*, *Modo Caos*, *Hall da Fama*).
 - **Runtime & deployment:** React + Vite SPA served alongside an Express + SQLite (`better-sqlite3`) API and SSE stream in a single Docker/Dokploy container with persistent `/app/data` storage.
 - **Data integrity:** Real-time lock enforcement on voting deadlines and real tie-aware scoring rules must remain accurate.

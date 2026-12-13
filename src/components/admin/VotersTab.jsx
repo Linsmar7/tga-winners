@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Trash2, KeyRound, Check, X } from 'lucide-react';
 import { apiFetch } from '../../lib/api';
+import ConfirmModal from '../ui/ConfirmModal';
 
 export default function VotersTab({
   voters = [],
@@ -11,15 +12,21 @@ export default function VotersTab({
 }) {
   const [resetTarget, setResetTarget] = useState(null); // { id, username }
   const [newPassword, setNewPassword] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(null); // { id, nickname }
+  const [deleting, setDeleting] = useState(false);
 
-  const handleDeleteVoter = async (voterId, nickname) => {
-    if (!window.confirm(`Remover os palpites de "${nickname}" nesta edição?`)) return;
+  const handleConfirmDeleteVoter = async () => {
+    if (!confirmDelete || deleting) return;
+    setDeleting(true);
     try {
-      await apiFetch(`/api/admin/voters/${voterId}`, { method: 'DELETE' });
+      await apiFetch(`/api/admin/voters/${confirmDelete.id}`, { method: 'DELETE' });
       await onReload(selectedEditionId);
-      notify(`Participante "${nickname}" removido.`);
+      notify(`Participante "${confirmDelete.nickname}" removido.`);
+      setConfirmDelete(null);
     } catch (err) {
       notify(err.message, 'error');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -68,7 +75,7 @@ export default function VotersTab({
                 </div>
                 <button
                   type="button"
-                  onClick={() => handleDeleteVoter(v.id, v.nickname)}
+                  onClick={() => setConfirmDelete({ id: v.id, nickname: v.nickname })}
                   aria-label={`Remover ${v.nickname}`}
                   className="rounded-lg border border-line bg-obsidian p-2 text-ink-muted transition hover:border-crimson-500/45 hover:text-crimson-300"
                   title="Remover participante da edição"
@@ -118,25 +125,28 @@ export default function VotersTab({
                         type="text"
                         required
                         minLength={4}
+                        aria-label={`Nova senha para ${u.username}`}
                         placeholder="Nova senha (min 4)"
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
-                        className="w-40 rounded-lg border border-line-strong bg-obsidian px-2.5 py-1.5 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
+                        className="w-40 rounded-lg border border-line-control bg-obsidian px-2.5 py-1.5 text-xs text-ink placeholder-ink-dim focus:border-gold-500"
                       />
                       <button
                         type="submit"
-                        className="rounded-lg bg-gold-500 p-1.5 text-obsidian hover:bg-gold-400"
+                        aria-label="Confirmar nova senha"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg bg-gold-500 text-obsidian hover:bg-gold-400"
                         title="Confirmar nova senha"
                       >
                         <Check className="h-3.5 w-3.5" />
                       </button>
                       <button
                         type="button"
+                        aria-label="Cancelar redefinição de senha"
                         onClick={() => {
                           setResetTarget(null);
                           setNewPassword('');
                         }}
-                        className="rounded-lg border border-line-strong p-1.5 text-ink-muted hover:text-ink"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong text-ink-muted hover:text-ink"
                         title="Cancelar"
                       >
                         <X className="h-3.5 w-3.5" />
@@ -152,7 +162,7 @@ export default function VotersTab({
                       className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-obsidian px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:border-gold-500/45 hover:text-gold-300"
                     >
                       <KeyRound className="h-3.5 w-3.5" />
-                      <span>Resetar senha</span>
+                      <span>Redefinir senha</span>
                     </button>
                   )}
                 </div>
@@ -161,6 +171,19 @@ export default function VotersTab({
           </div>
         )}
       </div>
+      <ConfirmModal
+        open={Boolean(confirmDelete)}
+        onClose={() => setConfirmDelete(null)}
+        onConfirm={handleConfirmDeleteVoter}
+        title="Remover participante?"
+        description={
+          confirmDelete
+            ? `Remover os palpites de "${confirmDelete.nickname}" nesta edição? A conta do usuário continuará ativa.`
+            : ''
+        }
+        confirmLabel="Remover palpites"
+        loading={deleting}
+      />
     </div>
   );
 }

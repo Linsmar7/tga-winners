@@ -34,7 +34,11 @@ export default function ConsensusView({ consensus = [] }) {
           className="min-w-[200px]"
         />
 
-        <div className="flex items-center gap-1 rounded-lg border border-line bg-obsidian p-1">
+        <div
+          role="group"
+          aria-label="Filtrar métrica de consenso"
+          className="flex items-center gap-1 rounded-lg border border-line bg-obsidian p-1"
+        >
           {[
             { id: 'both', label: 'Ambos' },
             { id: 'will', label: 'Vai Ganhar' },
@@ -43,8 +47,9 @@ export default function ConsensusView({ consensus = [] }) {
             <button
               key={opt.id}
               type="button"
+              aria-pressed={metric === opt.id}
               onClick={() => setMetric(opt.id)}
-              className={`rounded-md px-3 py-1 text-xs font-bold transition ${
+              className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-bold transition ${
                 metric === opt.id
                   ? 'bg-elevated text-ink ring-1 ring-line-strong'
                   : 'text-ink-muted hover:text-ink'
@@ -56,7 +61,21 @@ export default function ConsensusView({ consensus = [] }) {
         </div>
       </div>
 
-      <div className="space-y-4">
+      {filtered.length === 0 ? (
+        <div className="surface-stage rounded-xl p-10 text-center">
+          <p className="text-sm text-ink-muted">
+            Nenhuma categoria ou indicado corresponde a &ldquo;{search}&rdquo;.
+          </p>
+          <button
+            type="button"
+            onClick={() => setSearch('')}
+            className="mt-4 inline-flex min-h-[40px] items-center rounded-lg border border-gold-500/40 bg-gold-500/15 px-4 py-2 text-xs font-bold text-gold-300 transition hover:bg-gold-500/20"
+          >
+            Limpar busca
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-4">
         {filtered.map((cat) => {
           const sortedNominees = [...cat.nominees].sort(
             (a, b) =>
@@ -68,9 +87,9 @@ export default function ConsensusView({ consensus = [] }) {
           return (
             <section key={cat.category_id} className="surface-stage overflow-hidden rounded-xl">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-panel/55 px-4 py-3 sm:px-5">
-                <h3 className="font-display text-lg font-bold uppercase tracking-wide text-ink">
+                <h2 className="font-display text-lg font-bold uppercase tracking-wide text-ink">
                   {cat.category_name}
-                </h3>
+                </h2>
                 <span className="tabular-score font-mono text-[11px] text-ink-muted">
                   {cat.total_will_votes} Vai Ganhar · {cat.total_want_votes} Quero
                 </span>
@@ -80,7 +99,7 @@ export default function ConsensusView({ consensus = [] }) {
                 {sortedNominees.map((nom) => (
                   <div
                     key={nom.id}
-                    className={`px-4 py-3 sm:px-5 ${nom.is_winner ? 'bg-gold-500/8' : ''}`}
+                    className={`px-4 py-3 sm:px-5 ${nom.is_winner ? 'bg-gold-500/10' : ''}`}
                   >
                     <div className="flex items-center gap-3">
                       <NomineeImage
@@ -139,7 +158,8 @@ export default function ConsensusView({ consensus = [] }) {
             </section>
           );
         })}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,13 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import {
+  AlertCircle,
   Trophy,
   Swords,
   BarChart2,
   TrendingUp,
   Sparkles,
   Image as ImageIcon,
+  RefreshCw,
   Vote,
+  WifiOff,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import CountdownBadge from '../components/CountdownBadge';
@@ -26,6 +29,7 @@ import LiveNotificationBanner from '../components/ui/LiveNotificationBanner';
 import { apiFetch } from '../lib/api';
 import { useAuth } from '../lib/AuthContext';
 import { useEditionStream } from '../lib/useEditionStream';
+import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { isUserEntry } from '../lib/formatters';
 
 const RANKING_TABS = [
@@ -53,6 +57,10 @@ export default function Ranking() {
   const [error, setError] = useState(null);
   const toastTimerRef = useRef(null);
   const myPointsRef = useRef(0);
+
+  useEffect(() => {
+    return () => clearTimeout(toastTimerRef.current);
+  }, []);
 
   const showToast = (msg) => {
     setLiveToast(msg);
@@ -103,16 +111,20 @@ export default function Ranking() {
   }, [loadRanking]);
 
   const edition = rankingData?.edition || null;
+  useDocumentTitle(edition ? `Ranking ${edition.year}` : 'Ranking');
   const ranking = rankingData?.ranking || [];
   const stats = rankingData?.stats || {};
   const topThree = ranking.slice(0, 3);
+  const tiedOnPodiumCount = ranking.slice(3).filter((r) => r.position <= 3).length;
 
   const myEntry = useMemo(
     () => (user ? ranking.find((r) => isUserEntry(r, user)) || null : null),
     [ranking, user]
   );
 
-  const { connected: sseConnected } = useEditionStream(edition?.year, {
+  const { connected: sseConnected, status: sseStatus, reconnect: reconnectSse } = useEditionStream(
+    edition?.year,
+    {
     onWinnerUpdated: (payload) => {
       loadRanking({ silent: true });
       if (payload?.winner) {
@@ -152,7 +164,7 @@ export default function Ranking() {
       : 0;
 
   return (
-    <div className="min-h-screen pb-16 text-ink">
+    <div className="min-h-[100dvh] pb-24 text-ink sm:pb-16">
       <ConfettiCanvas burstId={confettiBurst} />
       <Navbar
         editions={editions}
@@ -162,17 +174,56 @@ export default function Ranking() {
 
       <LiveNotificationBanner banner={liveToast} />
 
-      <main className="mx-auto max-w-5xl px-4 pt-6">
+      <main id="main-content" className="mx-auto max-w-5xl px-4 pt-6">
         {loading ? (
           <RankingSkeleton />
         ) : error ? (
-          <div className="rounded-xl border border-crimson-500/35 bg-crimson-500/10 p-6 text-center text-sm text-crimson-300">
-            {error}
+          <div
+            role="alert"
+            className="surface-stage rounded-xl border-crimson-500/40 p-8 text-center"
+          >
+            <AlertCircle className="mx-auto h-7 w-7 text-crimson-400" />
+            <h1 className="mt-3 font-display text-2xl font-extrabold uppercase tracking-wide text-ink">
+              Erro ao carregar o ranking
+            </h1>
+            <p className="mt-1.5 text-sm text-crimson-300">{error}</p>
+            <button
+              type="button"
+              onClick={() => loadRanking()}
+              className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-gold-500 px-5 py-2 text-xs font-bold text-obsidian transition hover:bg-gold-400"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              <span>Tentar novamente</span>
+            </button>
           </div>
         ) : !edition ? (
-          <div className="surface-stage rounded-xl p-10 text-center">
-            <Trophy className="mx-auto h-10 w-10 text-gold-400/70" />
-            <p className="mt-3 text-sm text-ink-muted">Nenhuma edição encontrada.</p>
+          <div className="surface-stage rounded-xl p-8 text-center sm:p-10">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-gold-500/35 bg-gold-500/15 text-gold-400">
+              <Trophy className="h-6 w-6" />
+            </span>
+            <h1 className="mt-4 font-display text-2xl font-extrabold uppercase tracking-wide text-ink">
+              Ranking ainda indisponível
+            </h1>
+            <p className="mx-auto mt-1.5 max-w-md text-sm text-ink-muted">
+              Nenhuma edição ativa foi publicada ainda. Assim que o bolão abrir, a classificação ao
+              vivo aparece aqui.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-gold-500 px-4 py-2 text-xs font-bold text-obsidian transition hover:bg-gold-400"
+              >
+                <Vote className="h-4 w-4" />
+                <span>Voltar para Palpites</span>
+              </Link>
+              <Link
+                to="/historico"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-line-strong bg-obsidian px-4 py-2 text-xs font-semibold text-ink transition hover:border-gold-500/45 hover:text-gold-300"
+              >
+                <Trophy className="h-4 w-4 text-gold-400" />
+                <span>Ver Hall da Fama</span>
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="animate-broadcast-in">
@@ -186,7 +237,7 @@ export default function Ranking() {
                         Ranking <span className="text-gold-400">{edition.year}</span>
                       </h1>
                       <CountdownBadge edition={edition} />
-                      {sseConnected && (
+                      {sseConnected ? (
                         <span className="inline-flex items-center gap-1.5 rounded-md border border-live-500/40 bg-live-500/15 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-live-300">
                           <span className="relative flex h-2 w-2">
                             <span className="animate-live-ping absolute inline-flex h-full w-full rounded-full bg-live-400" />
@@ -194,7 +245,19 @@ export default function Ranking() {
                           </span>
                           <span>Ao vivo</span>
                         </span>
-                      )}
+                      ) : sseStatus === 'reconnecting' ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            reconnectSse();
+                            loadRanking({ silent: true });
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-md border border-crimson-500/45 bg-crimson-500/15 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-crimson-300 transition hover:bg-crimson-500/25"
+                        >
+                          <WifiOff className="h-3 w-3 shrink-0" />
+                          <span>Reconectando · Atualizar</span>
+                        </button>
+                      ) : null}
                     </div>
 
                     <p className="tabular-score mt-2.5 text-xs text-ink-muted">
@@ -232,7 +295,7 @@ export default function Ranking() {
                       <button
                         type="button"
                         onClick={() => setShareOpen(true)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-gold-500/40 bg-gold-500/12 px-3 py-2 text-xs font-bold text-gold-300 transition hover:bg-gold-500/20"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-gold-500/40 bg-gold-500/15 px-3 py-2 text-xs font-bold text-gold-300 transition hover:bg-gold-500/20"
                       >
                         <ImageIcon className="h-3.5 w-3.5" />
                         <span>Meu Card</span>
@@ -265,7 +328,11 @@ export default function Ranking() {
               </div>
 
               {/* Integrated View Tabs */}
-              <div className="flex flex-wrap gap-1.5 border-t border-line bg-panel/45 px-4 py-2.5 sm:px-5">
+              <div
+                role="tablist"
+                aria-label="Visualizações do ranking"
+                className="flex flex-wrap gap-1.5 border-t border-line bg-panel/45 px-4 py-2.5 sm:px-5"
+              >
                 {RANKING_TABS.map((tab) => {
                   const Icon = tab.icon;
                   const active = activeTab === tab.id;
@@ -273,8 +340,10 @@ export default function Ranking() {
                     <button
                       key={tab.id}
                       type="button"
+                      role="tab"
+                      aria-selected={active}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
+                      className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
                         active
                           ? 'bg-gold-500 text-obsidian'
                           : 'border border-transparent text-ink-muted hover:border-line hover:bg-obsidian hover:text-ink'
@@ -292,6 +361,7 @@ export default function Ranking() {
               <div className="space-y-6">
                 <RankingPodium
                   topThree={topThree}
+                  tiedOnPodiumCount={tiedOnPodiumCount}
                   myVoterId={myEntry?.voter_id}
                   onSelectVoter={setSelectedVoterId}
                 />
@@ -320,7 +390,7 @@ export default function Ranking() {
               <WhatIfSimulator
                 year={edition.year}
                 currentRanking={ranking}
-                currentUserId={user?.id || null}
+                currentUser={user}
               />
             )}
           </div>

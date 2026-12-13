@@ -1,6 +1,14 @@
 import React, { useEffect, useRef } from 'react';
 
-const COLORS = ['#fbbf24', '#f59e0b', '#f43f5e', '#34d399', '#60a5fa', '#fef08a', '#ffffff'];
+const COLORS = ['#F2B93B', '#F5C44F', '#F43F5E', '#34D399', '#60A5FA', '#F9D97E', '#F1F5F9'];
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
 
 /**
  * Explosão leve de confetes em Canvas 2D sempre que `burstId` incrementar (> 0).
@@ -9,7 +17,7 @@ export default function ConfettiCanvas({ burstId = 0 }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
-    if (!burstId) return;
+    if (!burstId || prefersReducedMotion()) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -75,7 +83,7 @@ export default function ConfettiCanvas({ burstId = 0 }) {
     };
   }, [burstId]);
 
-  if (!burstId) return null;
+  if (!burstId || prefersReducedMotion()) return null;
 
   return (
     <canvas

@@ -41,8 +41,8 @@ export default function BadgeIcon({ badge, showLabel = false }) {
       title={badge.label}
       className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-semibold ${className}`}
     >
-      <Icon className="h-3 w-3 shrink-0" />
-      {showLabel && <span>{badge.label}</span>}
+      <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />
+      <span className={showLabel ? '' : 'sr-only'}>{badge.label}</span>
     </span>
   );
 }

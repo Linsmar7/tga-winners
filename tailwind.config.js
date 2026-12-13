@@ -16,9 +16,10 @@ export default {
         elevated: '#1B2845',
         line: '#22314F',
         'line-strong': '#334873',
+        'line-control': '#506896',
         ink: '#F1F5F9',
         'ink-muted': '#9AA8C2',
-        'ink-dim': '#7D8FAD',
+        'ink-dim': '#8A9CB8',
         gold: {
           300: '#F9D97E',
           400: '#F5C44F',
@@ -41,6 +42,11 @@ export default {
         signal: {
           400: '#60A5FA',
           500: '#3B82F6',
+        },
+        medal: {
+          silver: '#CBD5E6',
+          bronze: '#D48A52',
+          'bronze-deep': '#8C522B',
         },
       },
       boxShadow: {

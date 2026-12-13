@@ -4,6 +4,9 @@ function evaluateWindow(edition) {
   if (!edition) {
     return { isBeforeStart: false, isAfterEnd: false, isVotingOpen: false };
   }
+  if (edition.is_finished) {
+    return { isBeforeStart: false, isAfterEnd: true, isVotingOpen: false };
+  }
   const now = Date.now();
   const startMs = new Date(edition.voting_start).getTime();
   const endMs = new Date(edition.voting_end).getTime();
@@ -18,7 +21,7 @@ function evaluateWindow(edition) {
 
 /**
  * Monitora a janela de votação em tempo real sem re-renderizar a página a cada segundo:
- * atualiza o estado apenas quando o status booleano muda (início ou encerramento).
+ * atualiza o estado apenas quando o status booleano muda e para o intervalo ao encerrar.
  */
 export function useVotingWindow(edition) {
   const [windowState, setWindowState] = useState(() => evaluateWindow(edition));
@@ -33,14 +36,20 @@ export function useVotingWindow(edition) {
           ? prev
           : next
       );
+      return next;
     };
 
-    updateIfChanged();
-    if (!edition) return;
+    const current = updateIfChanged();
+    if (!edition || edition.is_finished || current.isAfterEnd) return;
 
-    const id = setInterval(updateIfChanged, 1000);
+    const id = setInterval(() => {
+      const next = updateIfChanged();
+      if (next.isAfterEnd) {
+        clearInterval(id);
+      }
+    }, 1000);
     return () => clearInterval(id);
-  }, [edition?.voting_start, edition?.voting_end, edition]);
+  }, [edition?.voting_start, edition?.voting_end, edition?.is_finished, edition]);
 
   return windowState;
 }

@@ -58,7 +58,7 @@ export default function HeadToHeadModal({
       open={open}
       onClose={onClose}
       icon={Swords}
-      title="Comparador Head-to-Head"
+      title="Comparador Frente a Frente"
       subtitle="Compare palpites lado a lado"
       maxWidth="max-w-3xl"
       bodyClassName="p-0"
@@ -66,9 +66,16 @@ export default function HeadToHeadModal({
       <div className="border-b border-line bg-panel/45 px-5 py-3.5">
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-11 sm:items-center">
           <select
+            aria-label="Participante A para comparação"
             value={voterAId}
-            onChange={(e) => setVoterAId(Number(e.target.value))}
-            className="rounded-lg border border-line bg-obsidian px-3 py-2 text-xs font-semibold text-ink focus:border-gold-500 sm:col-span-5"
+            onChange={(e) => {
+              const nextA = Number(e.target.value);
+              if (nextA === voterBId) {
+                setVoterBId(voterAId);
+              }
+              setVoterAId(nextA);
+            }}
+            className="min-h-[40px] rounded-lg border border-line-control bg-obsidian px-3 py-2 text-xs font-semibold text-ink focus:border-gold-500 sm:col-span-5"
           >
             {voters.map((v) => (
               <option key={v.voter_id} value={v.voter_id}>
@@ -82,9 +89,16 @@ export default function HeadToHeadModal({
           </div>
 
           <select
+            aria-label="Participante B para comparação"
             value={voterBId}
-            onChange={(e) => setVoterBId(Number(e.target.value))}
-            className="rounded-lg border border-line bg-obsidian px-3 py-2 text-xs font-semibold text-ink focus:border-gold-500 sm:col-span-5"
+            onChange={(e) => {
+              const nextB = Number(e.target.value);
+              if (nextB === voterAId) {
+                setVoterAId(voterBId);
+              }
+              setVoterBId(nextB);
+            }}
+            className="min-h-[40px] rounded-lg border border-line-control bg-obsidian px-3 py-2 text-xs font-semibold text-ink focus:border-gold-500 sm:col-span-5"
           >
             {voters.map((v) => (
               <option key={v.voter_id} value={v.voter_id}>
@@ -97,7 +111,7 @@ export default function HeadToHeadModal({
         {data && (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <div className="tabular-score flex flex-wrap items-center gap-2 text-xs">
-              <span className="rounded-md border border-gold-500/35 bg-gold-500/12 px-2.5 py-1 font-semibold text-gold-300">
+              <span className="rounded-md border border-gold-500/35 bg-gold-500/15 px-2.5 py-1 font-semibold text-gold-300">
                 Concordância Vai Ganhar:{' '}
                 <strong className="font-mono text-ink">{data.summary.agreement_will_pct}%</strong> (
                 {data.summary.same_will_count}/{data.summary.shared_will_count})
@@ -128,7 +142,9 @@ export default function HeadToHeadModal({
             <Loader2 className="h-6 w-6 animate-spin text-gold-400" />
           </div>
         ) : error ? (
-          <p className="py-8 text-center text-sm text-crimson-300">{error}</p>
+          <p role="alert" className="py-8 text-center text-sm text-crimson-300">
+            {error}
+          </p>
         ) : !data ? null : visibleCategories.length === 0 ? (
           <div className="surface-inset rounded-lg p-8 text-center text-xs text-ink-muted">
             {onlyDivergent
@@ -136,37 +152,30 @@ export default function HeadToHeadModal({
               : 'Nenhuma categoria para comparar.'}
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-obsidian/55">
             {visibleCategories.map((cat) => (
               <div
                 key={cat.category_id}
-                className={`rounded-lg border p-3.5 ${
-                  cat.is_divergent
-                    ? 'border-gold-500/35 bg-panel/60'
-                    : 'border-line bg-obsidian/55'
-                }`}
+                className={cat.is_divergent ? 'bg-panel/45' : ''}
               >
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/70 px-3.5 py-2.5">
                   <span className="font-display text-sm font-bold uppercase tracking-wide text-ink">
                     {cat.category_name}
                   </span>
                   {cat.winner && (
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-gold-300">
-                      <Award className="h-3.5 w-3.5" />
+                      <Award className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{cat.winner.name}</span>
                     </span>
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="grid grid-cols-1 divide-y divide-line/70 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
                   {[
                     { label: data.voter_a.nickname, side: cat.a },
                     { label: data.voter_b.nickname, side: cat.b },
                   ].map((col, idx) => (
-                    <div
-                      key={idx}
-                      className="rounded-lg border border-line bg-stage p-2.5 text-xs"
-                    >
+                    <div key={idx} className="px-3.5 py-2.5 text-xs">
                       <div className="mb-1.5 flex items-center justify-between">
                         <span className="font-bold text-ink">{col.label}</span>
                         {cat.winner && (
@@ -188,7 +197,7 @@ export default function HeadToHeadModal({
                               : 'text-ink'
                         }`}
                       >
-                        <Trophy className="h-3 w-3 shrink-0 text-gold-400" />
+                        <Trophy className="h-3 w-3 shrink-0 text-gold-400" aria-hidden="true" />
                         <span className="truncate">{col.side.will_win?.name || '—'}</span>
                       </div>
                       <div
@@ -196,7 +205,7 @@ export default function HeadToHeadModal({
                           col.side.upset_bonus ? 'font-semibold text-gold-300' : 'text-ink-muted'
                         }`}
                       >
-                        <Heart className="h-3 w-3 shrink-0 text-crimson-400" />
+                        <Heart className="h-3 w-3 shrink-0 text-crimson-400" aria-hidden="true" />
                         <span className="truncate">{col.side.want_win?.name || '—'}</span>
                       </div>
                     </div>

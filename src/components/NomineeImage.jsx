@@ -28,7 +28,10 @@ export default function NomineeImage({
     <img
       src={src}
       alt={alt}
+      width={98}
+      height={66}
       loading="lazy"
+      decoding="async"
       onError={() => setFailed(true)}
       className={`shrink-0 rounded-lg border border-line bg-panel object-cover ${className}`}
     />
