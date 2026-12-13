@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { getDb } from '../../db.js';
 import {
+  formatAnnouncement,
   formatEdition,
   parseWeight,
   sanitizeExternalUrl,
@@ -63,6 +64,12 @@ router.get('/editions/:id/export', (req, res) => {
   }
 
   const { enrichedCategories, sideBets } = getEditionCategoriesAndNominees(db, editionId);
+  const announcements = db
+    .prepare(
+      'SELECT * FROM announcements WHERE edition_id = ? ORDER BY is_highlight DESC, display_order ASC, id ASC'
+    )
+    .all(editionId)
+    .map(formatAnnouncement);
   const voters = db
     .prepare('SELECT id, user_id, nickname, created_at, updated_at FROM voters WHERE edition_id = ?')
     .all(editionId);
@@ -87,6 +94,7 @@ router.get('/editions/:id/export', (req, res) => {
     edition: formatEdition(edition),
     categories: enrichedCategories,
     side_bets: sideBets,
+    announcements,
     voters,
     votes,
     side_bet_votes: sideBetVotes,
@@ -107,7 +115,8 @@ router.get('/editions', (req, res) => {
         (SELECT COUNT(*) FROM categories c WHERE c.edition_id = e.id) AS categories_count,
         (SELECT COUNT(*) FROM nominees n INNER JOIN categories c ON c.id = n.category_id WHERE c.edition_id = e.id) AS nominees_count,
         (SELECT COUNT(*) FROM voters v WHERE v.edition_id = e.id) AS voters_count,
-        (SELECT COUNT(*) FROM side_bets sb WHERE sb.edition_id = e.id) AS side_bets_count
+        (SELECT COUNT(*) FROM side_bets sb WHERE sb.edition_id = e.id) AS side_bets_count,
+        (SELECT COUNT(*) FROM announcements a WHERE a.edition_id = e.id) AS announcements_count
        FROM editions e
        ORDER BY e.year DESC`
     )
@@ -243,14 +252,21 @@ router.put('/editions/:id', (req, res) => {
 router.delete('/editions/:id', (req, res) => {
   const db = getDb();
   const editionId = Number(req.params.id);
-  const oldImages = db
-    .prepare(
-      `SELECT n.image_url FROM nominees n
-       INNER JOIN categories c ON c.id = n.category_id
-       WHERE c.edition_id = ? AND n.image_url LIKE '/uploads/%'`
-    )
-    .all(editionId)
-    .map((r) => r.image_url);
+  const oldImages = [
+    ...db
+      .prepare(
+        `SELECT n.image_url FROM nominees n
+         INNER JOIN categories c ON c.id = n.category_id
+         WHERE c.edition_id = ? AND n.image_url LIKE '/uploads/%'`
+      )
+      .all(editionId),
+    ...db
+      .prepare(
+        `SELECT image_url FROM announcements
+         WHERE edition_id = ? AND image_url LIKE '/uploads/%'`
+      )
+      .all(editionId),
+  ].map((r) => r.image_url);
 
   const info = db.prepare('DELETE FROM editions WHERE id = ?').run(editionId);
   if (info.changes === 0) {

@@ -1,6 +1,7 @@
 import Database from 'better-sqlite3';
 import fs from 'node:fs';
 import path from 'node:path';
+import { seedPresetAnnouncementsForEdition } from './services/announcementPresetService.js';
 
 let dbInstance = null;
 
@@ -115,6 +116,24 @@ export function initDatabase(dbPath = getDefaultDbPath()) {
       FOREIGN KEY (side_bet_id) REFERENCES side_bets(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE IF NOT EXISTS announcements (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      edition_id INTEGER NOT NULL,
+      title TEXT NOT NULL,
+      announcement_type TEXT NOT NULL DEFAULT 'world_premiere',
+      developer TEXT,
+      platforms TEXT,
+      release_window TEXT,
+      description TEXT,
+      image_url TEXT,
+      trailer_url TEXT,
+      source_url TEXT,
+      is_highlight INTEGER NOT NULL DEFAULT 0,
+      display_order INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (edition_id) REFERENCES editions(id) ON DELETE CASCADE
+    );
+
     CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_nocase ON users(LOWER(username));
     CREATE INDEX IF NOT EXISTS idx_categories_edition ON categories(edition_id, display_order);
     CREATE INDEX IF NOT EXISTS idx_nominees_category ON nominees(category_id);
@@ -125,6 +144,7 @@ export function initDatabase(dbPath = getDefaultDbPath()) {
     CREATE INDEX IF NOT EXISTS idx_side_bets_edition ON side_bets(edition_id, display_order);
     CREATE INDEX IF NOT EXISTS idx_side_bet_votes_voter ON side_bet_votes(voter_id);
     CREATE INDEX IF NOT EXISTS idx_side_bet_votes_bet ON side_bet_votes(side_bet_id);
+    CREATE INDEX IF NOT EXISTS idx_announcements_edition ON announcements(edition_id, display_order);
   `);
 
   // Migrações seguras para bancos SQLite existentes
@@ -177,6 +197,17 @@ export function initDatabase(dbPath = getDefaultDbPath()) {
          updated_at = COALESCE(NULLIF(updated_at, ''), ?)
      WHERE created_at IS NULL OR created_at = '' OR updated_at IS NULL OR updated_at = ''`
   ).run(LEGACY_BASELINE_DATE, LEGACY_BASELINE_DATE);
+
+  // Auto-seed de anúncios para edições já cadastradas que possuem catálogo oficial embutido e 0 anúncios
+  const existingEditions = db.prepare('SELECT id, year FROM editions').all();
+  for (const ed of existingEditions) {
+    const cnt = db
+      .prepare('SELECT COUNT(*) AS cnt FROM announcements WHERE edition_id = ?')
+      .get(ed.id).cnt;
+    if (cnt === 0) {
+      seedPresetAnnouncementsForEdition(db, ed.id, ed.year);
+    }
+  }
 
   dbInstance = db;
   return db;

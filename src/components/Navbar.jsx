@@ -1,6 +1,17 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Trophy, BarChart3, Shield, Vote, LogIn, LogOut, User, Crown, ChevronDown } from 'lucide-react';
+import {
+  Trophy,
+  BarChart3,
+  Shield,
+  Vote,
+  LogIn,
+  LogOut,
+  User,
+  Crown,
+  ChevronDown,
+  Megaphone,
+} from 'lucide-react';
 import { useAuth } from '../lib/AuthContext';
 import AccountModal from './AccountModal';
 
@@ -10,10 +21,11 @@ export default function Navbar({ editions = [], selectedYear, onSelectYear }) {
   const [accountOpen, setAccountOpen] = useState(false);
 
   const isRanking = location.pathname === '/ranking';
+  const isAnnouncements = location.pathname === '/anuncios';
   const isHistory = location.pathname === '/historico';
   const isAdmin = location.pathname.startsWith('/admin');
   const isAuth = location.pathname === '/entrar';
-  const isHome = !isRanking && !isHistory && !isAdmin && !isAuth;
+  const isHome = !isRanking && !isAnnouncements && !isHistory && !isAdmin && !isAuth;
 
   const yearQuery = selectedYear ? `?year=${selectedYear}` : '';
 
@@ -77,9 +89,18 @@ export default function Navbar({ editions = [], selectedYear, onSelectYear }) {
               <span>Ranking</span>
             </Link>
 
+            <Link
+              to={`/anuncios${yearQuery}`}
+              title="Jogos Anunciados"
+              className={navLinkClass(isAnnouncements)}
+            >
+              <Megaphone className="h-4 w-4 shrink-0" />
+              <span className="hidden md:inline">Anúncios</span>
+            </Link>
+
             <Link to="/historico" title="Hall da Fama" className={navLinkClass(isHistory)}>
               <Crown className="h-4 w-4 shrink-0" />
-              <span className="hidden md:inline">Histórico</span>
+              <span className="hidden lg:inline">Histórico</span>
             </Link>
 
             <span aria-hidden="true" className="mx-0.5 hidden h-5 w-px bg-line sm:inline-block" />

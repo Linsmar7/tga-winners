@@ -11,6 +11,7 @@ import mediaRouter, { getUploadDir } from './admin/media.js';
 import editionsRouter from './admin/editions.js';
 import categoriesRouter from './admin/categories.js';
 import sideBetsRouter from './admin/sideBets.js';
+import announcementsRouter from './admin/announcements.js';
 import usersRouter from './admin/users.js';
 
 export { getUploadDir };
@@ -63,6 +64,7 @@ router.use(mediaRouter);
 router.use(editionsRouter);
 router.use(categoriesRouter);
 router.use(sideBetsRouter);
+router.use(announcementsRouter);
 router.use(usersRouter);
 
 export default router;

@@ -93,3 +93,49 @@ export function RankingSkeleton() {
     </div>
   );
 }
+
+export function AnnouncementsSkeleton() {
+  return (
+    <div className="animate-pulse space-y-6">
+      <div className="overflow-hidden rounded-xl border border-line bg-stage">
+        <div className="flex flex-wrap items-center justify-between gap-4 p-5">
+          <div className="space-y-2">
+            <div className="h-8 w-56 rounded-lg bg-panel" />
+            <div className="h-3.5 w-80 rounded bg-panel/75" />
+          </div>
+          <div className="flex gap-2">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-14 w-[74px] rounded-lg bg-panel" />
+            ))}
+          </div>
+        </div>
+        <div className="border-t border-line bg-panel/35 px-5 py-3.5">
+          <div className="flex flex-wrap gap-2">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-8 w-28 rounded-lg bg-panel" />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        {[1, 2, 3, 4, 5, 6].map((i) => (
+          <div key={i} className="overflow-hidden rounded-xl border border-line bg-stage p-4">
+            <div className="flex gap-3.5">
+              <div className="h-[66px] w-[124px] shrink-0 rounded-lg bg-panel" />
+              <div className="flex-1 space-y-2">
+                <div className="h-4 w-24 rounded bg-panel" />
+                <div className="h-5 w-3/4 rounded bg-panel" />
+                <div className="h-3 w-1/2 rounded bg-panel/70" />
+              </div>
+            </div>
+            <div className="mt-3 space-y-1.5">
+              <div className="h-3 w-full rounded bg-panel/70" />
+              <div className="h-3 w-4/5 rounded bg-panel/70" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

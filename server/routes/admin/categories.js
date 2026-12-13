@@ -1,11 +1,13 @@
 import express from 'express';
 import { getDb } from '../../db.js';
 import {
+  formatAnnouncement,
   formatEdition,
   formatNominee,
   parseWeight,
   sanitizeExternalUrl,
 } from '../../lib/mappers.js';
+import { hasPresetForYear } from '../../services/announcementPresetService.js';
 import { getEditionCategoriesAndNominees } from '../../services/editionService.js';
 import { broadcastEditionEvent } from '../../sse.js';
 import { cleanupOrphanUpload } from './media.js';
@@ -32,10 +34,19 @@ router.get('/editions/:id/categories', (req, res) => {
     .prepare('SELECT id, username, created_at FROM users ORDER BY LOWER(username) ASC')
     .all();
 
+  const announcements = db
+    .prepare(
+      'SELECT * FROM announcements WHERE edition_id = ? ORDER BY is_highlight DESC, display_order ASC, id ASC'
+    )
+    .all(editionId)
+    .map(formatAnnouncement);
+
   return res.json({
     edition: formatEdition(edition),
     categories: enrichedCategories,
     side_bets: sideBets,
+    announcements,
+    has_announcements_preset: hasPresetForYear(edition.year),
     voters,
     users,
   });

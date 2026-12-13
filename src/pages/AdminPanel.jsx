@@ -11,12 +11,14 @@ import {
   X,
   Dices,
   Shield,
+  Megaphone,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import EditionsTab from '../components/admin/EditionsTab';
 import CategoriesTab from '../components/admin/CategoriesTab';
 import WinnersTab from '../components/admin/WinnersTab';
 import SideBetsTab from '../components/admin/SideBetsTab';
+import AnnouncementsTab from '../components/admin/AnnouncementsTab';
 import VotersTab from '../components/admin/VotersTab';
 import ImportJsonModal from '../components/admin/ImportJsonModal';
 import { apiFetch } from '../lib/api';
@@ -111,6 +113,8 @@ export default function AdminPanel() {
 
   const categories = editionDetail?.categories || [];
   const sideBets = editionDetail?.side_bets || [];
+  const announcements = editionDetail?.announcements || [];
+  const hasAnnouncementsPreset = Boolean(editionDetail?.has_announcements_preset);
   const voters = editionDetail?.voters || [];
   const users = editionDetail?.users || [];
   const currentEdition = editionDetail?.edition || null;
@@ -184,6 +188,7 @@ export default function AdminPanel() {
               { id: 'categories', label: 'Categorias & Indicados', icon: ListChecks },
               { id: 'winners', label: 'Apuração (Ao Vivo)', icon: Award },
               { id: 'side_bets', label: `Bingo / Extras (${sideBets.length})`, icon: Dices },
+              { id: 'announcements', label: `Anúncios (${announcements.length})`, icon: Megaphone },
               { id: 'editions', label: 'Edições & Backup', icon: Calendar },
               { id: 'voters', label: `Participantes (${voters.length})`, icon: Users },
             ].map((tab) => {
@@ -247,6 +252,17 @@ export default function AdminPanel() {
             <SideBetsTab
               currentEdition={currentEdition}
               sideBets={sideBets}
+              selectedEditionId={selectedEditionId}
+              onReload={reloadAll}
+              notify={notify}
+            />
+          )}
+
+          {activeTab === 'announcements' && (
+            <AnnouncementsTab
+              currentEdition={currentEdition}
+              announcements={announcements}
+              hasPreset={hasAnnouncementsPreset}
               selectedEditionId={selectedEditionId}
               onReload={reloadAll}
               notify={notify}

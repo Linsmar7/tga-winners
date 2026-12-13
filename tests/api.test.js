@@ -386,5 +386,107 @@ describe('TGA Winners API End-to-End', () => {
     const claimedData = await claimedRes.json();
     assert.equal(claimedData.voter.nickname, 'LegacyLinsmar');
     assert.equal(claimedData.votes.length, 1);
+
+    // 16. Anúncios de jogos por edição (CRUD admin, import JSON, preset 2026 e rota pública)
+    const emptyAnnRes = await fetch(`${baseUrl}/api/editions/2025/announcements`);
+    assert.equal(emptyAnnRes.status, 200);
+    const emptyAnnData = await emptyAnnRes.json();
+    assert.equal(emptyAnnData.edition.year, 2025);
+    assert.equal(emptyAnnData.announcements.length, 0);
+
+    const createAnnRes = await fetch(
+      `${baseUrl}/api/admin/editions/${ed2025.id}/announcements`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+        body: JSON.stringify({
+          title: 'Test Game Premiere',
+          announcement_type: 'world_premiere',
+          developer: 'Test Studio',
+          platforms: 'PS5, PC',
+          release_window: '2027',
+          description: 'Anúncio de teste.',
+          is_highlight: true,
+        }),
+      }
+    );
+    assert.equal(createAnnRes.status, 201);
+    const createdAnn = (await createAnnRes.json()).announcement;
+    assert.equal(createdAnn.title, 'Test Game Premiere');
+    assert.equal(createdAnn.is_highlight, true);
+
+    const updateAnnRes = await fetch(`${baseUrl}/api/admin/announcements/${createdAnn.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({ release_window: '2028', is_highlight: false }),
+    });
+    assert.equal(updateAnnRes.status, 200);
+    const updatedAnn = (await updateAnnRes.json()).announcement;
+    assert.equal(updatedAnn.release_window, '2028');
+    assert.equal(updatedAnn.is_highlight, false);
+
+    const importAnnRes = await fetch(
+      `${baseUrl}/api/admin/editions/${ed2025.id}/announcements/import-json`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+        body: JSON.stringify({
+          announcements: [
+            { title: 'Test Game Premiere', description: 'Atualizado via JSON' },
+            {
+              title: 'Second Imported Trailer',
+              announcement_type: 'trailer',
+              release_window: '2027',
+            },
+          ],
+        }),
+      }
+    );
+    assert.equal(importAnnRes.status, 200);
+    const importAnnData = await importAnnRes.json();
+    assert.equal(importAnnData.created, 1);
+
+    const delAnnRes = await fetch(`${baseUrl}/api/admin/announcements/${createdAnn.id}`, {
+      method: 'DELETE',
+      headers: { Cookie: adminCookie },
+    });
+    assert.equal(delAnnRes.status, 200);
+
+    // Seed do catálogo oficial TGA 2026
+    const seedRes = await fetch(
+      `${baseUrl}/api/admin/editions/${activeData.edition.id}/announcements/seed-preset`,
+      {
+        method: 'POST',
+        headers: { Cookie: adminCookie },
+      }
+    );
+    assert.equal(seedRes.status, 200);
+    const seedData = await seedRes.json();
+    assert.ok(seedData.created >= 70);
+
+    const pub2026AnnRes = await fetch(`${baseUrl}/api/editions/2026/announcements`);
+    assert.equal(pub2026AnnRes.status, 200);
+    const pub2026AnnData = await pub2026AnnRes.json();
+    assert.equal(pub2026AnnData.edition.year, 2026);
+    assert.equal(pub2026AnnData.announcements.length, seedData.created);
+    assert.ok(pub2026AnnData.summary.world_premiere > 0);
+    assert.ok(pub2026AnnData.summary.trailer > 0);
+    assert.ok(pub2026AnnData.summary.update > 0);
+    assert.ok(pub2026AnnData.summary.highlights > 0);
+    assert.ok(pub2026AnnData.source?.url?.includes('ign.com'));
+
+    // Auto-seed ao reinicializar o banco quando edição 2026 existe sem anúncios
+    db.prepare('DELETE FROM announcements WHERE edition_id = ?').run(activeData.edition.id);
+    assert.equal(
+      db
+        .prepare('SELECT COUNT(*) AS cnt FROM announcements WHERE edition_id = ?')
+        .get(activeData.edition.id).cnt,
+      0
+    );
+    initDatabase(process.env.DB_PATH);
+    const reseededCount = getDb()
+      .prepare('SELECT COUNT(*) AS cnt FROM announcements WHERE edition_id = ?')
+      .get(activeData.edition.id).cnt;
+    assert.equal(reseededCount, seedData.created);
   });
 });

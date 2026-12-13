@@ -1,5 +1,6 @@
-import { formatEdition, formatNominee, formatSideBet } from '../lib/mappers.js';
+import { formatAnnouncement, formatEdition, formatNominee, formatSideBet } from '../lib/mappers.js';
 import { computeRankingAndStats } from '../scoring.js';
+import { getPresetAnnouncementsForYear } from './announcementPresetService.js';
 
 export function findEditionByYear(db, yearParam) {
   const num = Number(yearParam);
@@ -26,12 +27,54 @@ export function listAllEditionsSummary(db) {
     .prepare(
       `SELECT e.*,
         (SELECT COUNT(*) FROM categories c WHERE c.edition_id = e.id) AS categories_count,
-        (SELECT COUNT(*) FROM voters v WHERE v.edition_id = e.id) AS voters_count
+        (SELECT COUNT(*) FROM voters v WHERE v.edition_id = e.id) AS voters_count,
+        (SELECT COUNT(*) FROM announcements a WHERE a.edition_id = e.id) AS announcements_count
        FROM editions e
        ORDER BY e.year DESC`
     )
     .all()
     .map(formatEdition);
+}
+
+export function getEditionAnnouncements(db, edition) {
+  const rows = db
+    .prepare(
+      `SELECT * FROM announcements
+       WHERE edition_id = ?
+       ORDER BY is_highlight DESC, display_order ASC, id ASC`
+    )
+    .all(edition.id)
+    .map(formatAnnouncement);
+
+  let worldPremiere = 0;
+  let trailer = 0;
+  let update = 0;
+  let highlights = 0;
+
+  for (const item of rows) {
+    if (item.announcement_type === 'world_premiere') worldPremiere += 1;
+    else if (item.announcement_type === 'trailer') trailer += 1;
+    else if (item.announcement_type === 'update') update += 1;
+    if (item.is_highlight) highlights += 1;
+  }
+
+  const preset = getPresetAnnouncementsForYear(edition.year);
+
+  return {
+    edition: formatEdition(edition),
+    editions: listAllEditionsSummary(db),
+    announcements: rows,
+    source: preset
+      ? { name: preset.source_name, url: preset.source_url }
+      : null,
+    summary: {
+      total: rows.length,
+      world_premiere: worldPremiere,
+      trailer,
+      update,
+      highlights,
+    },
+  };
 }
 
 export function getEditionCategoriesAndNominees(db, editionId) {

@@ -14,6 +14,40 @@ export function formatNominee(row) {
   };
 }
 
+export const ANNOUNCEMENT_TYPES = ['world_premiere', 'trailer', 'update'];
+
+export function normalizeAnnouncementType(raw) {
+  const val = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+  if (ANNOUNCEMENT_TYPES.includes(val)) return val;
+  if (val === 'premiere' || val === 'estreia' || val === 'estreia_mundial' || val === 'new_game') {
+    return 'world_premiere';
+  }
+  if (val === 'dlc' || val === 'expansion' || val === 'collab' || val === 'atualizacao') {
+    return 'update';
+  }
+  return 'world_premiere';
+}
+
+export function formatAnnouncement(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    edition_id: row.edition_id,
+    title: row.title,
+    announcement_type: normalizeAnnouncementType(row.announcement_type),
+    developer: row.developer || null,
+    platforms: row.platforms || null,
+    release_window: row.release_window || null,
+    description: row.description || null,
+    image_url: row.image_url || null,
+    trailer_url: row.trailer_url || null,
+    source_url: row.source_url || null,
+    is_highlight: Boolean(row.is_highlight),
+    display_order: Number(row.display_order) || 0,
+    created_at: row.created_at || null,
+  };
+}
+
 export function formatSideBet(row) {
   if (!row) return null;
   let options = ['Sim', 'Não'];

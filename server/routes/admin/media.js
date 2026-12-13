@@ -16,10 +16,13 @@ export function cleanupOrphanUpload(db, imageUrl) {
   const filename = path.basename(imageUrl);
   if (!filename || filename === '.' || filename === '..') return;
 
-  const refCount = db
+  const nomineeRefs = db
     .prepare('SELECT COUNT(*) AS cnt FROM nominees WHERE image_url = ?')
     .get(imageUrl).cnt;
-  if (refCount > 0) return;
+  const announcementRefs = db
+    .prepare('SELECT COUNT(*) AS cnt FROM announcements WHERE image_url = ?')
+    .get(imageUrl).cnt;
+  if (nomineeRefs + announcementRefs > 0) return;
 
   const filePath = path.join(getUploadDir(), filename);
   try {

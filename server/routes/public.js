@@ -7,6 +7,7 @@ import {
   buildAllTimeHistory,
   findActiveOrLatestEdition,
   findEditionByYear,
+  getEditionAnnouncements,
   getEditionCategoriesAndNominees,
   getEditionFullData,
   getEditionScoringInputs,
@@ -396,6 +397,15 @@ router.get('/editions/:year/compare', (req, res) => {
       sideBetVotesB,
     })
   );
+});
+
+router.get('/editions/:year/announcements', (req, res) => {
+  const db = getDb();
+  const edition = findEditionByYear(db, req.params.year);
+  if (!edition) {
+    return res.status(404).json({ error: 'Edição não encontrada' });
+  }
+  return res.json(getEditionAnnouncements(db, edition));
 });
 
 router.get('/history', (req, res) => {
