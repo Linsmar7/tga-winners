@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Vote,
   WifiOff,
+  Grid3X3,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import CountdownBadge from '../components/CountdownBadge';
@@ -303,6 +304,14 @@ export default function Ranking() {
                     )}
 
                     <Link
+                      to={`/bingo?year=${edition.year}`}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-obsidian px-3 py-2 text-xs font-semibold text-ink transition hover:border-gold-500/45 hover:text-gold-300"
+                    >
+                      <Grid3X3 className="h-3.5 w-3.5 text-signal-400" />
+                      <span>Placar Bingo</span>
+                    </Link>
+
+                    <Link
                       to={`/?year=${edition.year}`}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-obsidian px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-gold-500/45 hover:text-gold-300"
                     >
@@ -367,6 +376,7 @@ export default function Ranking() {
                 />
                 <RankingLeaderboard
                   ranking={ranking}
+                  badgeCatalog={stats.badge_catalog || []}
                   myVoterId={myEntry?.voter_id}
                   decidedCategoriesCount={rankingData.decided_categories_count}
                   onSelectVoter={setSelectedVoterId}
@@ -400,6 +410,7 @@ export default function Ranking() {
       <VoterDetailModal
         year={edition?.year}
         voterId={selectedVoterId}
+        badges={ranking.find((r) => r.voter_id === selectedVoterId)?.badges || []}
         onClose={() => setSelectedVoterId(null)}
         canCompare={ranking.length >= 2}
         onCompareWith={openCompareWith}

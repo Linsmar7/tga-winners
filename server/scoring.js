@@ -122,8 +122,11 @@ export function computeRankingAndStats({
     orderedCategories,
     categoryStatsMap,
     wantWinCountsByNominee,
+    willWinCountsByNominee,
+    nomineesByCategoryId,
     nomineesById,
     winnerByCategoryId,
+    decidedSideBets,
     voters,
     votesByVoter,
     ranking,
@@ -169,21 +172,32 @@ function scoreSingleVoter({
   let totalPoints = 0;
   let willWinHits = 0;
   let wantWinBonusHits = 0;
+  let wantWinTotalHits = 0;
   let sideBetHits = 0;
   let sideBetPoints = 0;
   let deludedCount = 0;
   let filledCategories = 0;
+  let completeCategories = 0;
   let dreamerCount = 0;
   let pragmaticCount = 0;
   let decidedVotedCount = 0;
+  let decidedWantVotedCount = 0;
+  let heavyDecidedCount = 0;
+  let heavyHitsCount = 0;
   let currentStreak = 0;
   let bestStreak = 0;
   let hitGoty = false;
 
   for (const cat of orderedCategories) {
+    const winner = winnerByCategoryId.get(cat.id);
+    const weight = getCategoryWeight(cat);
+    if (winner && weight > 5) {
+      heavyDecidedCount += 1;
+    }
+
     const vote = voterVotes.get(cat.id);
     if (!vote) {
-      if (winnerByCategoryId.has(cat.id)) currentStreak = 0;
+      if (winner) currentStreak = 0;
       continue;
     }
 
@@ -192,16 +206,16 @@ function scoreSingleVoter({
 
     if (hasWill || hasWant) filledCategories += 1;
     if (hasWill && hasWant) {
+      completeCategories += 1;
       if (vote.will_win_nominee_id === vote.want_win_nominee_id) dreamerCount += 1;
       else pragmaticCount += 1;
     }
 
-    const winner = winnerByCategoryId.get(cat.id);
     if (!winner) continue;
 
     if (hasWill) decidedVotedCount += 1;
+    if (hasWant) decidedWantVotedCount += 1;
 
-    const weight = getCategoryWeight(cat);
     const hitWillWin = vote.will_win_nominee_id === winner.id;
     const hitWantWin = vote.want_win_nominee_id === winner.id;
     const isUpsetBonus = hitWantWin && vote.want_win_nominee_id !== vote.will_win_nominee_id;
@@ -212,8 +226,13 @@ function scoreSingleVoter({
       currentStreak += 1;
       if (currentStreak > bestStreak) bestStreak = currentStreak;
       if (isGotyCategory(cat.name)) hitGoty = true;
+      if (weight > 5) heavyHitsCount += 1;
     } else {
       currentStreak = 0;
+    }
+
+    if (hitWantWin) {
+      wantWinTotalHits += 1;
     }
 
     if (isUpsetBonus) {
@@ -255,6 +274,12 @@ function scoreSingleVoter({
     accuracy_pct: accuracyPct,
     hit_goty: hitGoty,
     filled_categories: filledCategories,
+    complete_categories: completeCategories,
+    decided_voted_count: decidedVotedCount,
+    decided_want_voted_count: decidedWantVotedCount,
+    want_win_total_hits: wantWinTotalHits,
+    heavy_decided_count: heavyDecidedCount,
+    heavy_hits_count: heavyHitsCount,
     badges: [],
   };
 }

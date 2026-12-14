@@ -6,13 +6,18 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  */
 export function useEditionStream(
   year,
-  { onWinnerUpdated, onSideBetUpdated, onEditionUpdated } = {}
+  { onWinnerUpdated, onSideBetUpdated, onEditionUpdated, onBingoUpdated } = {}
 ) {
   const [status, setStatus] = useState('idle'); // 'idle' | 'connecting' | 'connected' | 'reconnecting'
   const [retryTick, setRetryTick] = useState(0);
 
-  const handlersRef = useRef({ onWinnerUpdated, onSideBetUpdated, onEditionUpdated });
-  handlersRef.current = { onWinnerUpdated, onSideBetUpdated, onEditionUpdated };
+  const handlersRef = useRef({
+    onWinnerUpdated,
+    onSideBetUpdated,
+    onEditionUpdated,
+    onBingoUpdated,
+  });
+  handlersRef.current = { onWinnerUpdated, onSideBetUpdated, onEditionUpdated, onBingoUpdated };
 
   const reconnect = useCallback(() => {
     setRetryTick((t) => t + 1);
@@ -55,6 +60,15 @@ export function useEditionStream(
         handlersRef.current.onEditionUpdated?.(payload);
       } catch {
         handlersRef.current.onEditionUpdated?.({});
+      }
+    });
+
+    es.addEventListener('bingo_updated', (ev) => {
+      try {
+        const payload = ev.data ? JSON.parse(ev.data) : {};
+        handlersRef.current.onBingoUpdated?.(payload);
+      } catch {
+        handlersRef.current.onBingoUpdated?.({});
       }
     });
 

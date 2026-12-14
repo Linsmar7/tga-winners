@@ -134,6 +134,44 @@ export function initDatabase(dbPath = getDefaultDbPath()) {
       FOREIGN KEY (edition_id) REFERENCES editions(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE IF NOT EXISTS user_bingo_cards (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      edition_id INTEGER NOT NULL,
+      user_id INTEGER NOT NULL,
+      title TEXT,
+      center_is_free INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      UNIQUE (edition_id, user_id),
+      FOREIGN KEY (edition_id) REFERENCES editions(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS user_bingo_cells (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      card_id INTEGER NOT NULL,
+      position INTEGER NOT NULL,
+      text TEXT NOT NULL DEFAULT '',
+      is_marked INTEGER NOT NULL DEFAULT 0,
+      marked_at TEXT,
+      UNIQUE (card_id, position),
+      FOREIGN KEY (card_id) REFERENCES user_bingo_cards(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS user_predictions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      edition_id INTEGER NOT NULL,
+      user_id INTEGER NOT NULL,
+      position INTEGER NOT NULL DEFAULT 0,
+      text TEXT NOT NULL,
+      is_hit INTEGER NOT NULL DEFAULT 0,
+      marked_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      FOREIGN KEY (edition_id) REFERENCES editions(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
     CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_nocase ON users(LOWER(username));
     CREATE INDEX IF NOT EXISTS idx_categories_edition ON categories(edition_id, display_order);
     CREATE INDEX IF NOT EXISTS idx_nominees_category ON nominees(category_id);
@@ -145,6 +183,9 @@ export function initDatabase(dbPath = getDefaultDbPath()) {
     CREATE INDEX IF NOT EXISTS idx_side_bet_votes_voter ON side_bet_votes(voter_id);
     CREATE INDEX IF NOT EXISTS idx_side_bet_votes_bet ON side_bet_votes(side_bet_id);
     CREATE INDEX IF NOT EXISTS idx_announcements_edition ON announcements(edition_id, display_order);
+    CREATE INDEX IF NOT EXISTS idx_user_bingo_cards_edition ON user_bingo_cards(edition_id);
+    CREATE INDEX IF NOT EXISTS idx_user_bingo_cells_card ON user_bingo_cells(card_id, position);
+    CREATE INDEX IF NOT EXISTS idx_user_predictions_edition_user ON user_predictions(edition_id, user_id, position);
   `);
 
   // Migrações seguras para bancos SQLite existentes

@@ -3,11 +3,13 @@ import {
   Brain,
   CloudSun,
   Eye,
-  Flame,
   Heart,
+  HeartCrack,
+  Shuffle,
   Sparkles,
   Swords,
   Target,
+  Users,
   Users2,
   Zap,
 } from 'lucide-react';
@@ -70,6 +72,22 @@ export default function RankingHighlights({ stats = {} }) {
         value: stats.unique_visionaries[0].nickname,
         detail: `Cravou sozinho: ${stats.unique_visionaries[0].winner_name} (${stats.unique_visionaries[0].category_name})`,
       },
+    stats.contrarian && {
+      key: 'contrarian',
+      icon: Shuffle,
+      tone: 'text-crimson-400',
+      label: 'Do Contra',
+      value: stats.contrarian.nickname,
+      detail: `${stats.contrarian.count}× contra o favorito da maioria`,
+    },
+    stats.mainstream && {
+      key: 'mainstream',
+      icon: Users,
+      tone: 'text-signal-400',
+      label: 'Voz da Maioria',
+      value: stats.mainstream.nickname,
+      detail: `${stats.mainstream.count}× junto com o consenso do grupo`,
+    },
   ].filter(Boolean);
 
   return (
@@ -125,7 +143,7 @@ export default function RankingHighlights({ stats = {} }) {
           />
 
           <HighlightRow
-            icon={Flame}
+            icon={HeartCrack}
             tone="text-crimson-400 border-crimson-500/35 bg-crimson-500/15"
             label="Mais Iludido"
             title={stats.mais_iludido ? stats.mais_iludido.nickname : 'Aguardando apuração'}

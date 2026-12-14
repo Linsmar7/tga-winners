@@ -5,6 +5,7 @@ import { AuthProvider } from './lib/AuthContext';
 import Home from './pages/Home';
 
 const Ranking = lazy(() => import('./pages/Ranking'));
+const Bingo = lazy(() => import('./pages/Bingo'));
 const Announcements = lazy(() => import('./pages/Announcements'));
 const History = lazy(() => import('./pages/History'));
 const AuthPage = lazy(() => import('./pages/AuthPage'));
@@ -75,6 +76,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/ranking" element={<Ranking />} />
+            <Route path="/bingo" element={<Bingo />} />
             <Route path="/anuncios" element={<Announcements />} />
             <Route path="/historico" element={<History />} />
             <Route path="/entrar" element={<AuthPage />} />

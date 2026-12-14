@@ -10,6 +10,7 @@ import {
   User,
   Crown,
   ChevronDown,
+  Grid3X3,
   Megaphone,
 } from 'lucide-react';
 import { useAuth } from '../lib/AuthContext';
@@ -21,11 +22,12 @@ export default function Navbar({ editions = [], selectedYear, onSelectYear }) {
   const [accountOpen, setAccountOpen] = useState(false);
 
   const isRanking = location.pathname === '/ranking';
+  const isBingo = location.pathname === '/bingo';
   const isAnnouncements = location.pathname === '/anuncios';
   const isHistory = location.pathname === '/historico';
   const isAdmin = location.pathname.startsWith('/admin');
   const isAuth = location.pathname === '/entrar';
-  const isHome = !isRanking && !isAnnouncements && !isHistory && !isAdmin && !isAuth;
+  const isHome = !isRanking && !isBingo && !isAnnouncements && !isHistory && !isAdmin && !isAuth;
 
   const yearQuery = selectedYear ? `?year=${selectedYear}` : '';
 
@@ -39,8 +41,9 @@ export default function Navbar({ editions = [], selectedYear, onSelectYear }) {
   const mobileTabs = [
     { to: `/${yearQuery}`, label: 'Palpites', icon: Vote, active: isHome },
     { to: `/ranking${yearQuery}`, label: 'Ranking', icon: BarChart3, active: isRanking },
+    { to: `/bingo${yearQuery}`, label: 'Bingo', icon: Grid3X3, active: isBingo },
     { to: `/anuncios${yearQuery}`, label: 'Anúncios', icon: Megaphone, active: isAnnouncements },
-    { to: '/historico', label: 'Hall da Fama', icon: Crown, active: isHistory },
+    { to: '/historico', label: 'Fama', icon: Crown, active: isHistory },
   ];
 
   return (
@@ -116,6 +119,17 @@ export default function Navbar({ editions = [], selectedYear, onSelectYear }) {
               >
                 <BarChart3 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Ranking</span>
+              </Link>
+
+              <Link
+                to={`/bingo${yearQuery}`}
+                title="Bingo 5x5 e Lista de Previsões"
+                aria-label="Bingo e Previsões"
+                aria-current={isBingo ? 'page' : undefined}
+                className={navLinkClass(isBingo)}
+              >
+                <Grid3X3 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Bingo</span>
               </Link>
 
               <Link
@@ -206,7 +220,7 @@ export default function Navbar({ editions = [], selectedYear, onSelectYear }) {
         aria-label="Navegação móvel"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-stage/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden"
       >
-        <div className="grid h-14 grid-cols-4">
+        <div className="grid h-14 grid-cols-5">
           {mobileTabs.map((tab) => {
             const Icon = tab.icon;
             return (

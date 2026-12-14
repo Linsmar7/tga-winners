@@ -1,6 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { computeRankingAndStats, buildVoterDetails, buildHeadToHead } from '../server/scoring.js';
+import {
+  computeBingoLeaderboard,
+  computeUserBingoAndPredictionsScore,
+} from '../server/scoring/bingo.js';
 import { LEGACY_BASELINE_DATE } from '../server/db.js';
 
 describe('computeRankingAndStats', () => {
@@ -197,5 +201,188 @@ describe('computeRankingAndStats', () => {
     assert.equal(h2h.summary.agreement_will_pct, 50);
     assert.equal(h2h.categories[0].will_match, true);
     assert.equal(h2h.categories[1].is_divergent, true);
+  });
+
+  it('atribui novos selos das premiações com descrições e regras explicativas', () => {
+    const cats = [
+      { id: 1, name: 'Game of the Year', display_order: 1, points_weight: 10 },
+      { id: 2, name: 'Best Direction', display_order: 2, points_weight: 5 },
+      { id: 3, name: 'Best Indie', display_order: 3, points_weight: 5 },
+      { id: 4, name: 'Best Art', display_order: 4, points_weight: 5 },
+    ];
+    const noms = cats.flatMap((c) => [
+      { id: c.id * 10 + 1, category_id: c.id, name: `Win ${c.id}`, is_winner: true },
+      { id: c.id * 10 + 2, category_id: c.id, name: `Lose ${c.id}`, is_winner: false },
+    ]);
+    const voters = [
+      { id: 1, nickname: 'Gabaritou' },
+      { id: 2, nickname: 'Rebelde' },
+      { id: 3, nickname: 'Maioria' },
+    ];
+    const votes = [
+      // Gabaritou acerta todas as 4 (streak 4 -> Em Chamas, Sniper 100%, GOTY, Peso Pesado, 100% Focado)
+      ...cats.map((c) => ({
+        voter_id: 1,
+        category_id: c.id,
+        will_win_nominee_id: c.id * 10 + 1,
+        want_win_nominee_id: c.id * 10 + 1,
+      })),
+      // Rebelde vota tudo no perdedor (0 acertos em Quero -> Zica do Coração, Mais Iludido)
+      ...cats.map((c) => ({
+        voter_id: 2,
+        category_id: c.id,
+        will_win_nominee_id: c.id * 10 + 2,
+        want_win_nominee_id: c.id * 10 + 2,
+      })),
+      // Maioria vota igual a Gabaritou em 3 categorias e diferente em 1 (zebra em Best Art)
+      { voter_id: 3, category_id: 1, will_win_nominee_id: 11, want_win_nominee_id: 12 },
+      { voter_id: 3, category_id: 2, will_win_nominee_id: 21, want_win_nominee_id: 22 },
+      { voter_id: 3, category_id: 3, will_win_nominee_id: 31, want_win_nominee_id: 32 },
+      { voter_id: 3, category_id: 4, will_win_nominee_id: 42, want_win_nominee_id: 41 },
+    ];
+
+    const res = computeRankingAndStats({ categories: cats, nominees: noms, voters, votes });
+
+    assert.ok(Array.isArray(res.stats.badge_catalog));
+    assert.ok(res.stats.badge_catalog.length >= 15);
+
+    const gabaritou = res.ranking.find((r) => r.nickname === 'Gabaritou');
+    const gabIds = new Set(gabaritou.badges.map((b) => b.id));
+    assert.ok(gabIds.has('goty'));
+    assert.ok(gabIds.has('sniper'));
+    assert.ok(gabIds.has('hot_streak'));
+    assert.ok(gabIds.has('heavy_hitter'));
+    assert.ok(gabIds.has('completionist'));
+    assert.ok(gabIds.has('oracle'));
+
+    const rebelde = res.ranking.find((r) => r.nickname === 'Rebelde');
+    const rebIds = new Set(rebelde.badges.map((b) => b.id));
+    assert.ok(rebIds.has('heart_breaker'));
+    assert.ok(rebIds.has('iludido'));
+    assert.ok(rebIds.has('contrarian'));
+
+    const maioria = res.ranking.find((r) => r.nickname === 'Maioria');
+    const maiIds = new Set(maioria.badges.map((b) => b.id));
+    assert.ok(maiIds.has('zebra_hunter'));
+
+    // Todos os selos devem carregar description e rule não vazias para tooltip
+    for (const entry of res.ranking) {
+      for (const b of entry.badges) {
+        assert.ok(typeof b.description === 'string' && b.description.length > 10);
+        assert.ok(typeof b.rule === 'string' && b.rule.length > 10);
+      }
+    }
+  });
+});
+
+describe('Bingo 5x5 e Previsões (pontuação separada)', () => {
+  it('calcula casas (+2), linhas (+10), espaço livre, blackout (+25) e previsões (+5 + marcos)', () => {
+    // 1 linha horizontal (0..4) + espaço livre no centro (12) + diagonal principal (0,6,12,18,24)
+    const cells = Array.from({ length: 25 }, (_, pos) => ({
+      position: pos,
+      text: `Evento ${pos + 1}`,
+      is_marked: [0, 1, 2, 3, 4, 6, 18, 24].includes(pos),
+    }));
+
+    const predictions = Array.from({ length: 10 }, (_, idx) => ({
+      text: `Previsão ${idx + 1}`,
+      is_hit: idx < 5, // 5 acertos -> 5*5 = 25 + 5 marco = 30
+    }));
+
+    const score = computeUserBingoAndPredictionsScore({
+      centerIsFree: true,
+      cells,
+      predictions,
+    });
+
+    assert.equal(score.marked_cells_count, 8);
+    assert.equal(score.cell_points, 16); // 8 * 2 (espaço livre não soma +2)
+    assert.equal(score.completed_lines_count, 2); // Linha 1 + Diagonal Principal
+    assert.equal(score.line_points, 20); // 2 * 10
+    assert.equal(score.is_blackout, false);
+    assert.equal(score.bingo_points, 36);
+
+    assert.equal(score.predictions_count, 10);
+    assert.equal(score.predictions_hits, 5);
+    assert.equal(score.predictions_base_points, 25);
+    assert.equal(score.predictions_milestone_bonus, 5);
+    assert.equal(score.predictions_points, 30);
+
+    assert.equal(score.total_points, 66); // 36 + 30
+  });
+
+  it('concede bônus de Cartela Cheia (+25) e gabarito 20/20 nas previsões, ignorando casas vazias', () => {
+    const emptyMarked = Array.from({ length: 25 }, (_, pos) => ({
+      position: pos,
+      text: '',
+      is_marked: true,
+    }));
+    const emptyScore = computeUserBingoAndPredictionsScore({
+      centerIsFree: false,
+      cells: emptyMarked,
+      predictions: [],
+    });
+    assert.equal(emptyScore.total_points, 0);
+    assert.equal(emptyScore.completed_lines_count, 0);
+
+    const fullCells = Array.from({ length: 25 }, (_, pos) => ({
+      position: pos,
+      text: `Item ${pos + 1}`,
+      is_marked: true,
+    }));
+    const fullPreds = Array.from({ length: 25 }, (_, idx) => ({
+      text: `Prev ${idx + 1}`,
+      is_hit: true,
+    }));
+    const fullScore = computeUserBingoAndPredictionsScore({
+      centerIsFree: false,
+      cells: fullCells,
+      predictions: fullPreds, // deve truncar no máximo de 20
+    });
+
+    assert.equal(fullScore.marked_cells_count, 25);
+    assert.equal(fullScore.completed_lines_count, 12);
+    assert.equal(fullScore.is_blackout, true);
+    assert.equal(fullScore.bingo_points, 25 * 2 + 12 * 10 + 25); // 195
+    assert.equal(fullScore.predictions_count, 20);
+    assert.equal(fullScore.predictions_hits, 20);
+    assert.equal(fullScore.predictions_points, 20 * 5 + (5 + 10 + 15 + 25)); // 155
+    assert.equal(fullScore.total_points, 350);
+  });
+
+  it('ordena placar do Bingo & Previsões com empates reais (#1, #1, #3)', () => {
+    const board = computeBingoLeaderboard([
+      {
+        user_id: 1,
+        username: 'Bruno',
+        total_points: 40,
+        completed_lines_count: 1,
+        predictions_hits: 2,
+        marked_cells_count: 10,
+      },
+      {
+        user_id: 2,
+        username: 'Ana',
+        total_points: 40,
+        completed_lines_count: 1,
+        predictions_hits: 2,
+        marked_cells_count: 10,
+      },
+      {
+        user_id: 3,
+        username: 'Carlos',
+        total_points: 20,
+        completed_lines_count: 0,
+        predictions_hits: 4,
+        marked_cells_count: 0,
+      },
+    ]);
+
+    assert.equal(board[0].username, 'Ana');
+    assert.equal(board[0].position, 1);
+    assert.equal(board[1].username, 'Bruno');
+    assert.equal(board[1].position, 1);
+    assert.equal(board[2].username, 'Carlos');
+    assert.equal(board[2].position, 3);
   });
 });

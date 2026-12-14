@@ -1,5 +1,6 @@
 import React from 'react';
 import { Crown, Medal } from 'lucide-react';
+import BadgeIcon from '../ui/BadgeIcon';
 
 export default function RankingPodium({
   topThree = [],
@@ -39,12 +40,21 @@ export default function RankingPodium({
               ? 'text-medal-silver'
               : 'text-medal-bronze';
 
+          const badges = entry.badges || [];
+
           return (
-            <button
+            <div
               key={entry.voter_id}
-              type="button"
+              role="button"
+              tabIndex={0}
               onClick={() => onSelectVoter(entry.voter_id)}
-              className={`group flex items-center justify-between gap-3 rounded-xl border p-4 text-left shadow-stage transition hover:border-gold-400/70 ${toneClass} ${orderClass} ${
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onSelectVoter(entry.voter_id);
+                }
+              }}
+              className={`group flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-4 text-left shadow-stage transition hover:border-gold-400/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400/70 ${toneClass} ${orderClass} ${
                 isMe ? 'ring-2 ring-gold-400/70' : ''
               }`}
             >
@@ -73,18 +83,22 @@ export default function RankingPodium({
                   >
                     {entry.nickname}
                   </p>
-                  {entry.hit_goty && (
-                    <span
-                      title="Cravou o GOTY"
-                      className="inline-flex shrink-0 items-center gap-1 rounded-md border border-gold-500/35 bg-gold-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-gold-300"
-                    >
-                      <Crown className="h-3 w-3" aria-hidden="true" />
-                      <span>GOTY</span>
-                    </span>
-                  )}
                 </div>
 
-                <p className="tabular-score mt-1 text-xs text-ink-muted">
+                {badges.length > 0 && (
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                    {badges.slice(0, 5).map((b) => (
+                      <BadgeIcon key={b.id} badge={b} />
+                    ))}
+                    {badges.length > 5 && (
+                      <span className="font-mono text-[10px] font-bold text-ink-dim">
+                        +{badges.length - 5}
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                <p className="tabular-score mt-1.5 text-xs text-ink-muted">
                   {entry.will_win_hits} acertos
                   {entry.want_win_bonus_hits > 0 && ` · +${entry.want_win_bonus_hits} zebra`}
                   {entry.side_bet_hits > 0 && ` · +${entry.side_bet_hits} extra`}
@@ -103,7 +117,7 @@ export default function RankingPodium({
                   pts
                 </span>
               </div>
-            </button>
+            </div>
           );
         })}
       </div>

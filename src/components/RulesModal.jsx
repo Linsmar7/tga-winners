@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, Dices, HelpCircle, Heart, Scale, Trophy } from 'lucide-react';
+import { Award, Dices, Grid3X3, HelpCircle, Heart, Scale, Trophy } from 'lucide-react';
 import Modal from './ui/Modal';
 
 export default function RulesModal({ open, onClose }) {
@@ -59,11 +59,28 @@ export default function RulesModal({ open, onClose }) {
           </span>
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-live-300">
-              Bingo / Palpites Extras
+              Palpites Extras Oficiais
             </p>
             <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-              Apostas divertidas sobre o que vai rolar na cerimônia. Cada acerto soma os pontos
-              indicados direto no placar ao vivo.
+              Apostas criadas pelo organizador sobre a cerimônia. Quando cadastradas, cada acerto
+              soma os pontos indicados no placar das premiações.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-start gap-3 p-4">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-gold-500/35 bg-gold-500/15 text-gold-400">
+            <Grid3X3 className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-gold-300">
+              Seu Bingo 5×5 &amp; Previsões (Placar Separado)
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+              Na aba <strong className="text-ink">Bingo</strong>, monte sua própria cartela 5×5
+              (+2 pts/casa, +10 pts/linha, +25 cartela cheia) e até 20 previsões livres (+5 pts
+              cada + bônus de marcos). Esse placar é{' '}
+              <strong className="text-ink">100% independente</strong> das premiações!
             </p>
           </div>
         </div>
@@ -74,10 +91,13 @@ export default function RulesModal({ open, onClose }) {
           </span>
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-signal-400">
-              Empates e Selos Especiais
+              Empates e Selos das Premiações
             </p>
             <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-              Amigos com a mesma pontuação dividem a mesma colocação no pódio (<span className="font-mono text-ink">#1, #1, #3</span>), usando acertos em Vai Ganhar como critério de ordem. No Ranking, selos destacam quem cravou o GOTY, o Único Visionário, o Oráculo e o Mais Iludido.
+              Empates dividem a mesma colocação (<span className="font-mono text-ink">#1, #1, #3</span>),
+              usando acertos em Vai Ganhar como desempate. No Ranking, passe o mouse ou toque em
+              qualquer selo (GOTY, Sniper, Em Chamas, Profeta da Zebra, Do Contra, Oráculo e outros)
+              para ler o significado exato.
             </p>
           </div>
         </div>

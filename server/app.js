@@ -3,6 +3,7 @@ import cookieParser from 'cookie-parser';
 import fs from 'node:fs';
 import path from 'node:path';
 import publicRouter from './routes/public.js';
+import bingoRouter from './routes/bingo.js';
 import authRouter from './routes/auth.js';
 import adminRouter, { getUploadDir } from './routes/admin.js';
 import { securityHeaders } from './middleware/security.js';
@@ -36,6 +37,7 @@ export function createApp() {
 
   app.use('/api/auth', authRouter);
   app.use('/api', publicRouter);
+  app.use('/api', bingoRouter);
   app.use('/api/admin', adminRouter);
 
   // Tratamento de erros da API (ex: upload Multer)

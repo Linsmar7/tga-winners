@@ -4,10 +4,12 @@ import { apiFetch } from '../lib/api';
 import { formatVoterDetailsForClipboard } from '../lib/formatters';
 import Modal from './ui/Modal';
 import NomineeImage from './NomineeImage';
+import BadgeIcon from './ui/BadgeIcon';
 
 export default function VoterDetailModal({
   year,
   voterId,
+  badges = [],
   onClose,
   onCompareWith,
   canCompare = false,
@@ -120,6 +122,14 @@ export default function VoterDetailModal({
         </p>
       ) : !data ? null : (
         <div className="space-y-3">
+          {badges.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-line bg-obsidian/70 px-3 py-2.5">
+              {badges.map((b) => (
+                <BadgeIcon key={b.id} badge={b} showLabel />
+              ))}
+            </div>
+          )}
+
           {data.categories.map((item) => (
             <div key={item.category_id} className="surface-inset rounded-lg p-3.5">
               <div className="flex items-center justify-between gap-2">

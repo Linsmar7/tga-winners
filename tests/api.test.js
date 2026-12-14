@@ -488,5 +488,139 @@ describe('TGA Winners API End-to-End', () => {
       .prepare('SELECT COUNT(*) AS cnt FROM announcements WHERE edition_id = ?')
       .get(activeData.edition.id).cnt;
     assert.equal(reseededCount, seedData.created);
+
+    // 17. Bingo 5x5 próprio + Lista de Previsões (máx. 20) com placar 100% separado das premiações
+    const unauthBingo = await fetch(`${baseUrl}/api/editions/2026/bingo/card`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cells: [] }),
+    });
+    assert.equal(unauthBingo.status, 401);
+
+    // Linsmar cria sua cartela 5x5 com espaço livre no centro e fecha Linha 1 (0..4)
+    const cellsInput = Array.from({ length: 25 }, (_, pos) => ({
+      position: pos,
+      text: pos === 12 ? '' : `Clichê TGA #${pos + 1}`,
+      is_marked: false,
+    }));
+    const saveCardRes = await fetch(`${baseUrl}/api/editions/2026/bingo/card`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: linsmarCookie },
+      body: JSON.stringify({
+        title: 'Bingo do Caos',
+        center_is_free: true,
+        cells: cellsInput,
+      }),
+    });
+    assert.equal(saveCardRes.status, 200);
+    const savedCardData = await saveCardRes.json();
+    assert.equal(savedCardData.card.title, 'Bingo do Caos');
+    assert.equal(savedCardData.card.center_is_free, true);
+    assert.equal(savedCardData.score.total_points, 0);
+
+    // Não permite alternar o Espaço Livre central
+    const toggleCenterRes = await fetch(`${baseUrl}/api/editions/2026/bingo/cells/12/toggle`, {
+      method: 'PATCH',
+      headers: { Cookie: linsmarCookie },
+    });
+    assert.equal(toggleCenterRes.status, 400);
+
+    // Marca as 5 casas da primeira linha (0..4) -> 5*2 + 10 = 20 pts
+    for (let pos = 0; pos < 5; pos += 1) {
+      const tRes = await fetch(`${baseUrl}/api/editions/2026/bingo/cells/${pos}/toggle`, {
+        method: 'PATCH',
+        headers: { Cookie: linsmarCookie },
+      });
+      assert.equal(tRes.status, 200);
+    }
+
+    // Rejeita mais de 20 previsões
+    const tooManyPredsRes = await fetch(`${baseUrl}/api/editions/2026/predictions`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: linsmarCookie },
+      body: JSON.stringify({
+        predictions: Array.from({ length: 21 }, (_, i) => ({ text: `Prev ${i + 1}` })),
+      }),
+    });
+    assert.equal(tooManyPredsRes.status, 400);
+
+    // Salva 6 previsões e marca 5 acertos (5*5 + 5 bônus = 30 pts)
+    const savePredsRes = await fetch(`${baseUrl}/api/editions/2026/predictions`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: linsmarCookie },
+      body: JSON.stringify({
+        predictions: [
+          { text: 'GTA VI trailer' },
+          { text: 'Kojima no palco' },
+          { text: 'Shadow drop surpresa' },
+          { text: 'Half-Life 3 meme' },
+          { text: 'Música corta discurso' },
+          { text: 'DLC de Elden Ring' },
+        ],
+      }),
+    });
+    assert.equal(savePredsRes.status, 200);
+    const savedPredsData = await savePredsRes.json();
+    assert.equal(savedPredsData.predictions.length, 6);
+
+    for (let i = 0; i < 5; i += 1) {
+      const hitRes = await fetch(
+        `${baseUrl}/api/editions/2026/predictions/${savedPredsData.predictions[i].id}/toggle`,
+        { method: 'PATCH', headers: { Cookie: linsmarCookie } }
+      );
+      assert.equal(hitRes.status, 200);
+    }
+
+    // Confere placar Bingo & Previsões: 20 (Bingo) + 30 (Previsões) = 50 pts
+    const bingoBoardRes = await fetch(`${baseUrl}/api/editions/2026/bingo`, {
+      headers: { Cookie: linsmarCookie },
+    });
+    assert.equal(bingoBoardRes.status, 200);
+    const bingoBoardData = await bingoBoardRes.json();
+    assert.equal(bingoBoardData.my_score.bingo_points, 20);
+    assert.equal(bingoBoardData.my_score.predictions_points, 30);
+    assert.equal(bingoBoardData.my_score.total_points, 50);
+    assert.equal(bingoBoardData.leaderboard.length, 1);
+    assert.equal(bingoBoardData.leaderboard[0].username, 'Linsmar');
+    assert.equal(bingoBoardData.leaderboard[0].total_points, 50);
+
+    // Inspeção pública da cartela de outro participante
+    const inspectRes = await fetch(
+      `${baseUrl}/api/editions/2026/bingo/users/${bingoBoardData.leaderboard[0].user_id}`
+    );
+    assert.equal(inspectRes.status, 200);
+    const inspectData = await inspectRes.json();
+    assert.equal(inspectData.score.total_points, 50);
+
+    // GARANTIA CRÍTICA: Ranking oficial das premiações continua EXATAMENTE com 13 pts (ZERO mistura!)
+    const rankAfterBingoRes = await fetch(`${baseUrl}/api/editions/2026/ranking`);
+    const rankAfterBingoData = await rankAfterBingoRes.json();
+    assert.equal(rankAfterBingoData.ranking[0].nickname, 'Linsmar');
+    assert.equal(rankAfterBingoData.ranking[0].total_points, 13);
+
+    // Após encerramento da votação: texto trava (403), mas marcação ao vivo (PATCH) continua permitida!
+    getDb()
+      .prepare('UPDATE editions SET voting_end = ? WHERE id = ?')
+      .run(new Date(Date.now() - 60_000).toISOString(), activeData.edition.id);
+
+    const lockedEditCard = await fetch(`${baseUrl}/api/editions/2026/bingo/card`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: linsmarCookie },
+      body: JSON.stringify({ title: 'Tentativa pós-trava', cells: cellsInput }),
+    });
+    assert.equal(lockedEditCard.status, 403);
+
+    const lockedEditPreds = await fetch(`${baseUrl}/api/editions/2026/predictions`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: linsmarCookie },
+      body: JSON.stringify({ predictions: [{ text: 'Tentativa' }] }),
+    });
+    assert.equal(lockedEditPreds.status, 403);
+
+    const liveToggleAfterLock = await fetch(`${baseUrl}/api/editions/2026/bingo/cells/5/toggle`, {
+      method: 'PATCH',
+      headers: { Cookie: linsmarCookie },
+    });
+    assert.equal(liveToggleAfterLock.status, 200);
   });
 });
