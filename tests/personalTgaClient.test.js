@@ -125,10 +125,11 @@ test('mergeGameSuggestions e filterGameSuggestions priorizam jogos já digitados
   assert.equal(filtered.includes('Fable'), true);
 });
 
-test('findOfficialNomineeMatch vincula por matched_nominee_id ou correspondência normalizada', () => {
+test('findOfficialNomineeMatch vincula por matched_nominee_id ou correspondência normalizada e respeita desvinculação manual', () => {
   const official = [
     { id: 101, name: 'Pokémon Legends: Z-A', is_winner: false },
     { id: 102, name: 'Grand Theft Auto VI', is_winner: true },
+    { id: 103, name: "Baldur's Gate 3", is_winner: false },
   ];
 
   const byId = findOfficialNomineeMatch(
@@ -138,10 +139,22 @@ test('findOfficialNomineeMatch vincula por matched_nominee_id ou correspondênci
   assert.equal(byId?.id, 102);
 
   const byName = findOfficialNomineeMatch(
-    { game_name: 'pokemon legends: z-a', matched_nominee_id: null },
+    { game_name: 'pokemon legends z a', matched_nominee_id: null },
     official
   );
   assert.equal(byName?.id, 101);
+
+  const byPunctuation = findOfficialNomineeMatch(
+    { game_name: 'Baldurs Gate 3', matched_nominee_id: null },
+    official
+  );
+  assert.equal(byPunctuation?.id, 103);
+
+  const manuallyUnlinked = findOfficialNomineeMatch(
+    { game_name: 'Pokémon Legends: Z-A', matched_nominee_id: null, is_manual_match: true },
+    official
+  );
+  assert.equal(manuallyUnlinked, null);
 });
 
 test('formatDeadlineCountdown formata dias, horas e minutos', () => {

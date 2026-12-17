@@ -10,6 +10,16 @@ export function normalizeGameKey(name) {
     .toLowerCase();
 }
 
+export function normalizeMatchName(name) {
+  return String(name || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/['’`´]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
 export function getCategoryMaxSlots(category) {
   if (typeof category?.max_slots === 'number' && category.max_slots > 0) {
     return category.max_slots;
@@ -38,6 +48,7 @@ export function buildPersonalTgaSlotsMap(categories = [], picks = []) {
         matched_nominee_id: existing?.matched_nominee_id ?? null,
         is_nominee_hit: Boolean(existing?.is_nominee_hit),
         is_winner_hit: Boolean(existing?.is_winner_hit),
+        is_manual_match: Boolean(existing?.is_manual_match),
       });
     }
     map[cat.id] = slots;
@@ -236,7 +247,10 @@ export function findOfficialNomineeMatch(pick, officialNominees = []) {
     const byId = officialNominees.find((n) => n.id === pick.matched_nominee_id);
     if (byId) return byId;
   }
-  const pickKey = normalizeGameKey(pick.game_name);
+  if (pick.is_manual_match) {
+    return null;
+  }
+  const pickKey = normalizeMatchName(pick.game_name);
   if (!pickKey) return null;
-  return officialNominees.find((n) => normalizeGameKey(n.name) === pickKey) || null;
+  return officialNominees.find((n) => normalizeMatchName(n.name) === pickKey) || null;
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronRight, Grid3X3, ListChecks, ShieldAlert, Trophy } from 'lucide-react';
+import { ChevronRight, Crown, Grid3X3, ListChecks, ShieldAlert, Trophy } from 'lucide-react';
 import PositionBadge from '../ui/PositionBadge';
 
 export default function BingoLeaderboardSection({
@@ -15,9 +15,10 @@ export default function BingoLeaderboardSection({
         <ShieldAlert className="h-4 w-4 shrink-0 text-signal-400" aria-hidden="true" />
         <span>
           <strong className="text-ink">Placar independente:</strong> esta classificação soma apenas
-          os pontos do <strong className="text-gold-300">Bingo 5×5</strong> e da{' '}
-          <strong className="text-gold-300">Lista de Previsões (máx. 20)</strong>. Não altera em
-          nada o Ranking oficial das premiações.
+          os pontos do <strong className="text-gold-300">Bingo 5×5</strong>, da{' '}
+          <strong className="text-gold-300">Lista de Previsões (máx. 20)</strong> e do{' '}
+          <strong className="text-gold-300">Meu TGA Pessoal</strong>. Não altera em nada o Ranking
+          oficial das premiações.
         </span>
       </div>
 
@@ -40,10 +41,10 @@ export default function BingoLeaderboardSection({
               <Trophy className="h-5 w-5" aria-hidden="true" />
             </span>
             <p className="mt-3 text-sm font-semibold text-ink">
-              Ninguém montou cartela ou previsões ainda.
+              Ninguém montou cartela, previsões ou Meu TGA ainda.
             </p>
             <p className="mt-1 text-xs text-ink-muted">
-              Monte seu Bingo 5×5 ou adicione suas previsões para inaugurar este placar!
+              Monte seu Bingo 5×5, suas Previsões ou o Meu TGA Pessoal para inaugurar este placar!
             </p>
           </div>
         ) : (
@@ -88,6 +89,17 @@ export default function BingoLeaderboardSection({
                             {entry.completed_lines_count === 1 ? '' : 's'}
                           </span>
                         )}
+                        {entry.personal_tga_goty_winner_hit && (
+                          <span className="rounded-md border border-gold-500/45 bg-gold-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-gold-300">
+                            Cravou GOTY
+                          </span>
+                        )}
+                        {entry.personal_tga_sweeps_count > 0 && (
+                          <span className="tabular-score rounded-md border border-live-500/35 bg-live-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-live-300">
+                            {entry.personal_tga_sweeps_count} gabarito
+                            {entry.personal_tga_sweeps_count === 1 ? '' : 's'}
+                          </span>
+                        )}
                       </div>
 
                       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
@@ -104,6 +116,26 @@ export default function BingoLeaderboardSection({
                             Previsões:{' '}
                             <strong className="text-ink">{entry.predictions_points} pts</strong> (
                             {entry.predictions_hits}/{entry.predictions_count})
+                          </span>
+                        </span>
+                        <span className="tabular-score inline-flex items-center gap-1">
+                          <Crown className="h-3 w-3 text-gold-400" aria-hidden="true" />
+                          <span>
+                            Meu TGA:{' '}
+                            <strong className="text-ink">
+                              {entry.personal_tga_points || 0} pts
+                            </strong>{' '}
+                            {entry.personal_tga_picks_count > 0 ? (
+                              <>
+                                ({entry.personal_tga_nominee_hits || 0} ind.
+                                {(entry.personal_tga_winner_hits || 0) > 0
+                                  ? ` · ${entry.personal_tga_winner_hits} venc.`
+                                  : ''}
+                                )
+                              </>
+                            ) : (
+                              '(—)'
+                            )}
                           </span>
                         </span>
                       </div>

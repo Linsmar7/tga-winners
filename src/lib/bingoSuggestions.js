@@ -159,10 +159,17 @@ export function computeClientBingoScore({ centerIsFree = false, cells = [], pred
 
 export function formatBingoForClipboard({ year, username, card, predictions, score }) {
   const lines = [];
+  const personalPts = Number(score.personal_tga_points) || 0;
+  const totalPts = score.bingo_points + score.predictions_points + personalPts;
   lines.push(`🎲 BINGO & PREVISÕES TGA ${year} — ${username || 'Participante'}`);
-  lines.push(
-    `Placar Bingo+Previsões: ${score.total_points} pts (${score.bingo_points} Bingo + ${score.predictions_points} Previsões)`
-  );
+  const breakdownParts = [
+    `${score.bingo_points} Bingo`,
+    `${score.predictions_points} Previsões`,
+  ];
+  if (personalPts > 0 || (score.personal_tga_picks_count || 0) > 0) {
+    breakdownParts.push(`${personalPts} Meu TGA`);
+  }
+  lines.push(`Placar Bingo+Previsões: ${totalPts} pts (${breakdownParts.join(' + ')})`);
   lines.push('');
   lines.push(
     `🟩 BINGO 5×5 (${score.marked_cells_count}/${score.total_editable_cells} casas · ${score.completed_lines_count} linha${score.completed_lines_count === 1 ? '' : 's'})`

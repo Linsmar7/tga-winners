@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { computeRankingAndStats, buildVoterDetails, buildHeadToHead } from '../server/scoring.js';
 import {
   computeBingoLeaderboard,
+  computePersonalTgaScore,
   computeUserBingoAndPredictionsScore,
+  normalizePersonalTgaMatchName,
 } from '../server/scoring/bingo.js';
 import { LEGACY_BASELINE_DATE } from '../server/db.js';
 
@@ -383,6 +385,156 @@ describe('Bingo 5x5 e Previsões (pontuação separada)', () => {
     assert.equal(board[1].username, 'Bruno');
     assert.equal(board[1].position, 1);
     assert.equal(board[2].username, 'Carlos');
+    assert.equal(board[2].position, 3);
+  });
+
+  it('calcula pontuação pura do Meu TGA Pessoal: indicados (+2), vencedor (+5 / GOTY +10), gabarito (+5) e vínculos manuais', () => {
+    assert.equal(normalizePersonalTgaMatchName("Baldur's Gate 3"), 'baldurs gate 3');
+    assert.equal(normalizePersonalTgaMatchName('Pokémon Legends: Z-A'), 'pokemon legends z a');
+
+    const categories = [
+      { id: 1, name: 'Game of the Year' },
+      { id: 2, name: 'Best Indie' },
+      { id: 3, name: 'Best Narrative' },
+    ];
+
+    const officialNominees = [
+      // GOTY (6 indicados)
+      { id: 101, category_id: 1, name: 'Grand Theft Auto VI', is_winner: true },
+      { id: 102, category_id: 1, name: 'Clair Obscur: Expedition 33', is_winner: false },
+      { id: 103, category_id: 1, name: 'Hades II', is_winner: false },
+      { id: 104, category_id: 1, name: 'Hollow Knight: Silksong', is_winner: false },
+      { id: 105, category_id: 1, name: 'Death Stranding 2', is_winner: false },
+      { id: 106, category_id: 1, name: 'Fable', is_winner: false },
+      // Best Indie (2 indicados -> fácil testar gabarito)
+      { id: 201, category_id: 2, name: 'Hades II', is_winner: true },
+      { id: 202, category_id: 2, name: "Baldur's Gate 3", is_winner: false },
+      // Best Narrative (2 indicados -> testa desvinculação manual)
+      { id: 301, category_id: 3, name: 'Death Stranding 2', is_winner: false },
+      { id: 302, category_id: 3, name: 'Clair Obscur: Expedition 33', is_winner: true },
+    ];
+
+    const picks = [
+      // GOTY: 1 vínculo manual de apelido ("GTA 6" -> 101, vencedor!) + 1 auto-match com pontuação ignorada
+      {
+        category_id: 1,
+        slot_position: 0,
+        game_name: 'GTA 6',
+        is_predicted_winner: true,
+        matched_nominee_id: 101,
+        is_manual_match: true,
+      },
+      {
+        category_id: 1,
+        slot_position: 1,
+        game_name: 'Clair Obscur Expedition 33',
+        is_predicted_winner: false,
+        matched_nominee_id: null,
+      },
+      {
+        category_id: 1,
+        slot_position: 2,
+        game_name: 'Half-Life 3', // não entrou
+        is_predicted_winner: false,
+      },
+      // Best Indie: acerta os 2 indicados (gabarito +5!) + vencedor (+5)
+      {
+        category_id: 2,
+        slot_position: 0,
+        game_name: 'Hades II',
+        is_predicted_winner: true,
+      },
+      {
+        category_id: 2,
+        slot_position: 1,
+        game_name: 'Baldurs Gate 3',
+        is_predicted_winner: false,
+      },
+      // Best Narrative: usuário desvinculou manualmente (não deve sofrer auto-match)
+      {
+        category_id: 3,
+        slot_position: 0,
+        game_name: 'Death Stranding 2',
+        is_predicted_winner: false,
+        matched_nominee_id: null,
+        is_nominee_hit: false,
+        is_manual_match: true,
+      },
+    ];
+
+    const personal = computePersonalTgaScore({ categories, picks, officialNominees });
+
+    // GOTY: 2 indicados (4) + GOTY winner (10) = 14
+    // Best Indie: 2 indicados (4) + winner (5) + sweep (5) = 14
+    // Best Narrative: 0
+    assert.equal(personal.picks_count, 6);
+    assert.equal(personal.filled_categories_count, 3);
+    assert.equal(personal.nominee_hits_count, 4);
+    assert.equal(personal.nominee_hit_points, 8);
+    assert.equal(personal.winner_hits_count, 2);
+    assert.equal(personal.goty_winner_hit, true);
+    assert.equal(personal.winner_hit_points, 15);
+    assert.equal(personal.sweep_categories_count, 1);
+    assert.equal(personal.sweep_bonus_points, 5);
+    assert.equal(personal.personal_tga_points, 28);
+
+    // Integração no computeUserBingoAndPredictionsScore: total = bingo + previsões + Meu TGA
+    const combined = computeUserBingoAndPredictionsScore({
+      centerIsFree: false,
+      cells: [{ position: 0, text: 'Kojima', is_marked: true }], // 2 pts
+      predictions: [{ text: 'Trailer de GTA VI', is_hit: true }], // 5 pts
+      personalCategories: categories,
+      personalPicks: picks,
+      officialNominees,
+    });
+
+    assert.equal(combined.bingo_points, 2);
+    assert.equal(combined.predictions_points, 5);
+    assert.equal(combined.personal_tga_points, 28);
+    assert.equal(combined.total_points, 35);
+    assert.equal(combined.personal_tga_goty_winner_hit, true);
+    assert.equal(combined.personal_tga_sweeps_count, 1);
+  });
+
+  it('usa acertos do Meu TGA como desempate no placar do Bingo preservando empates reais', () => {
+    const board = computeBingoLeaderboard([
+      {
+        user_id: 1,
+        username: 'Diego',
+        total_points: 20,
+        completed_lines_count: 0,
+        predictions_hits: 0,
+        personal_tga_winner_hits: 1,
+        personal_tga_nominee_hits: 5,
+        marked_cells_count: 0,
+      },
+      {
+        user_id: 2,
+        username: 'Bianca',
+        total_points: 20,
+        completed_lines_count: 0,
+        predictions_hits: 0,
+        personal_tga_winner_hits: 2,
+        personal_tga_nominee_hits: 2,
+        marked_cells_count: 0,
+      },
+      {
+        user_id: 3,
+        username: 'Alice',
+        total_points: 20,
+        completed_lines_count: 0,
+        predictions_hits: 0,
+        personal_tga_winner_hits: 2,
+        personal_tga_nominee_hits: 2,
+        marked_cells_count: 0,
+      },
+    ]);
+
+    assert.equal(board[0].username, 'Alice');
+    assert.equal(board[0].position, 1);
+    assert.equal(board[1].username, 'Bianca');
+    assert.equal(board[1].position, 1);
+    assert.equal(board[2].username, 'Diego');
     assert.equal(board[2].position, 3);
   });
 });

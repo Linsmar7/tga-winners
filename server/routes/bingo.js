@@ -2,7 +2,15 @@ import express from 'express';
 import { getDb } from '../db.js';
 import { readUserFromReq, requireUser } from '../middleware/auth.js';
 import { formatEdition } from '../lib/mappers.js';
-import { findEditionByYear, listAllEditionsSummary } from '../services/editionService.js';
+import {
+  findEditionByYear,
+  getEditionCategoriesAndNominees,
+  listAllEditionsSummary,
+} from '../services/editionService.js';
+import {
+  formatPersonalTgaPick,
+  syncEditionPersonalTgaMatches,
+} from '../services/personalTgaService.js';
 import {
   BINGO_CELL_COUNT,
   BINGO_CENTER_INDEX,
@@ -41,6 +49,8 @@ function formatPredictionRow(row) {
 }
 
 function loadUserBingoPayload(db, editionId, userId) {
+  syncEditionPersonalTgaMatches(db, editionId, { userId });
+
   const cardRow =
     db
       .prepare('SELECT * FROM user_bingo_cards WHERE edition_id = ? AND user_id = ? LIMIT 1')
@@ -65,10 +75,30 @@ function loadUserBingoPayload(db, editionId, userId) {
 
   const predictions = predictionRows.map(formatPredictionRow);
 
+  const { enrichedCategories } = getEditionCategoriesAndNominees(db, editionId);
+  const officialNominees = enrichedCategories.flatMap((cat) =>
+    (cat.nominees || []).map((nom) => ({
+      ...nom,
+      category_id: nom.category_id ?? cat.id,
+    }))
+  );
+
+  const personalPicks = db
+    .prepare(
+      `SELECT * FROM user_personal_tga_picks
+       WHERE edition_id = ? AND user_id = ?
+       ORDER BY category_id ASC, slot_position ASC`
+    )
+    .all(editionId, userId)
+    .map(formatPersonalTgaPick);
+
   const score = computeUserBingoAndPredictionsScore({
     centerIsFree,
     cells,
     predictions,
+    personalCategories: enrichedCategories,
+    personalPicks,
+    officialNominees,
   });
 
   const card = {
@@ -83,6 +113,16 @@ function loadUserBingoPayload(db, editionId, userId) {
 }
 
 function buildEditionBingoLeaderboard(db, editionId) {
+  syncEditionPersonalTgaMatches(db, editionId);
+
+  const { enrichedCategories } = getEditionCategoriesAndNominees(db, editionId);
+  const officialNominees = enrichedCategories.flatMap((cat) =>
+    (cat.nominees || []).map((nom) => ({
+      ...nom,
+      category_id: nom.category_id ?? cat.id,
+    }))
+  );
+
   const cardRows = db
     .prepare(
       `SELECT c.*, u.username
@@ -112,6 +152,16 @@ function buildEditionBingoLeaderboard(db, editionId) {
     )
     .all(editionId);
 
+  const personalPickRows = db
+    .prepare(
+      `SELECT pt.*, u.username
+       FROM user_personal_tga_picks pt
+       INNER JOIN users u ON u.id = pt.user_id
+       WHERE pt.edition_id = ?
+       ORDER BY pt.category_id ASC, pt.slot_position ASC`
+    )
+    .all(editionId);
+
   const cellsByCardId = new Map();
   for (const cell of cellRows) {
     if (!cellsByCardId.has(cell.card_id)) cellsByCardId.set(cell.card_id, []);
@@ -127,6 +177,7 @@ function buildEditionBingoLeaderboard(db, editionId) {
       card,
       cells: cellsByCardId.get(card.id) || [],
       predictions: [],
+      personalPicks: [],
       updated_at: card.updated_at,
     });
   }
@@ -140,6 +191,7 @@ function buildEditionBingoLeaderboard(db, editionId) {
         card: null,
         cells: [],
         predictions: [],
+        personalPicks: [],
         updated_at: pred.updated_at,
       };
       usersMap.set(pred.user_id, entry);
@@ -150,24 +202,55 @@ function buildEditionBingoLeaderboard(db, editionId) {
     }
   }
 
+  for (const pick of personalPickRows) {
+    let entry = usersMap.get(pick.user_id);
+    if (!entry) {
+      entry = {
+        user_id: pick.user_id,
+        username: pick.username,
+        card: null,
+        cells: [],
+        predictions: [],
+        personalPicks: [],
+        updated_at: pick.updated_at,
+      };
+      usersMap.set(pick.user_id, entry);
+    }
+    entry.personalPicks.push(formatPersonalTgaPick(pick));
+    if (pick.updated_at && (!entry.updated_at || pick.updated_at > entry.updated_at)) {
+      entry.updated_at = pick.updated_at;
+    }
+  }
+
   const rawEntries = [];
   let totalBingoLines = 0;
   let totalPredictionsHits = 0;
+  let totalPersonalNomineeHits = 0;
+  let totalPersonalWinnerHits = 0;
 
   for (const item of usersMap.values()) {
     const score = computeUserBingoAndPredictionsScore({
       centerIsFree: Boolean(item.card?.center_is_free),
       cells: item.cells,
       predictions: item.predictions,
+      personalCategories: enrichedCategories,
+      personalPicks: item.personalPicks,
+      officialNominees,
     });
 
-    // Só entra no placar se tiver preenchido ao menos 1 casa de bingo ou 1 previsão
-    if (score.filled_cells_count === 0 && score.predictions_count === 0) {
+    // Só entra no placar se tiver preenchido ao menos 1 casa de bingo, 1 previsão ou 1 palpite no Meu TGA
+    if (
+      score.filled_cells_count === 0 &&
+      score.predictions_count === 0 &&
+      score.personal_tga_picks_count === 0
+    ) {
       continue;
     }
 
     totalBingoLines += score.completed_lines_count;
     totalPredictionsHits += score.predictions_hits;
+    totalPersonalNomineeHits += score.personal_tga_nominee_hits;
+    totalPersonalWinnerHits += score.personal_tga_winner_hits;
 
     rawEntries.push({
       user_id: item.user_id,
@@ -186,6 +269,8 @@ function buildEditionBingoLeaderboard(db, editionId) {
       participants_count: leaderboard.length,
       total_bingo_lines: totalBingoLines,
       total_predictions_hits: totalPredictionsHits,
+      total_personal_tga_nominee_hits: totalPersonalNomineeHits,
+      total_personal_tga_winner_hits: totalPersonalWinnerHits,
     },
   };
 }

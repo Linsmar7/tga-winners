@@ -20,7 +20,7 @@ Este documento divide as duas próximas grandes iniciativas do **TGA Winners** e
 | **A — Arquivo & Minigame** | **A4** | Minigame "Adivinhe os Vencedores" (Anti-spoiler + Placar próprio) | `[x]` Concluída |
 | **B — Meu TGA Pessoal** | **B1** | Prazo de Revelação dos Indicados + Schema & API do Meu TGA | `[x]` Concluída |
 | **B — Meu TGA Pessoal** | **B2** | Interface de Montagem do Meu TGA Pessoal (Pré-revelação) | `[x]` Concluída |
-| **B — Meu TGA Pessoal** | **B3** | Apuração & Integração no Motor/Placar de Bingo & Previsões | `[ ]` Pendente |
+| **B — Meu TGA Pessoal** | **B3** | Apuração & Integração no Motor/Placar de Bingo & Previsões | `[x]` Concluída |
 | **B — Meu TGA Pessoal** | **B4** | Visualização Social & Compartilhamento do Meu TGA | `[ ]` Pendente |
 
 *(As Trilhas A e B são independentes entre si e podem ser executadas em qualquer ordem.)*
@@ -233,7 +233,7 @@ Este documento divide as duas próximas grandes iniciativas do **TGA Winners** e
 ---
 
 ### Fase B3 — Apuração de Acertos & Integração no Placar de Bingo & Previsões
-- **Status:** `[ ]` Pendente
+- **Status:** `[x]` Concluída
 - **Dependências:** Fase B1 + Fase B2
 - **Objetivo:** Pontuar acertos de indicados e de vencedores do Meu TGA Pessoal e somá-los **exclusivamente** ao placar de Bingo & Previsões.
 
@@ -260,10 +260,10 @@ Este documento divide as duas próximas grandes iniciativas do **TGA Winners** e
    - Testar explicitamente que o endpoint `/api/editions/:year/ranking` continua retornando exatamente os mesmos pontos sem incluir nada do Meu TGA.
 
 **Critérios de conclusão:**
-- [ ] Pontos do Meu TGA somam corretamente no placar de `/bingo`.
-- [ ] Ranking oficial (`/ranking`) e Hall da Fama (`/historico`) permanecem 100% isolados.
-- [ ] Auto-match + ajuste manual de apelidos funcionando com atualização em tempo real via SSE.
-- [ ] `npm test` e `npm run build` passando.
+- [x] Pontos do Meu TGA somam corretamente no placar de `/bingo`.
+- [x] Ranking oficial (`/ranking`) e Hall da Fama (`/historico`) permanecem 100% isolados.
+- [x] Auto-match + ajuste manual de apelidos funcionando com atualização em tempo real via SSE.
+- [x] `npm test` e `npm run build` passando.
 
 ---
 

@@ -9,6 +9,7 @@ import {
 } from '../../lib/mappers.js';
 import { hasPresetForYear } from '../../services/announcementPresetService.js';
 import { getEditionCategoriesAndNominees } from '../../services/editionService.js';
+import { syncEditionPersonalTgaMatches } from '../../services/personalTgaService.js';
 import { broadcastEditionEvent } from '../../sse.js';
 import { cleanupOrphanUpload } from './media.js';
 
@@ -159,7 +160,7 @@ router.delete('/categories/:id', (req, res) => {
 router.post('/categories/:id/nominees', (req, res) => {
   const db = getDb();
   const categoryId = Number(req.params.id);
-  const category = db.prepare('SELECT id FROM categories WHERE id = ?').get(categoryId);
+  const category = db.prepare('SELECT id, edition_id FROM categories WHERE id = ?').get(categoryId);
   if (!category) {
     return res.status(404).json({ error: 'Categoria não encontrada.' });
   }
@@ -180,6 +181,8 @@ router.post('/categories/:id/nominees', (req, res) => {
     )
     .run(categoryId, name, description, imageUrl, externalUrl);
 
+  syncEditionPersonalTgaMatches(db, category.edition_id, { categoryId });
+
   const created = db
     .prepare('SELECT * FROM nominees WHERE id = ?')
     .get(Number(info.lastInsertRowid));
@@ -190,7 +193,14 @@ router.post('/categories/:id/nominees', (req, res) => {
 router.put('/nominees/:id', (req, res) => {
   const db = getDb();
   const nomineeId = Number(req.params.id);
-  const existing = db.prepare('SELECT * FROM nominees WHERE id = ?').get(nomineeId);
+  const existing = db
+    .prepare(
+      `SELECT n.*, c.edition_id
+       FROM nominees n
+       INNER JOIN categories c ON c.id = n.category_id
+       WHERE n.id = ?`
+    )
+    .get(nomineeId);
   if (!existing) {
     return res.status(404).json({ error: 'Indicado não encontrado.' });
   }
@@ -220,6 +230,8 @@ router.put('/nominees/:id', (req, res) => {
     cleanupOrphanUpload(db, existing.image_url);
   }
 
+  syncEditionPersonalTgaMatches(db, existing.edition_id, { categoryId: existing.category_id });
+
   const updated = db.prepare('SELECT * FROM nominees WHERE id = ?').get(nomineeId);
   return res.json({ nominee: formatNominee(updated) });
 });
@@ -227,13 +239,23 @@ router.put('/nominees/:id', (req, res) => {
 router.delete('/nominees/:id', (req, res) => {
   const db = getDb();
   const nomineeId = Number(req.params.id);
-  const existing = db.prepare('SELECT image_url FROM nominees WHERE id = ?').get(nomineeId);
+  const existing = db
+    .prepare(
+      `SELECT n.image_url, n.category_id, c.edition_id
+       FROM nominees n
+       INNER JOIN categories c ON c.id = n.category_id
+       WHERE n.id = ?`
+    )
+    .get(nomineeId);
   const info = db.prepare('DELETE FROM nominees WHERE id = ?').run(nomineeId);
   if (info.changes === 0) {
     return res.status(404).json({ error: 'Indicado não encontrado.' });
   }
   if (existing?.image_url) {
     cleanupOrphanUpload(db, existing.image_url);
+  }
+  if (existing?.edition_id) {
+    syncEditionPersonalTgaMatches(db, existing.edition_id, { categoryId: existing.category_id });
   }
   return res.json({ ok: true });
 });
@@ -280,6 +302,8 @@ router.put('/categories/:id/winner', (req, res) => {
   });
 
   setWinnerTx();
+
+  syncEditionPersonalTgaMatches(db, category.edition_id, { categoryId });
 
   const nominees = db
     .prepare('SELECT * FROM nominees WHERE category_id = ? ORDER BY id ASC')

@@ -1,4 +1,9 @@
 import { formatEdition } from '../lib/mappers.js';
+import {
+  BINGO_SCORING_RULES,
+  computePersonalTgaScore,
+  normalizePersonalTgaMatchName,
+} from '../scoring/bingo.js';
 import { isGotyCategory } from '../scoring/helpers.js';
 import {
   getEditionCategoriesAndNominees,
@@ -76,9 +81,190 @@ export function formatPersonalTgaPick(row) {
     matched_nominee_id: row.matched_nominee_id ?? null,
     is_nominee_hit: Boolean(row.is_nominee_hit),
     is_winner_hit: Boolean(row.is_winner_hit),
+    is_manual_match: Boolean(row.is_manual_match),
     created_at: row.created_at,
     updated_at: row.updated_at,
   };
+}
+
+/**
+ * Sincroniza auto-match por nome normalizado e recalcula is_nominee_hit / is_winner_hit
+ * para os palpites do Meu TGA Pessoal de uma edição (ou de um usuário/categoria).
+ * Respeita ajustes manuais (is_manual_match = 1), mantendo is_winner_hit sincronizado
+ * automaticamente quando o admin marca/troca o vencedor oficial da categoria.
+ */
+export function syncEditionPersonalTgaMatches(
+  db,
+  editionId,
+  { userId = null, categoryId = null } = {}
+) {
+  const edition = db
+    .prepare('SELECT id, is_archive, is_finished FROM editions WHERE id = ? LIMIT 1')
+    .get(editionId);
+  if (!edition || edition.is_archive || edition.is_finished) {
+    return { updated: 0 };
+  }
+
+  const pickWhere = ['edition_id = ?'];
+  const pickParams = [editionId];
+  if (userId != null) {
+    pickWhere.push('user_id = ?');
+    pickParams.push(userId);
+  }
+  if (categoryId != null) {
+    pickWhere.push('category_id = ?');
+    pickParams.push(categoryId);
+  }
+
+  const picks = db
+    .prepare(
+      `SELECT * FROM user_personal_tga_picks
+       WHERE ${pickWhere.join(' AND ')}
+       ORDER BY user_id ASC, category_id ASC, slot_position ASC`
+    )
+    .all(...pickParams);
+
+  if (picks.length === 0) {
+    return { updated: 0 };
+  }
+
+  const nominees =
+    categoryId != null
+      ? db
+          .prepare('SELECT id, category_id, name, is_winner FROM nominees WHERE category_id = ? ORDER BY id ASC')
+          .all(categoryId)
+      : db
+          .prepare(
+            `SELECT n.id, n.category_id, n.name, n.is_winner
+             FROM nominees n
+             INNER JOIN categories c ON c.id = n.category_id
+             WHERE c.edition_id = ?
+             ORDER BY n.category_id ASC, n.id ASC`
+          )
+          .all(editionId);
+
+  const officialByCatId = new Map();
+  for (const nom of nominees) {
+    if (!officialByCatId.has(nom.category_id)) {
+      officialByCatId.set(nom.category_id, {
+        byId: new Map(),
+        byNormName: new Map(),
+      });
+    }
+    const bucket = officialByCatId.get(nom.category_id);
+    bucket.byId.set(nom.id, nom);
+    const key = normalizePersonalTgaMatchName(nom.name);
+    if (key && !bucket.byNormName.has(key)) {
+      bucket.byNormName.set(key, nom);
+    }
+  }
+
+  const picksByUserCat = new Map();
+  for (const pick of picks) {
+    const groupKey = `${pick.user_id}:${pick.category_id}`;
+    if (!picksByUserCat.has(groupKey)) picksByUserCat.set(groupKey, []);
+    picksByUserCat.get(groupKey).push(pick);
+  }
+
+  const updates = [];
+
+  for (const groupPicks of picksByUserCat.values()) {
+    const catId = groupPicks[0].category_id;
+    const catOfficial = officialByCatId.get(catId) || {
+      byId: new Map(),
+      byNormName: new Map(),
+    };
+    const usedOfficialIds = new Set();
+    const planned = new Map();
+
+    // 1ª passada: preserva vínculos válidos existentes e sincroniza vencedor oficial
+    for (const pick of groupPicks) {
+      if (pick.matched_nominee_id != null) {
+        const nom = catOfficial.byId.get(pick.matched_nominee_id);
+        if (nom && !usedOfficialIds.has(nom.id)) {
+          usedOfficialIds.add(nom.id);
+          planned.set(pick.id, {
+            matched_nominee_id: nom.id,
+            is_nominee_hit: 1,
+            is_winner_hit: pick.is_predicted_winner && nom.is_winner ? 1 : 0,
+            is_manual_match: pick.is_manual_match ? 1 : 0,
+          });
+        } else {
+          // Indicado vinculado foi removido ou duplicado
+          planned.set(pick.id, {
+            matched_nominee_id: null,
+            is_nominee_hit: 0,
+            is_winner_hit: 0,
+            is_manual_match: 0,
+          });
+        }
+      }
+    }
+
+    // 2ª passada: auto-match por nome normalizado para palpites não ajustados manualmente
+    for (const pick of groupPicks) {
+      if (planned.has(pick.id)) continue;
+
+      if (pick.is_manual_match) {
+        const nextHit = pick.is_nominee_hit ? 1 : 0;
+        const nextWin = nextHit && pick.is_predicted_winner && pick.is_winner_hit ? 1 : 0;
+        planned.set(pick.id, {
+          matched_nominee_id: null,
+          is_nominee_hit: nextHit,
+          is_winner_hit: nextWin,
+          is_manual_match: 1,
+        });
+        continue;
+      }
+
+      const key = normalizePersonalTgaMatchName(pick.game_name);
+      const nom = key ? catOfficial.byNormName.get(key) : null;
+      if (nom && !usedOfficialIds.has(nom.id)) {
+        usedOfficialIds.add(nom.id);
+        planned.set(pick.id, {
+          matched_nominee_id: nom.id,
+          is_nominee_hit: 1,
+          is_winner_hit: pick.is_predicted_winner && nom.is_winner ? 1 : 0,
+          is_manual_match: 0,
+        });
+      } else {
+        planned.set(pick.id, {
+          matched_nominee_id: null,
+          is_nominee_hit: 0,
+          is_winner_hit: 0,
+          is_manual_match: 0,
+        });
+      }
+    }
+
+    for (const pick of groupPicks) {
+      const next = planned.get(pick.id);
+      if (!next) continue;
+      if (
+        (pick.matched_nominee_id ?? null) !== next.matched_nominee_id ||
+        Number(pick.is_nominee_hit) !== next.is_nominee_hit ||
+        Number(pick.is_winner_hit) !== next.is_winner_hit ||
+        Number(pick.is_manual_match || 0) !== next.is_manual_match
+      ) {
+        updates.push({ id: pick.id, ...next });
+      }
+    }
+  }
+
+  if (updates.length > 0) {
+    const stmt = db.prepare(
+      `UPDATE user_personal_tga_picks
+       SET matched_nominee_id = ?, is_nominee_hit = ?, is_winner_hit = ?, is_manual_match = ?
+       WHERE id = ?`
+    );
+    db.transaction(() => {
+      for (const u of updates) {
+        stmt.run(u.matched_nominee_id, u.is_nominee_hit, u.is_winner_hit, u.is_manual_match, u.id);
+      }
+    })();
+  }
+
+  return { updated: updates.length };
 }
 
 export function listEditionGameSuggestions(db, editionId) {
@@ -121,16 +307,11 @@ export function listEditionGameSuggestions(db, editionId) {
     .map((item) => item.name);
 }
 
-export function summarizePersonalTgaPicks(categories = [], picks = []) {
+export function summarizePersonalTgaPicks(categories = [], picks = [], officialNominees = []) {
   const picksByCat = new Map();
-  let nomineeHitsCount = 0;
-  let winnerHitsCount = 0;
-
   for (const pick of picks) {
     if (!picksByCat.has(pick.category_id)) picksByCat.set(pick.category_id, []);
     picksByCat.get(pick.category_id).push(pick);
-    if (pick.is_nominee_hit) nomineeHitsCount += 1;
-    if (pick.is_winner_hit) winnerHitsCount += 1;
   }
 
   let filledCategoriesCount = 0;
@@ -151,15 +332,27 @@ export function summarizePersonalTgaPicks(categories = [], picks = []) {
     }
   }
 
+  const score = computePersonalTgaScore({
+    categories,
+    picks,
+    officialNominees,
+  });
+
   return {
     total_categories: categories.length,
     filled_categories_count: filledCategoriesCount,
     complete_categories_count: completeCategoriesCount,
     categories_with_winner_count: categoriesWithWinnerCount,
     total_picks_count: picks.length,
-    nominee_hits_count: nomineeHitsCount,
-    winner_hits_count: winnerHitsCount,
-    personal_tga_points: 0,
+    nominee_hits_count: score.nominee_hits_count,
+    nominee_hit_points: score.nominee_hit_points,
+    winner_hits_count: score.winner_hits_count,
+    winner_hit_points: score.winner_hit_points,
+    goty_winner_hit: score.goty_winner_hit,
+    sweep_categories_count: score.sweep_categories_count,
+    sweep_bonus_points: score.sweep_bonus_points,
+    personal_tga_points: score.personal_tga_points,
+    category_breakdown: score.category_breakdown,
   };
 }
 
@@ -276,6 +469,10 @@ export function validateAndNormalizePersonalTgaInput(body, categories = []) {
 }
 
 export function loadUserPersonalTgaPayload(db, edition, userId = null) {
+  if (userId && !edition.is_archive && !edition.is_finished) {
+    syncEditionPersonalTgaMatches(db, edition.id, { userId });
+  }
+
   const permissions = evaluatePersonalTgaPermissions(edition);
   const { enrichedCategories } = getEditionCategoriesAndNominees(db, edition.id);
 
@@ -284,6 +481,13 @@ export function loadUserPersonalTgaPayload(db, edition, userId = null) {
     max_slots: getCategoryMaxSlots(cat),
     is_goty: isGotyCategory(cat.name),
   }));
+
+  const officialNominees = categories.flatMap((cat) =>
+    (cat.nominees || []).map((nom) => ({
+      ...nom,
+      category_id: nom.category_id ?? cat.id,
+    }))
+  );
 
   const myPicks = userId
     ? db
@@ -297,11 +501,12 @@ export function loadUserPersonalTgaPayload(db, edition, userId = null) {
     : [];
 
   const gameSuggestions = listEditionGameSuggestions(db, edition.id);
-  const summary = summarizePersonalTgaPicks(categories, myPicks);
+  const summary = summarizePersonalTgaPicks(categories, myPicks, officialNominees);
 
   return {
     edition: formatEdition(edition),
     editions: listAllEditionsSummary(db),
+    rules: BINGO_SCORING_RULES,
     ...permissions,
     categories,
     my_picks: myPicks,

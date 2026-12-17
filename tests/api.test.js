@@ -1588,6 +1588,380 @@ describe('TGA Winners API End-to-End', () => {
     });
     assert.equal(archivePutRes.status, 403);
   });
+
+  it('cobre Fase B3: auto-match, ajuste manual de apelido, vencedor oficial automático, placar integrado do Bingo e isolamento total do Ranking oficial', async () => {
+    const now = Date.now();
+    const revealFuture = new Date(now + 1800_000).toISOString();
+    const votingStart = new Date(now - 600_000).toISOString(); // votação oficial já aberta para testar isolamento
+    const votingEnd = new Date(now + 7200_000).toISOString();
+    const eventDate = new Date(now + 10800_000).toISOString();
+
+    // 1. Cria edição 2029 com nominees_reveal_at no futuro
+    const createEdRes = await fetch(`${baseUrl}/api/admin/editions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({
+        year: 2029,
+        voting_start: votingStart,
+        voting_end: votingEnd,
+        event_date: eventDate,
+        nominees_reveal_at: revealFuture,
+      }),
+    });
+    assert.equal(createEdRes.status, 201);
+    const { edition: ed2029 } = await createEdRes.json();
+
+    // Cria 2 categorias: GOTY (peso 10) e Best Indie (peso 5)
+    const gotyCat = await (
+      await fetch(`${baseUrl}/api/admin/editions/${ed2029.id}/categories`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+        body: JSON.stringify({ name: 'Game of the Year', display_order: 1, points_weight: 10 }),
+      })
+    ).json();
+    const indieCat = await (
+      await fetch(`${baseUrl}/api/admin/editions/${ed2029.id}/categories`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+        body: JSON.stringify({ name: 'Best Indie', display_order: 2, points_weight: 5 }),
+      })
+    ).json();
+
+    // 2. Registra 2 usuários:
+    // - b3_alpha: tem Bingo + Previsões + Meu TGA + Voto oficial no bolão
+    // - b3_only_personal: tem SOMENTE Meu TGA (deve aparecer no placar do Bingo mesmo sem cartela/previsões)
+    const alphaReg = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'b3_alpha', password: 'password123' }),
+    });
+    assert.equal(alphaReg.status, 201);
+    const alphaCookie = alphaReg.headers.get('set-cookie').split(';')[0];
+    const { user: alphaUser } = await alphaReg.json();
+
+    const soloReg = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'b3_only_personal', password: 'password123' }),
+    });
+    assert.equal(soloReg.status, 201);
+    const soloCookie = soloReg.headers.get('set-cookie').split(';')[0];
+
+    // 3. Usuários salvam seus palpites do Meu TGA Pessoal antes da revelação
+    const alphaPersonalSave = await fetch(`${baseUrl}/api/editions/2029/personal-tga`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: alphaCookie },
+      body: JSON.stringify({
+        picks: [
+          // GOTY: apelido "GTA 6" (precisará de ajuste manual) + variação sem acento/pontuação "pokemon legends z a" (auto-match)
+          { category_id: gotyCat.category.id, slot_position: 0, game_name: 'GTA 6', is_predicted_winner: true },
+          { category_id: gotyCat.category.id, slot_position: 1, game_name: 'pokemon legends z a', is_predicted_winner: false },
+          { category_id: gotyCat.category.id, slot_position: 2, game_name: 'Half-Life 3', is_predicted_winner: false },
+          // Best Indie: acerta os 2 indicados (gabarito +5!) e prevê o vencedor (+5)
+          { category_id: indieCat.category.id, slot_position: 0, game_name: 'Hades II', is_predicted_winner: true },
+          { category_id: indieCat.category.id, slot_position: 1, game_name: 'Baldurs Gate 3', is_predicted_winner: false },
+        ],
+      }),
+    });
+    assert.equal(alphaPersonalSave.status, 200);
+    const alphaPersonalBefore = await alphaPersonalSave.json();
+    const gtaPick = alphaPersonalBefore.my_picks.find((p) => p.game_name === 'GTA 6');
+    const pokePick = alphaPersonalBefore.my_picks.find((p) => p.game_name === 'pokemon legends z a');
+    assert.ok(gtaPick?.id);
+    assert.ok(pokePick?.id);
+
+    const soloPersonalSave = await fetch(`${baseUrl}/api/editions/2029/personal-tga`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: soloCookie },
+      body: JSON.stringify({
+        picks: [
+          { category_id: indieCat.category.id, slot_position: 0, game_name: 'Hades II', is_predicted_winner: false },
+        ],
+      }),
+    });
+    assert.equal(soloPersonalSave.status, 200);
+
+    // b3_alpha também salva Bingo (1 casa marcada = 2 pts) e Previsões (1 acerto = 5 pts)
+    const saveCardRes = await fetch(`${baseUrl}/api/editions/2029/bingo/card`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: alphaCookie },
+      body: JSON.stringify({
+        title: 'Cartela B3',
+        center_is_free: false,
+        cells: [{ position: 0, text: 'Kojima no palco', is_marked: true }],
+      }),
+    });
+    assert.equal(saveCardRes.status, 200);
+
+    const savePredRes = await fetch(`${baseUrl}/api/editions/2029/predictions`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: alphaCookie },
+      body: JSON.stringify({
+        predictions: [{ text: 'Trailer de GTA VI', is_hit: true }],
+      }),
+    });
+    assert.equal(savePredRes.status, 200);
+
+    // 4. Antes do nominees_reveal_at, PATCH .../match deve ser bloqueado (403)
+    const earlyMatchRes = await fetch(
+      `${baseUrl}/api/editions/2029/personal-tga/picks/${gtaPick.id}/match`,
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: alphaCookie },
+        body: JSON.stringify({ matched_nominee_id: null }),
+      }
+    );
+    assert.equal(earlyMatchRes.status, 403);
+
+    // 5. Revelação acontece (nominees_reveal_at passa para o passado) e Admin cadastra os indicados oficiais
+    const pastReveal = new Date(now - 60_000).toISOString();
+    const lockRes = await fetch(`${baseUrl}/api/admin/editions/${ed2029.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({ nominees_reveal_at: pastReveal }),
+    });
+    assert.equal(lockRes.status, 200);
+
+    const addNom = async (catId, name) => {
+      const r = await fetch(`${baseUrl}/api/admin/categories/${catId}/nominees`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+        body: JSON.stringify({ name }),
+      });
+      assert.equal(r.status, 201);
+      return (await r.json()).nominee;
+    };
+
+    const gotyGtaNom = await addNom(gotyCat.category.id, 'Grand Theft Auto VI');
+    const gotyPokeNom = await addNom(gotyCat.category.id, 'Pokémon Legends: Z-A');
+    const gotyOtherNom = await addNom(gotyCat.category.id, 'Intergalactic');
+    const indieHadesNom = await addNom(indieCat.category.id, 'Hades II');
+    const indieBg3Nom = await addNom(indieCat.category.id, "Baldur's Gate 3");
+
+    // b3_alpha também vota no bolão OFICIAL (escolhe Intergalactic em GOTY = vai ERRAR, e Hades II em Indie = vai ACERTAR +5)
+    const officialVoteRes = await fetch(`${baseUrl}/api/editions/2029/votes`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: alphaCookie },
+      body: JSON.stringify({
+        votes: [
+          {
+            category_id: gotyCat.category.id,
+            will_win_nominee_id: gotyOtherNom.id,
+            want_win_nominee_id: gotyOtherNom.id,
+          },
+          {
+            category_id: indieCat.category.id,
+            will_win_nominee_id: indieHadesNom.id,
+            want_win_nominee_id: indieHadesNom.id,
+          },
+        ],
+      }),
+    });
+    assert.equal(officialVoteRes.status, 200);
+
+    // 6. Auto-match: ao carregar Meu TGA, nomes equivalentes (ignorando acentos/pontuação) já vêm vinculados!
+    const afterRevealRes = await fetch(`${baseUrl}/api/editions/2029/personal-tga`, {
+      headers: { Cookie: alphaCookie },
+    });
+    assert.equal(afterRevealRes.status, 200);
+    const afterReveal = await afterRevealRes.json();
+    assert.equal(afterReveal.can_edit, false);
+    assert.equal(afterReveal.can_mark_hits, true);
+
+    const autoPoke = afterReveal.my_picks.find((p) => p.id === pokePick.id);
+    const autoGta = afterReveal.my_picks.find((p) => p.id === gtaPick.id);
+    const autoHades = afterReveal.my_picks.find((p) => p.game_name === 'Hades II');
+    const autoBg3 = afterReveal.my_picks.find((p) => p.game_name === 'Baldurs Gate 3');
+
+    assert.equal(autoPoke.matched_nominee_id, gotyPokeNom.id);
+    assert.equal(autoPoke.is_nominee_hit, true);
+    assert.equal(autoGta.matched_nominee_id, null, 'Apelido "GTA 6" aguarda vínculo manual');
+    assert.equal(autoGta.is_nominee_hit, false);
+    assert.equal(autoHades.matched_nominee_id, indieHadesNom.id);
+    assert.equal(autoBg3.matched_nominee_id, indieBg3Nom.id);
+
+    // Pontos antes do vínculo manual de GTA 6 e sem vencedores:
+    // 3 indicados (pokemon, hades, bg3) = 6 pts + 1 sweep em Best Indie (5 pts) = 11 pts
+    assert.equal(afterReveal.summary.nominee_hits_count, 3);
+    assert.equal(afterReveal.summary.sweep_categories_count, 1);
+    assert.equal(afterReveal.summary.personal_tga_points, 11);
+
+    // 7. Validações do endpoint manual PATCH .../match
+    // Indicado de outra categoria -> 400
+    const wrongCatMatch = await fetch(
+      `${baseUrl}/api/editions/2029/personal-tga/picks/${gtaPick.id}/match`,
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: alphaCookie },
+        body: JSON.stringify({ matched_nominee_id: indieHadesNom.id }),
+      }
+    );
+    assert.equal(wrongCatMatch.status, 400);
+
+    // Indicado já vinculado a outro palpite da mesma categoria -> 400
+    const dupMatch = await fetch(
+      `${baseUrl}/api/editions/2029/personal-tga/picks/${gtaPick.id}/match`,
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: alphaCookie },
+        body: JSON.stringify({ matched_nominee_id: gotyPokeNom.id }),
+      }
+    );
+    assert.equal(dupMatch.status, 400);
+
+    // Outro usuário tentando alterar palpite de b3_alpha -> 404
+    const foreignMatch = await fetch(
+      `${baseUrl}/api/editions/2029/personal-tga/picks/${gtaPick.id}/match`,
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: soloCookie },
+        body: JSON.stringify({ matched_nominee_id: gotyGtaNom.id }),
+      }
+    );
+    assert.equal(foreignMatch.status, 404);
+
+    // 8. Ajuste manual válido: vincula "GTA 6" -> "Grand Theft Auto VI"
+    const manualMatchRes = await fetch(
+      `${baseUrl}/api/editions/2029/personal-tga/picks/${gtaPick.id}/match`,
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: alphaCookie },
+        body: JSON.stringify({ matched_nominee_id: gotyGtaNom.id }),
+      }
+    );
+    assert.equal(manualMatchRes.status, 200);
+    const manualMatchData = await manualMatchRes.json();
+    assert.equal(manualMatchData.pick.matched_nominee_id, gotyGtaNom.id);
+    assert.equal(manualMatchData.pick.is_nominee_hit, true);
+    assert.equal(manualMatchData.pick.is_winner_hit, false);
+    assert.equal(manualMatchData.summary.nominee_hits_count, 4);
+    assert.equal(manualMatchData.summary.personal_tga_points, 13); // 4*2 + 5 sweep
+
+    // 9. Admin marca os vencedores oficiais -> picks vinculados com is_predicted_winner = 1 pontuam AUTOMATICAMENTE!
+    const winGotyRes = await fetch(
+      `${baseUrl}/api/admin/categories/${gotyCat.category.id}/winner`,
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+        body: JSON.stringify({ nominee_id: gotyGtaNom.id }),
+      }
+    );
+    assert.equal(winGotyRes.status, 200);
+
+    const winIndieRes = await fetch(
+      `${baseUrl}/api/admin/categories/${indieCat.category.id}/winner`,
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+        body: JSON.stringify({ nominee_id: indieHadesNom.id }),
+      }
+    );
+    assert.equal(winIndieRes.status, 200);
+
+    // Confere GET /personal-tga após vencedores oficiais
+    const postWinPersonal = await (
+      await fetch(`${baseUrl}/api/editions/2029/personal-tga`, {
+        headers: { Cookie: alphaCookie },
+      })
+    ).json();
+    const postWinGta = postWinPersonal.my_picks.find((p) => p.id === gtaPick.id);
+    assert.equal(postWinGta.is_winner_hit, true, 'Pick vinculado manualmente passa a pontuar como vencedor');
+    assert.equal(postWinPersonal.summary.nominee_hits_count, 4);
+    assert.equal(postWinPersonal.summary.winner_hits_count, 2);
+    assert.equal(postWinPersonal.summary.goty_winner_hit, true);
+    assert.equal(postWinPersonal.summary.sweep_categories_count, 1);
+    // 4*2 (8) + GOTY winner (10) + Indie winner (5) + Indie sweep (5) = 28 pts
+    assert.equal(postWinPersonal.summary.personal_tga_points, 28);
+
+    // 10. Placar integrado de /bingo soma Bingo + Previsões + Meu TGA e inclui quem só fez Meu TGA
+    const bingoData = await (
+      await fetch(`${baseUrl}/api/editions/2029/bingo`, {
+        headers: { Cookie: alphaCookie },
+      })
+    ).json();
+
+    assert.equal(bingoData.my_score.bingo_points, 2);
+    assert.equal(bingoData.my_score.predictions_points, 5);
+    assert.equal(bingoData.my_score.personal_tga_points, 28);
+    assert.equal(bingoData.my_score.total_points, 35);
+    assert.equal(bingoData.leaderboard.length, 2);
+
+    const alphaBoard = bingoData.leaderboard.find((e) => e.username === 'b3_alpha');
+    const soloBoard = bingoData.leaderboard.find((e) => e.username === 'b3_only_personal');
+    assert.equal(alphaBoard.position, 1);
+    assert.equal(alphaBoard.total_points, 35);
+    assert.equal(alphaBoard.personal_tga_points, 28);
+    assert.equal(alphaBoard.personal_tga_goty_winner_hit, true);
+
+    assert.equal(soloBoard.position, 2);
+    assert.equal(soloBoard.bingo_points, 0);
+    assert.equal(soloBoard.predictions_points, 0);
+    assert.equal(soloBoard.personal_tga_points, 2); // 1 indicado (Hades II)
+    assert.equal(soloBoard.total_points, 2);
+
+    // Endpoint de detalhes do usuário no Bingo também retorna total consistente
+    const userDetailData = await (
+      await fetch(`${baseUrl}/api/editions/2029/bingo/users/${alphaUser.id}`)
+    ).json();
+    assert.equal(userDetailData.score.personal_tga_points, 28);
+    assert.equal(userDetailData.score.total_points, 35);
+
+    // 11. ISOLAMENTO ESTRUTURAL: /api/editions/2029/ranking NÃO inclui 1 ponto sequer do Meu TGA ou Bingo!
+    const officialRanking = await (
+      await fetch(`${baseUrl}/api/editions/2029/ranking`)
+    ).json();
+    assert.equal(officialRanking.ranking.length, 1);
+    const alphaOfficial = officialRanking.ranking[0];
+    assert.equal(alphaOfficial.nickname, 'b3_alpha');
+    // Oficial: errou GOTY (votou Intergalactic), acertou Best Indie (peso 5) => EXATAMENTE 5 pontos!
+    assert.equal(alphaOfficial.total_points, 5);
+    assert.equal(alphaOfficial.will_win_hits, 1);
+    assert.equal(alphaOfficial.hit_goty, false);
+
+    // 12. Desvinculação manual persiste e NÃO é sobrescrita pelo auto-match
+    const unlinkRes = await fetch(
+      `${baseUrl}/api/editions/2029/personal-tga/picks/${pokePick.id}/match`,
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: alphaCookie },
+        body: JSON.stringify({ matched_nominee_id: null }),
+      }
+    );
+    assert.equal(unlinkRes.status, 200);
+    const unlinkData = await unlinkRes.json();
+    assert.equal(unlinkData.pick.matched_nominee_id, null);
+    assert.equal(unlinkData.pick.is_nominee_hit, false);
+    assert.equal(unlinkData.summary.personal_tga_points, 26); // 28 - 2
+
+    // Recarregar novamente mantém desvinculado
+    const reloadAfterUnlink = await (
+      await fetch(`${baseUrl}/api/editions/2029/personal-tga`, {
+        headers: { Cookie: alphaCookie },
+      })
+    ).json();
+    const reloadedPoke = reloadAfterUnlink.my_picks.find((p) => p.id === pokePick.id);
+    assert.equal(reloadedPoke.matched_nominee_id, null);
+    assert.equal(reloadedPoke.is_nominee_hit, false);
+    assert.equal(reloadAfterUnlink.summary.personal_tga_points, 26);
+
+    // 13. Finalizar edição bloqueia novos ajustes manuais (403)
+    const finishRes = await fetch(`${baseUrl}/api/admin/editions/${ed2029.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({ is_finished: true }),
+    });
+    assert.equal(finishRes.status, 200);
+
+    const finishedMatchRes = await fetch(
+      `${baseUrl}/api/editions/2029/personal-tga/picks/${pokePick.id}/match`,
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: alphaCookie },
+        body: JSON.stringify({ matched_nominee_id: gotyPokeNom.id }),
+      }
+    );
+    assert.equal(finishedMatchRes.status, 403);
+  });
 });
 
 describe('Migração segura SQLite (Fase B1)', () => {
@@ -1619,6 +1993,7 @@ describe('Migração segura SQLite (Fase B1)', () => {
       assert.ok(picksCols.some((c) => c.name === 'game_name'));
       assert.ok(picksCols.some((c) => c.name === 'is_predicted_winner'));
       assert.ok(picksCols.some((c) => c.name === 'matched_nominee_id'));
+      assert.ok(picksCols.some((c) => c.name === 'is_manual_match'));
 
       const row = migratedDb.prepare('SELECT year, nominees_reveal_at FROM editions WHERE year = 2026').get();
       assert.equal(row.year, 2026);

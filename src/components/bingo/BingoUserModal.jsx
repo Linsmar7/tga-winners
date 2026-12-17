@@ -48,6 +48,13 @@ export default function BingoUserModal({ year, userId, onClose }) {
       {' · '}
       Previsões {data.score.predictions_points} pts ({data.score.predictions_hits}/
       {data.score.predictions_count})
+      {(data.score.personal_tga_picks_count > 0 || data.score.personal_tga_points > 0) && (
+        <>
+          {' · '}
+          Meu TGA {data.score.personal_tga_points || 0} pts ({data.score.personal_tga_nominee_hits || 0}{' '}
+          ind.)
+        </>
+      )}
     </span>
   ) : null;
 

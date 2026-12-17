@@ -186,6 +186,7 @@ export function initDatabase(dbPath = getDefaultDbPath()) {
       matched_nominee_id INTEGER,
       is_nominee_hit INTEGER NOT NULL DEFAULT 0,
       is_winner_hit INTEGER NOT NULL DEFAULT 0,
+      is_manual_match INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL,
       UNIQUE (edition_id, user_id, category_id, slot_position),
@@ -259,6 +260,12 @@ export function initDatabase(dbPath = getDefaultDbPath()) {
 
   if (!hasColumn(db, 'editions', 'nominees_reveal_at')) {
     db.exec('ALTER TABLE editions ADD COLUMN nominees_reveal_at TEXT;');
+  }
+
+  if (!hasColumn(db, 'user_personal_tga_picks', 'is_manual_match')) {
+    db.exec(
+      'ALTER TABLE user_personal_tga_picks ADD COLUMN is_manual_match INTEGER NOT NULL DEFAULT 0;'
+    );
   }
 
   // Backfill de decided_at para vencedores já marcados antes da migração (base 17/11/2026)

@@ -86,6 +86,8 @@ export default function Bingo() {
   });
   const [personalTgaDirty, setPersonalTgaDirty] = useState(false);
   const [savingPersonalTga, setSavingPersonalTga] = useState(false);
+  const [personalTgaServerSummary, setPersonalTgaServerSummary] = useState(null);
+  const [matchingPersonalPickId, setMatchingPersonalPickId] = useState(null);
   const [personalAutoSaveEnabled, setPersonalAutoSaveEnabled] = useState(() => {
     try {
       return localStorage.getItem('tga_personal_autosave') !== 'false';
@@ -174,6 +176,7 @@ export default function Bingo() {
         const nextPersonalCats = personalData?.categories || [];
         setPersonalTgaCategories(nextPersonalCats);
         setPersonalTgaSuggestions(personalData?.game_suggestions || []);
+        setPersonalTgaServerSummary(user ? personalData?.summary || null : null);
         setPersonalTgaMeta({
           canEdit: Boolean(personalData?.can_edit),
           canMarkHits: Boolean(personalData?.can_mark_hits),
@@ -239,6 +242,7 @@ export default function Bingo() {
   const { connected: sseConnected } = useEditionStream(edition?.year, {
     onBingoUpdated: () => loadBingo({ silent: true }),
     onEditionUpdated: () => loadBingo({ silent: true }),
+    onWinnerUpdated: () => loadBingo({ silent: true }),
   });
 
   const liveScore = useMemo(
@@ -250,6 +254,10 @@ export default function Bingo() {
     () => computePersonalTgaClientSummary(personalTgaCategories, personalTgaSlots),
     [personalTgaCategories, personalTgaSlots]
   );
+
+  const personalTgaPoints = personalTgaServerSummary?.personal_tga_points || 0;
+  const combinedTotalPoints =
+    liveScore.bingo_points + liveScore.predictions_points + personalTgaPoints;
 
   const celebrateIfMilestone = useCallback((nextScore) => {
     const nextLines = nextScore?.completed_lines_count || 0;
@@ -487,7 +495,12 @@ export default function Bingo() {
       username: user?.username,
       card: { title: cardTitle, center_is_free: centerIsFree, cells },
       predictions,
-      score: liveScore,
+      score: {
+        ...liveScore,
+        personal_tga_points: personalTgaPoints,
+        personal_tga_picks_count: personalTgaSummary.totalPicks,
+        total_points: combinedTotalPoints,
+      },
     });
     try {
       await navigator.clipboard.writeText(text);
@@ -576,6 +589,7 @@ export default function Bingo() {
         const nextCats = res?.categories || personalTgaCategories;
         setPersonalTgaCategories(nextCats);
         setPersonalTgaSuggestions(res?.game_suggestions || []);
+        setPersonalTgaServerSummary(res?.summary || null);
         setPersonalTgaMeta({
           canEdit: Boolean(res?.can_edit),
           canMarkHits: Boolean(res?.can_mark_hits),
@@ -593,6 +607,7 @@ export default function Bingo() {
         if (!isAuto) {
           showFeedback('success', 'Meu TGA Pessoal salvo com sucesso!');
         }
+        loadBingo({ silent: true });
       } catch (err) {
         setPersonalAutoSaveStatus(null);
         showFeedback('error', err.message || 'Erro ao salvar o Meu TGA Pessoal.');
@@ -642,6 +657,32 @@ export default function Bingo() {
     personalTgaSummary.categoriesWithDuplicates,
     handleSavePersonalTga,
   ]);
+
+  const handleMatchPersonalPick = useCallback(
+    async (pickId, matchedNomineeId) => {
+      if (!edition || !user || !personalTgaMeta.canMarkHits) return;
+      setMatchingPersonalPickId(pickId);
+      try {
+        const res = await apiFetch(
+          `/api/editions/${edition.year}/personal-tga/picks/${pickId}/match`,
+          {
+            method: 'PATCH',
+            body: { matched_nominee_id: matchedNomineeId },
+          }
+        );
+        const nextCats = res?.categories || personalTgaCategories;
+        setPersonalTgaCategories(nextCats);
+        setPersonalTgaServerSummary(res?.summary || null);
+        setPersonalTgaSlots(buildPersonalTgaSlotsMap(nextCats, res?.my_picks || []));
+        loadBingo({ silent: true });
+      } catch (err) {
+        showFeedback('error', err.message || 'Erro ao vincular palpite ao indicado oficial.');
+      } finally {
+        setMatchingPersonalPickId(null);
+      }
+    },
+    [edition, user, personalTgaMeta.canMarkHits, personalTgaCategories, loadBingo, showFeedback]
+  );
 
   const handlePersonalDeadlineReached = useCallback(() => {
     setPersonalTgaMeta((prev) => ({
@@ -822,7 +863,7 @@ export default function Bingo() {
 
                 {/* Live Score Telemetry Strip (when logged in) */}
                 {user && (
-                  <div className="mt-4 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-3">
+                  <div className="mt-4 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
                     <div className="flex items-center justify-between bg-obsidian/90 px-3.5 py-2.5">
                       <div>
                         <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-ink-dim">
@@ -861,15 +902,37 @@ export default function Bingo() {
                       </span>
                     </div>
 
+                    <div className="flex items-center justify-between bg-obsidian/90 px-3.5 py-2.5">
+                      <div>
+                        <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-ink-dim">
+                          Meu TGA ({personalTgaSummary.filledCategories}/
+                          {personalTgaSummary.totalCategories})
+                        </p>
+                        <p className="tabular-score mt-0.5 text-xs text-ink-muted">
+                          {personalTgaServerSummary?.nominee_hits_count || 0} ind.
+                          {(personalTgaServerSummary?.winner_hits_count || 0) > 0 &&
+                            ` · ${personalTgaServerSummary.winner_hits_count} venc.`}
+                          {(personalTgaServerSummary?.sweep_categories_count || 0) > 0 &&
+                            ` · ${personalTgaServerSummary.sweep_categories_count} gab.`}
+                        </p>
+                      </div>
+                      <span className="tabular-score font-display text-2xl font-extrabold text-ink">
+                        {personalTgaPoints}{' '}
+                        <span className="font-mono text-[10px] font-semibold uppercase text-ink-dim">
+                          pts
+                        </span>
+                      </span>
+                    </div>
+
                     <div className="flex items-center justify-between bg-gold-500/10 px-3.5 py-2.5">
                       <div>
                         <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-gold-300">
-                          Total Bingo + Previsões
+                          Total Geral
                         </p>
                         <p className="mt-0.5 text-xs text-ink-muted">Placar exclusivo</p>
                       </div>
                       <span className="tabular-score font-display text-3xl font-extrabold leading-none text-gold-300">
-                        {liveScore.total_points}{' '}
+                        {combinedTotalPoints}{' '}
                         <span className="font-mono text-[10px] font-semibold uppercase text-gold-300/80">
                           pts
                         </span>
@@ -1002,9 +1065,12 @@ export default function Bingo() {
                     slotsByCategory={personalTgaSlots}
                     gameSuggestions={personalTgaSuggestions}
                     canEdit={personalTgaMeta.canEdit}
+                    canMarkHits={personalTgaMeta.canMarkHits}
                     deadlineAt={personalTgaMeta.deadlineAt}
                     deadlineSource={personalTgaMeta.deadlineSource}
                     lockReason={personalTgaMeta.lockReason}
+                    serverSummary={personalTgaServerSummary}
+                    matchingPickId={matchingPersonalPickId}
                     isDirty={personalTgaDirty}
                     saving={savingPersonalTga}
                     autoSaveEnabled={personalAutoSaveEnabled}
@@ -1012,6 +1078,7 @@ export default function Bingo() {
                     onToggleAutoSave={handleTogglePersonalAutoSave}
                     onChangeSlotGame={handleChangePersonalSlotGame}
                     onToggleSlotWinner={handleTogglePersonalSlotWinner}
+                    onMatchPick={handleMatchPersonalPick}
                     onSave={() => handleSavePersonalTga({ isAuto: false })}
                     onDeadlineReached={handlePersonalDeadlineReached}
                   />
@@ -1122,12 +1189,26 @@ export default function Bingo() {
               <p className="text-xs font-bold uppercase tracking-wider text-gold-300">
                 Meu TGA Pessoal (Pré-revelação)
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                Antes da revelação oficial dos indicados, monte quem você acha que entra em cada
-                categoria (5 vagas, ou 6 em Game of the Year) e crava seu vencedor previsto. Quando o
-                prazo fecha, seus palpites travam automaticamente para conferência lado a lado com
-                os indicados oficiais.
-              </p>
+              <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-ink-muted">
+                <li>
+                  <strong className="font-mono text-ink">+2 pts</strong> por cada indicado previsto
+                  que entrar na lista oficial da categoria.
+                </li>
+                <li>
+                  <strong className="font-mono text-gold-300">+5 pts</strong> por cravar o vencedor
+                  oficial da categoria (<strong className="font-mono text-gold-300">+10 pts</strong>{' '}
+                  em <em>Game of the Year</em>).
+                </li>
+                <li>
+                  <strong className="font-mono text-live-300">+5 pts</strong> de bônus de gabarito
+                  ao acertar todos os indicados oficiais de uma categoria.
+                </li>
+                <li>
+                  Após a revelação dos indicados, o vínculo é automático por nome e você pode
+                  ajustar apelidos ou abreviações (ex.: <em>GTA 6</em> → <em>Grand Theft Auto VI</em>
+                  ) manualmente.
+                </li>
+              </ul>
             </div>
           </div>
 

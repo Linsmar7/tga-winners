@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Clock,
   Crown,
+  Link2,
   Loader2,
   Lock,
   Save,
@@ -225,9 +226,12 @@ export default function PersonalTgaSection({
   slotsByCategory = {},
   gameSuggestions = [],
   canEdit,
+  canMarkHits = false,
   deadlineAt,
   deadlineSource,
   lockReason,
+  serverSummary = null,
+  matchingPickId = null,
   isDirty,
   saving,
   autoSaveEnabled,
@@ -235,6 +239,7 @@ export default function PersonalTgaSection({
   onToggleAutoSave,
   onChangeSlotGame,
   onToggleSlotWinner,
+  onMatchPick,
   onSave,
   onDeadlineReached,
 }) {
@@ -314,6 +319,14 @@ export default function PersonalTgaSection({
     });
   }, [categoryEntries, filterMode, searchQuery]);
 
+  const categoryBreakdownById = useMemo(() => {
+    const map = new Map();
+    for (const item of serverSummary?.category_breakdown || []) {
+      map.set(item.category_id, item);
+    }
+    return map;
+  }, [serverSummary?.category_breakdown]);
+
   // Locked-mode preview stats against official nominees (if already published)
   const lockedConferenceStats = useMemo(() => {
     if (isEffectivelyEditable) return null;
@@ -336,8 +349,20 @@ export default function PersonalTgaSection({
       }
     }
 
-    return { categoriesWithOfficial, matchedNominees, matchedWinners };
-  }, [isEffectivelyEditable, categoryEntries]);
+    return {
+      categoriesWithOfficial,
+      matchedNominees:
+        serverSummary?.nominee_hits_count !== undefined
+          ? serverSummary.nominee_hits_count
+          : matchedNominees,
+      matchedWinners:
+        serverSummary?.winner_hits_count !== undefined
+          ? serverSummary.winner_hits_count
+          : matchedWinners,
+      sweeps: serverSummary?.sweep_categories_count || 0,
+      points: serverSummary?.personal_tga_points || 0,
+    };
+  }, [isEffectivelyEditable, categoryEntries, serverSummary]);
 
   const formattedDeadline = formatDateTimePtBr(deadlineAt);
   const hasDuplicates = summary.categoriesWithDuplicates > 0;
@@ -484,15 +509,23 @@ export default function PersonalTgaSection({
             <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
               {lockedConferenceStats.categoriesWithOfficial > 0 ? (
                 <>
+                  <span className="tabular-score rounded-md border border-gold-500/45 bg-gold-500/15 px-2 py-0.5 font-bold text-gold-300">
+                    {lockedConferenceStats.points} pts no Meu TGA
+                  </span>
                   <span className="tabular-score rounded-md border border-live-500/40 bg-live-500/15 px-2 py-0.5 font-bold text-live-300">
                     {lockedConferenceStats.matchedNominees} indicado
-                    {lockedConferenceStats.matchedNominees === 1 ? '' : 's'} batendo
+                    {lockedConferenceStats.matchedNominees === 1 ? '' : 's'}
                   </span>
                   {lockedConferenceStats.matchedWinners > 0 && (
                     <span className="tabular-score rounded-md border border-gold-500/45 bg-gold-500/15 px-2 py-0.5 font-bold text-gold-300">
                       {lockedConferenceStats.matchedWinners} vencedor
-                      {lockedConferenceStats.matchedWinners === 1 ? '' : 'es'} cravado
-                      {lockedConferenceStats.matchedWinners === 1 ? '' : 's'}
+                      {lockedConferenceStats.matchedWinners === 1 ? '' : 'es'}
+                    </span>
+                  )}
+                  {lockedConferenceStats.sweeps > 0 && (
+                    <span className="tabular-score rounded-md border border-live-500/45 bg-live-500/15 px-2 py-0.5 font-bold text-live-300">
+                      {lockedConferenceStats.sweeps} gabarito
+                      {lockedConferenceStats.sweeps === 1 ? '' : 's'}
                     </span>
                   )}
                 </>
@@ -638,11 +671,14 @@ export default function PersonalTgaSection({
             const officialNominees = cat.nominees || [];
             const predictedByOfficialId = new Map();
             const filledPicks = slots.filter((s) => String(s.game_name || '').trim());
+            const catBreakdown = categoryBreakdownById.get(cat.id) || null;
 
             if (!isEffectivelyEditable && officialNominees.length > 0) {
               for (const pick of filledPicks) {
                 const match = findOfficialNomineeMatch(pick, officialNominees);
-                if (match) predictedByOfficialId.set(match.id, pick);
+                if (match && !predictedByOfficialId.has(match.id)) {
+                  predictedByOfficialId.set(match.id, pick);
+                }
               }
             }
 
@@ -682,6 +718,25 @@ export default function PersonalTgaSection({
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2">
+                    {!isEffectivelyEditable && catBreakdown && officialNominees.length > 0 && (
+                      <>
+                        {catBreakdown.is_sweep && (
+                          <span className="tabular-score inline-flex items-center gap-1 rounded-md border border-live-500/45 bg-live-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-live-300">
+                            <Sparkles className="h-3 w-3" aria-hidden="true" />
+                            <span>Gabarito +5</span>
+                          </span>
+                        )}
+                        <span
+                          className={`tabular-score rounded-md border px-2 py-0.5 font-mono text-[11px] font-bold ${
+                            catBreakdown.points > 0
+                              ? 'border-gold-500/45 bg-gold-500/15 text-gold-300'
+                              : 'border-line bg-obsidian text-ink-dim'
+                          }`}
+                        >
+                          +{catBreakdown.points} pts
+                        </span>
+                      </>
+                    )}
                     {status.hasDuplicates ? (
                       <span className="inline-flex items-center gap-1 rounded-md border border-crimson-500/45 bg-crimson-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-crimson-300">
                         <AlertCircle className="h-3 w-3" aria-hidden="true" />
@@ -772,10 +827,16 @@ export default function PersonalTgaSection({
                   <div className="grid grid-cols-1 divide-y divide-line md:grid-cols-2 md:divide-x md:divide-y-0">
                     {/* Left Column: User's Picks */}
                     <div className="p-3.5 sm:p-4">
-                      <div className="mb-2.5 flex items-center justify-between gap-2">
+                      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                         <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-dim">
                           Seus Palpites ({filledPicks.length}/{status.maxSlots})
                         </span>
+                        {canMarkHits && officialNominees.length > 0 && filledPicks.length > 0 && (
+                          <span className="inline-flex items-center gap-1 text-[11px] text-ink-dim">
+                            <Link2 className="h-3 w-3 text-gold-400" aria-hidden="true" />
+                            <span>Ajuste apelidos manualmente se precisar</span>
+                          </span>
+                        )}
                       </div>
 
                       {filledPicks.length === 0 ? (
@@ -791,11 +852,26 @@ export default function PersonalTgaSection({
                               pick.is_winner_hit ||
                                 (pick.is_predicted_winner && match?.is_winner)
                             );
+                            const isMatchingThis = matchingPickId === pick.id;
+                            const showAliasHint =
+                              match &&
+                              normalizeGameKey(match.name) !== normalizeGameKey(pick.game_name);
+                            const winnerBonus = cat.is_goty ? 10 : 5;
+                            const pickPoints =
+                              (isNomineeHit ? 2 : 0) + (isWinnerHit ? winnerBonus : 0);
+
+                            // Indicados oficiais já vinculados a OUTRO palpite nesta categoria
+                            const takenByOtherPickIds = new Set();
+                            for (const [nomId, linkedPick] of predictedByOfficialId.entries()) {
+                              if (linkedPick.slot_position !== pick.slot_position) {
+                                takenByOtherPickIds.add(nomId);
+                              }
+                            }
 
                             return (
                               <li
                                 key={pick.slot_position}
-                                className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs ${
+                                className={`space-y-2 rounded-lg border px-3 py-2 text-xs ${
                                   isWinnerHit
                                     ? 'border-gold-400 bg-gold-500/15'
                                     : isNomineeHit
@@ -805,29 +881,82 @@ export default function PersonalTgaSection({
                                         : 'border-line bg-obsidian/70'
                                 }`}
                               >
-                                <div className="flex min-w-0 items-center gap-2">
-                                  <span className="tabular-score font-mono text-[11px] font-bold text-ink-dim">
-                                    #{pick.slot_position + 1}
-                                  </span>
-                                  <span className="truncate font-semibold text-ink">
-                                    {pick.game_name}
-                                  </span>
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <div className="flex min-w-0 items-center gap-2">
+                                    <span className="tabular-score font-mono text-[11px] font-bold text-ink-dim">
+                                      #{pick.slot_position + 1}
+                                    </span>
+                                    <span className="truncate font-semibold text-ink">
+                                      {pick.game_name}
+                                    </span>
+                                    {showAliasHint && (
+                                      <span className="truncate font-mono text-[10px] text-live-300">
+                                        → {match.name}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <div className="flex shrink-0 items-center gap-1.5">
+                                    {pick.is_predicted_winner && (
+                                      <span className="inline-flex items-center gap-1 rounded-md border border-gold-500/45 bg-gold-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-gold-300">
+                                        <Crown className="h-3 w-3" aria-hidden="true" />
+                                        <span>{isWinnerHit ? 'Cravou!' : 'Seu vencedor'}</span>
+                                      </span>
+                                    )}
+                                    {isNomineeHit && !isWinnerHit && (
+                                      <span className="inline-flex items-center gap-1 rounded-md border border-live-500/45 bg-live-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-live-300">
+                                        <Check className="h-3 w-3" aria-hidden="true" />
+                                        <span>Indicado</span>
+                                      </span>
+                                    )}
+                                    {pickPoints > 0 && (
+                                      <span className="tabular-score rounded-md border border-gold-500/35 bg-obsidian/80 px-1.5 py-0.5 font-mono text-[10px] font-bold text-gold-300">
+                                        +{pickPoints}
+                                      </span>
+                                    )}
+                                  </div>
                                 </div>
 
-                                <div className="flex shrink-0 items-center gap-1.5">
-                                  {pick.is_predicted_winner && (
-                                    <span className="inline-flex items-center gap-1 rounded-md border border-gold-500/45 bg-gold-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-gold-300">
-                                      <Crown className="h-3 w-3" aria-hidden="true" />
-                                      <span>{isWinnerHit ? 'Cravou!' : 'Seu vencedor'}</span>
-                                    </span>
-                                  )}
-                                  {isNomineeHit && !isWinnerHit && (
-                                    <span className="inline-flex items-center gap-1 rounded-md border border-live-500/45 bg-live-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-live-300">
-                                      <Check className="h-3 w-3" aria-hidden="true" />
-                                      <span>Indicado</span>
-                                    </span>
-                                  )}
-                                </div>
+                                {canMarkHits && officialNominees.length > 0 && pick.id && onMatchPick && (
+                                  <div className="flex items-center gap-2 border-t border-line/60 pt-2">
+                                    <Link2
+                                      className="h-3.5 w-3.5 shrink-0 text-ink-dim"
+                                      aria-hidden="true"
+                                    />
+                                    <select
+                                      aria-label={`Vincular "${pick.game_name}" a indicado oficial de ${cat.name}`}
+                                      disabled={isMatchingThis}
+                                      value={match ? String(match.id) : ''}
+                                      onChange={(e) => {
+                                        const val = e.target.value;
+                                        onMatchPick(pick.id, val ? Number(val) : null);
+                                      }}
+                                      className="min-w-0 flex-1 rounded-md border border-line-control bg-obsidian px-2 py-1 text-[11px] font-medium text-ink focus:border-gold-500 disabled:opacity-60"
+                                    >
+                                      <option value="">Sem vínculo (não entrou)</option>
+                                      {officialNominees.map((nom) => {
+                                        const disabledByOther = takenByOtherPickIds.has(nom.id);
+                                        return (
+                                          <option
+                                            key={nom.id}
+                                            value={String(nom.id)}
+                                            disabled={disabledByOther}
+                                          >
+                                            {nom.name}
+                                            {nom.is_winner ? ' ★ Vencedor' : ''}
+                                            {disabledByOther ? ' (já vinculado)' : ''}
+                                          </option>
+                                        );
+                                      })}
+                                    </select>
+                                    {isMatchingThis && (
+                                      <Loader2
+                                        className="h-3.5 w-3.5 shrink-0 animate-spin text-gold-400"
+                                        aria-hidden="true"
+                                      />
+                                    )}
+                                  </div>
+                                )}
                               </li>
                             );
                           })}
