@@ -174,6 +174,23 @@ export function initDatabase(dbPath = getDefaultDbPath()) {
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE IF NOT EXISTS archive_quiz_sessions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER,
+      guest_name TEXT,
+      mode TEXT NOT NULL,
+      target_year INTEGER,
+      questions_json TEXT NOT NULL,
+      answers_json TEXT NOT NULL DEFAULT '[]',
+      score INTEGER NOT NULL DEFAULT 0,
+      correct_count INTEGER NOT NULL DEFAULT 0,
+      total_questions INTEGER NOT NULL DEFAULT 0,
+      best_streak INTEGER NOT NULL DEFAULT 0,
+      started_at TEXT NOT NULL,
+      finished_at TEXT,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
     CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_nocase ON users(LOWER(username));
     CREATE INDEX IF NOT EXISTS idx_categories_edition ON categories(edition_id, display_order);
     CREATE INDEX IF NOT EXISTS idx_nominees_category ON nominees(category_id);
@@ -188,6 +205,8 @@ export function initDatabase(dbPath = getDefaultDbPath()) {
     CREATE INDEX IF NOT EXISTS idx_user_bingo_cards_edition ON user_bingo_cards(edition_id);
     CREATE INDEX IF NOT EXISTS idx_user_bingo_cells_card ON user_bingo_cells(card_id, position);
     CREATE INDEX IF NOT EXISTS idx_user_predictions_edition_user ON user_predictions(edition_id, user_id, position);
+    CREATE INDEX IF NOT EXISTS idx_archive_quiz_sessions_leaderboard ON archive_quiz_sessions(mode, target_year, finished_at, score DESC);
+    CREATE INDEX IF NOT EXISTS idx_archive_quiz_sessions_user ON archive_quiz_sessions(user_id, finished_at);
   `);
 
   // Migrações seguras para bancos SQLite existentes

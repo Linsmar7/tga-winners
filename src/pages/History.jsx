@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronUp,
   Crown,
+  Gamepad2,
   Loader2,
   Medal,
   Trophy,
@@ -81,7 +82,7 @@ export default function History() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-panel/45 px-4 py-3 sm:px-5">
             <div
               role="navigation"
-              aria-label="Alternar entre Hall da Fama e Arquivo TGA"
+              aria-label="Alternar entre Hall da Fama, Arquivo TGA e Minigame"
               className="inline-flex rounded-lg border border-line bg-obsidian p-0.5"
             >
               <Link
@@ -98,6 +99,13 @@ export default function History() {
               >
                 <ArchiveIcon className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Arquivo TGA</span>
+              </Link>
+              <Link
+                to="/quiz"
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 py-1 text-xs font-bold text-ink-muted transition hover:text-ink"
+              >
+                <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Minigame</span>
               </Link>
             </div>
 

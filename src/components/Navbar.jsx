@@ -26,7 +26,8 @@ export default function Navbar({ editions = [], selectedYear, onSelectYear }) {
   const isAnnouncements = location.pathname === '/anuncios';
   const isHistory = location.pathname === '/historico';
   const isArchive = location.pathname === '/arquivo';
-  const isHistoryOrArchive = isHistory || isArchive;
+  const isQuiz = location.pathname === '/quiz';
+  const isHistoryOrArchive = isHistory || isArchive || isQuiz;
   const isAdmin = location.pathname.startsWith('/admin');
   const isAuth = location.pathname === '/entrar';
   const isHome =

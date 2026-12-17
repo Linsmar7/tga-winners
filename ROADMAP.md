@@ -17,7 +17,7 @@ Este documento divide as duas próximas grandes iniciativas do **TGA Winners** e
 | **A — Arquivo & Minigame** | **A1** | Base de Edições Arquivadas (Schema, Isolamento & Seed) | `[x]` Concluída |
 | **A — Arquivo & Minigame** | **A2** | Presets Históricos 2014–2025 (Vencedores & Anúncios em lotes) | `[x]` Concluída |
 | **A — Arquivo & Minigame** | **A3** | Navegação do Arquivo TGA (Vencedores, Busca & Anúncios por ano) | `[x]` Concluída |
-| **A — Arquivo & Minigame** | **A4** | Minigame "Adivinhe os Vencedores" (Anti-spoiler + Placar próprio) | `[ ]` Pendente |
+| **A — Arquivo & Minigame** | **A4** | Minigame "Adivinhe os Vencedores" (Anti-spoiler + Placar próprio) | `[x]` Concluída |
 | **B — Meu TGA Pessoal** | **B1** | Prazo de Revelação dos Indicados + Schema & API do Meu TGA | `[ ]` Pendente |
 | **B — Meu TGA Pessoal** | **B2** | Interface de Montagem do Meu TGA Pessoal (Pré-revelação) | `[ ]` Pendente |
 | **B — Meu TGA Pessoal** | **B3** | Apuração & Integração no Motor/Placar de Bingo & Previsões | `[ ]` Pendente |
@@ -138,7 +138,7 @@ Este documento divide as duas próximas grandes iniciativas do **TGA Winners** e
 ---
 
 ### Fase A4 — Minigame "Adivinhe os Vencedores"
-- **Status:** `[ ]` Pendente
+- **Status:** `[x]` Concluída
 - **Dependências:** Fase A1 + Fase A2 (pelo menos 1 lote) + Fase A3
 - **Objetivo:** Minigame interativo onde o usuário tenta adivinhar quem venceu nas edições anteriores do TGA (2014–2025), com validação anti-spoiler no backend e placar próprio.
 
@@ -156,10 +156,10 @@ Este documento divide as duas próximas grandes iniciativas do **TGA Winners** e
    - Se usuário estiver logado, salva automaticamente no ranking do minigame; se não logado, ainda pode jogar livremente.
 
 **Critérios de conclusão:**
-- [ ] Respostas corretas não vazam no payload antes do chute (anti-spoiler real).
-- [ ] Três modos jogáveis: por edição, mix aleatório e maratona GOTY.
-- [ ] Pontuação do minigame totalmente isolada do ranking oficial e do Bingo.
-- [ ] Testes de API cobrindo criação de sessão, resposta certa/errada, pontuação e leaderboard.
+- [x] Respostas corretas não vazam no payload antes do chute (anti-spoiler real).
+- [x] Três modos jogáveis: por edição, mix aleatório e maratona GOTY.
+- [x] Pontuação do minigame totalmente isolada do ranking oficial e do Bingo.
+- [x] Testes de API cobrindo criação de sessão, resposta certa/errada, pontuação e leaderboard.
 
 ---
 

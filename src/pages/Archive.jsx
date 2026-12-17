@@ -59,7 +59,6 @@ export default function Archive() {
 
   const [spoilerFree, setSpoilerFree] = useState(requestedSpoilerParam);
   const [revealedCategoryIds, setRevealedCategoryIds] = useState(() => new Set());
-  const [quizNoticeOpen, setQuizNoticeOpen] = useState(false);
 
   const [globalQuery, setGlobalQuery] = useState(requestedQueryParam);
   const [searchData, setSearchData] = useState(null);
@@ -153,7 +152,6 @@ export default function Archive() {
     setError(null);
     setRevealedCategoryIds(new Set());
     setCategoryFilter('');
-    setQuizNoticeOpen(false);
 
     apiFetch(`/api/archive/editions/${selectedYear}`)
       .then((res) => {
@@ -241,7 +239,6 @@ export default function Archive() {
       const next = !prev;
       setRevealedCategoryIds(new Set());
       if (next) setOnlyWinners(false);
-      else setQuizNoticeOpen(false);
       updateUrlParams({ spoiler: next });
       return next;
     });
@@ -356,7 +353,7 @@ export default function Archive() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div
                 role="navigation"
-                aria-label="Alternar entre Hall da Fama e Arquivo TGA"
+                aria-label="Alternar entre Hall da Fama, Arquivo TGA e Minigame"
                 className="inline-flex self-start rounded-lg border border-line bg-obsidian p-0.5"
               >
                 <Link
@@ -373,6 +370,13 @@ export default function Archive() {
                 >
                   <ArchiveIcon className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Arquivo TGA</span>
+                </Link>
+                <Link
+                  to={selectedYear ? `/quiz?mode=edition&year=${selectedYear}` : '/quiz'}
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 py-1 text-xs font-bold text-ink-muted transition hover:text-ink"
+                >
+                  <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Minigame</span>
                 </Link>
               </div>
 
@@ -574,7 +578,8 @@ export default function Archive() {
                                       <span className="font-semibold text-ink">
                                         Revelar vencedor
                                       </span>{' '}
-                                      em cada categoria — ou prepare-se para o Minigame oficial.
+                                      em cada categoria — ou jogue o Minigame interativo com
+                                      pontuação e placar.
                                     </p>
                                   </div>
                                 </div>
@@ -598,30 +603,17 @@ export default function Archive() {
                                     )}
                                   </button>
 
-                                  <button
-                                    type="button"
-                                    onClick={() => setQuizNoticeOpen((prev) => !prev)}
-                                    aria-expanded={quizNoticeOpen}
-                                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-gold-500 px-3 py-1.5 text-xs font-bold text-obsidian transition hover:bg-gold-400"
-                                  >
-                                    <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                    <span>Jogar Minigame {edition.year}</span>
-                                  </button>
+                                  {summary.decided_categories > 0 && (
+                                    <Link
+                                      to={`/quiz?mode=edition&year=${edition.year}&autostart=1`}
+                                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-gold-500 px-3 py-1.5 text-xs font-bold text-obsidian transition hover:bg-gold-400"
+                                    >
+                                      <Gamepad2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                      <span>Jogar Minigame {edition.year}</span>
+                                    </Link>
+                                  )}
                                 </div>
                               </div>
-
-                              {quizNoticeOpen && (
-                                <p className="mt-2.5 border-t border-line pt-2.5 text-xs text-ink-muted">
-                                  O modo interativo{' '}
-                                  <span className="font-semibold text-gold-300">
-                                    Adivinhe os Vencedores
-                                  </span>{' '}
-                                  com pontuação, sequência e placar próprio chega na próxima etapa
-                                  (Fase A4). Enquanto isso, você já pode chutar mentalmente e usar{' '}
-                                  <span className="font-semibold text-ink">Revelar vencedor</span>{' '}
-                                  em cada categoria abaixo.
-                                </p>
-                              )}
                             </div>
                           )}
 

@@ -929,4 +929,311 @@ describe('TGA Winners API End-to-End', () => {
     assert.equal(shortData.results.length, 0);
     assert.equal(shortData.summary.total_entries, 0);
   });
+
+  it('Fase A4: minigame anti-spoiler (3 modos), pontuação/streak, leaderboard e isolamento do ranking oficial', async () => {
+    // Snapshot do ranking oficial e bingo antes de qualquer partida do minigame
+    const rankingBeforeRes = await fetch(`${baseUrl}/api/editions/2026/ranking`);
+    assert.equal(rankingBeforeRes.status, 200);
+    const rankingBefore = await rankingBeforeRes.json();
+
+    const bingoBeforeRes = await fetch(`${baseUrl}/api/editions/2026/bingo`);
+    assert.equal(bingoBeforeRes.status, 200);
+    const bingoBefore = await bingoBeforeRes.json();
+
+    // Registra dois jogadores para testar sessão autenticada, isolamento de sessão e placar
+    const regPlayer1 = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'QuizMaster', password: 'password123' }),
+    });
+    assert.equal(regPlayer1.status, 201);
+    const player1Cookie = regPlayer1.headers.get('set-cookie').split(';')[0];
+
+    const regPlayer2 = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'QuizRival', password: 'password123' }),
+    });
+    assert.equal(regPlayer2.status, 201);
+    const player2Cookie = regPlayer2.headers.get('set-cookie').split(';')[0];
+
+    // 1. Metadata do minigame
+    const metaRes = await fetch(`${baseUrl}/api/quiz/meta`, {
+      headers: { Cookie: player1Cookie },
+    });
+    assert.equal(metaRes.status, 200);
+    const metaData = await metaRes.json();
+    assert.ok(metaData.editions.length >= 12);
+    assert.ok(metaData.goty_run.total_questions >= 12);
+    assert.deepEqual(metaData.mix.options, [10, 20]);
+    assert.equal(metaData.user_stats.total_finished, 0);
+
+    // 2. Validação de erros na criação
+    const badModeRes = await fetch(`${baseUrl}/api/quiz/sessions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'invalido' }),
+    });
+    assert.equal(badModeRes.status, 400);
+
+    const badYearFormatRes = await fetch(`${baseUrl}/api/quiz/sessions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'edition', target_year: 'invalido' }),
+    });
+    assert.equal(badYearFormatRes.status, 400);
+
+    const missingYearRes = await fetch(`${baseUrl}/api/quiz/sessions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'edition', target_year: 2010 }),
+    });
+    assert.equal(missingYearRes.status, 404);
+
+    // 3. Modo "mix" (10 e 20 perguntas) e "edition" (TGA 2024) — anti-spoiler estrito
+    const mix10Res = await fetch(`${baseUrl}/api/quiz/sessions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'mix', question_count: 10 }),
+    });
+    assert.equal(mix10Res.status, 201);
+    const mix10Raw = await mix10Res.text();
+    assert.equal(mix10Raw.includes('is_winner'), false, 'Payload do mix 10 não pode vazar is_winner');
+    assert.equal(
+      mix10Raw.includes('winner_nominee_id'),
+      false,
+      'Payload do mix 10 não pode vazar winner_nominee_id'
+    );
+    const mix10Data = JSON.parse(mix10Raw);
+    assert.equal(mix10Data.questions.length, 10);
+    assert.equal(mix10Data.session.mode, 'mix');
+
+    const mix20Res = await fetch(`${baseUrl}/api/quiz/sessions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'mix', question_count: 20 }),
+    });
+    assert.equal(mix20Res.status, 201);
+    const mix20Data = await mix20Res.json();
+    assert.equal(mix20Data.questions.length, 20);
+
+    const ed2024Res = await fetch(`${baseUrl}/api/quiz/sessions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'edition', target_year: 2024 }),
+    });
+    assert.equal(ed2024Res.status, 201);
+    const ed2024Raw = await ed2024Res.text();
+    assert.equal(ed2024Raw.includes('is_winner'), false, 'Payload de edição não pode vazar is_winner');
+    assert.equal(
+      ed2024Raw.includes('winner_nominee_id'),
+      false,
+      'Payload de edição não pode vazar winner_nominee_id'
+    );
+    const ed2024Data = JSON.parse(ed2024Raw);
+    assert.equal(ed2024Data.session.target_year, 2024);
+    assert.ok(ed2024Data.questions.length >= 20);
+    assert.equal(
+      ed2024Data.questions[ed2024Data.questions.length - 1].is_goty,
+      true,
+      'GOTY deve fechar a partida no modo Por Edição'
+    );
+
+    // 4. Fluxo completo do modo "goty_run" (Player 1 logado: acerta 3 seguidas, erra 1, acerta o restante)
+    const gotyWinnersByYear = {
+      2014: 'Dragon Age: Inquisition',
+      2015: 'The Witcher 3: Wild Hunt',
+      2016: 'Overwatch',
+      2017: 'The Legend of Zelda: Breath of the Wild',
+      2018: 'God of War',
+      2019: 'Sekiro: Shadows Die Twice',
+      2020: 'The Last of Us Part II',
+      2021: 'It Takes Two',
+      2022: 'Elden Ring',
+      2023: "Baldur's Gate 3",
+      2024: 'Astro Bot',
+      2025: 'Clair Obscur: Expedition 33',
+      2099: 'Astro Bot',
+    };
+
+    const gotySessionRes = await fetch(`${baseUrl}/api/quiz/sessions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: player1Cookie },
+      body: JSON.stringify({ mode: 'goty_run' }),
+    });
+    assert.equal(gotySessionRes.status, 201);
+    const gotySessionRaw = await gotySessionRes.text();
+    assert.equal(gotySessionRaw.includes('is_winner'), false);
+    assert.equal(gotySessionRaw.includes('winner_nominee_id'), false);
+    const gotySession = JSON.parse(gotySessionRaw);
+    const sessionId = gotySession.session.id;
+    assert.ok(gotySession.questions.length >= 12);
+
+    // Outro usuário não pode ler ou responder sessão autenticada de Player 1
+    const hijackGet = await fetch(`${baseUrl}/api/quiz/sessions/${sessionId}`, {
+      headers: { Cookie: player2Cookie },
+    });
+    assert.equal(hijackGet.status, 403);
+
+    const hijackAnswer = await fetch(`${baseUrl}/api/quiz/sessions/${sessionId}/answer`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: player2Cookie },
+      body: JSON.stringify({
+        question_index: 0,
+        nominee_id: gotySession.questions[0].nominees[0].id,
+      }),
+    });
+    assert.equal(hijackAnswer.status, 403);
+
+    // Indicado inválido (inexistente na pergunta) retorna 400
+    const badNomineeRes = await fetch(`${baseUrl}/api/quiz/sessions/${sessionId}/answer`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: player1Cookie },
+      body: JSON.stringify({ question_index: 0, nominee_id: 999999 }),
+    });
+    assert.equal(badNomineeRes.status, 400);
+
+    let lastAnswerResult = null;
+    for (let i = 0; i < gotySession.questions.length; i += 1) {
+      const q = gotySession.questions[i];
+      const expectedWinnerName = gotyWinnersByYear[q.edition_year];
+      const winnerNominee = q.nominees.find((n) => n.name === expectedWinnerName);
+      const wrongNominee = q.nominees.find((n) => n.name !== expectedWinnerName);
+      assert.ok(winnerNominee, `Vencedor esperado deveria estar nos indicados de ${q.edition_year}`);
+      assert.ok(wrongNominee);
+
+      // Erra propositalmente a pergunta de índice 3 para validar reset de streak
+      const pick = i === 3 ? wrongNominee : winnerNominee;
+      const ansRes = await fetch(`${baseUrl}/api/quiz/sessions/${sessionId}/answer`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: player1Cookie },
+        body: JSON.stringify({ question_index: q.question_index, nominee_id: pick.id }),
+      });
+      assert.equal(ansRes.status, 200);
+      const ans = await ansRes.json();
+      lastAnswerResult = ans;
+
+      if (i === 0) {
+        assert.equal(ans.is_correct, true);
+        assert.equal(ans.streak, 1);
+        assert.equal(ans.score_delta, 100);
+        assert.equal(ans.winner_nominee_id, winnerNominee.id);
+
+        // Responder a mesma pergunta novamente é bloqueado (409)
+        const dupRes = await fetch(`${baseUrl}/api/quiz/sessions/${sessionId}/answer`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Cookie: player1Cookie },
+          body: JSON.stringify({ question_index: 0, nominee_id: winnerNominee.id }),
+        });
+        assert.equal(dupRes.status, 409);
+
+        // GET da sessão no meio da partida revela só a pergunta 0 e nunca as futuras
+        const midGet = await fetch(`${baseUrl}/api/quiz/sessions/${sessionId}`, {
+          headers: { Cookie: player1Cookie },
+        });
+        assert.equal(midGet.status, 200);
+        const midData = await midGet.json();
+        assert.equal(midData.questions[0].answer?.is_correct, true);
+        assert.equal(midData.questions[1].answer, null);
+        assert.equal(midData.questions[1].winner_nominee_id, undefined);
+      } else if (i === 1) {
+        assert.equal(ans.is_correct, true);
+        assert.equal(ans.streak, 2);
+        assert.equal(ans.score_delta, 125); // 100 base + 25 streak
+      } else if (i === 2) {
+        assert.equal(ans.is_correct, true);
+        assert.equal(ans.streak, 3);
+        assert.equal(ans.score_delta, 150); // 100 base + 50 streak
+      } else if (i === 3) {
+        assert.equal(ans.is_correct, false);
+        assert.equal(ans.streak, 0);
+        assert.equal(ans.score_delta, 0);
+        assert.equal(ans.winner_nominee_id, winnerNominee.id);
+      }
+    }
+
+    assert.equal(lastAnswerResult.is_finished, true);
+    assert.ok(lastAnswerResult.finished_at);
+    assert.equal(lastAnswerResult.correct_count, gotySession.questions.length - 1);
+    assert.ok(lastAnswerResult.total_score > 1000);
+
+    // Tentar responder após sessão concluída retorna 409
+    const afterFinishRes = await fetch(`${baseUrl}/api/quiz/sessions/${sessionId}/answer`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: player1Cookie },
+      body: JSON.stringify({
+        question_index: 0,
+        nominee_id: gotySession.questions[0].nominees[0].id,
+      }),
+    });
+    assert.equal(afterFinishRes.status, 409);
+
+    // 5. Convidado com nome (sem login) joga livremente e entra no placar como guest
+    const guestNamedRes = await fetch(`${baseUrl}/api/quiz/sessions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'goty_run', guest_name: 'ConvidadoRaiz' }),
+    });
+    assert.equal(guestNamedRes.status, 201);
+    const guestNamedSession = await guestNamedRes.json();
+
+    // Convidado gabarita todas para assumir #1
+    for (const q of guestNamedSession.questions) {
+      const winnerNominee = q.nominees.find((n) => n.name === gotyWinnersByYear[q.edition_year]);
+      const res = await fetch(`${baseUrl}/api/quiz/sessions/${guestNamedSession.session.id}/answer`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question_index: q.question_index, nominee_id: winnerNominee.id }),
+      });
+      assert.equal(res.status, 200);
+    }
+
+    // Convidado anônimo (sem guest_name) joga livremente mas não aparece no placar
+    const guestAnonRes = await fetch(`${baseUrl}/api/quiz/sessions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'goty_run' }),
+    });
+    assert.equal(guestAnonRes.status, 201);
+    const guestAnonSession = await guestAnonRes.json();
+    for (const q of guestAnonSession.questions) {
+      const res = await fetch(`${baseUrl}/api/quiz/sessions/${guestAnonSession.session.id}/answer`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question_index: q.question_index, nominee_id: q.nominees[0].id }),
+      });
+      assert.equal(res.status, 200);
+    }
+
+    // 6. Leaderboard do minigame ordenado corretamente e com estatísticas do usuário atualizadas
+    const lbRes = await fetch(`${baseUrl}/api/quiz/leaderboard?mode=goty_run`);
+    assert.equal(lbRes.status, 200);
+    const lbData = await lbRes.json();
+    assert.equal(lbData.mode, 'goty_run');
+    assert.equal(lbData.entries.length, 2, 'Apenas jogadores logados e convidados com apelido entram no placar');
+    assert.equal(lbData.entries[0].position, 1);
+    assert.equal(lbData.entries[0].player_name, 'ConvidadoRaiz');
+    assert.equal(lbData.entries[0].is_guest, true);
+    assert.equal(lbData.entries[0].accuracy_pct, 100);
+    assert.equal(lbData.entries[1].position, 2);
+    assert.equal(lbData.entries[1].player_name, 'QuizMaster');
+    assert.equal(lbData.entries[1].is_guest, false);
+    assert.ok(lbData.entries[0].score > lbData.entries[1].score);
+
+    const metaAfterRes = await fetch(`${baseUrl}/api/quiz/meta`, {
+      headers: { Cookie: player1Cookie },
+    });
+    const metaAfterData = await metaAfterRes.json();
+    assert.equal(metaAfterData.user_stats.total_finished, 1);
+    assert.equal(metaAfterData.user_stats.best_score, lastAnswerResult.total_score);
+
+    // 7. Isolamento total: ranking oficial do bolão e Bingo permanecem idênticos
+    const rankingAfterRes = await fetch(`${baseUrl}/api/editions/2026/ranking`);
+    const rankingAfter = await rankingAfterRes.json();
+    assert.deepEqual(rankingAfter.ranking, rankingBefore.ranking);
+
+    const bingoAfterRes = await fetch(`${baseUrl}/api/editions/2026/bingo`);
+    const bingoAfter = await bingoAfterRes.json();
+    assert.deepEqual(bingoAfter.leaderboard, bingoBefore.leaderboard);
+  });
 });
