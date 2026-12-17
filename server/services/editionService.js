@@ -12,17 +12,21 @@ export function findActiveOrLatestEdition(db) {
   const editions = db.prepare('SELECT * FROM editions ORDER BY year DESC').all();
   if (editions.length === 0) return null;
 
+  const poolEditions = editions.filter((e) => !e.is_archive);
+  const candidates = poolEditions.length > 0 ? poolEditions : editions;
+
   const now = Date.now();
-  const currentlyOpen = editions.find((e) => {
+  const currentlyOpen = candidates.find((e) => {
     const start = new Date(e.voting_start).getTime();
     const end = new Date(e.voting_end).getTime();
     return now >= start && now < end;
   });
 
-  return currentlyOpen || editions[0];
+  return currentlyOpen || candidates[0];
 }
 
-export function listAllEditionsSummary(db) {
+export function listAllEditionsSummary(db, { includeArchive = false } = {}) {
+  const whereClause = includeArchive ? '' : 'WHERE e.is_archive = 0';
   return db
     .prepare(
       `SELECT e.*,
@@ -30,10 +34,44 @@ export function listAllEditionsSummary(db) {
         (SELECT COUNT(*) FROM voters v WHERE v.edition_id = e.id) AS voters_count,
         (SELECT COUNT(*) FROM announcements a WHERE a.edition_id = e.id) AS announcements_count
        FROM editions e
+       ${whereClause}
        ORDER BY e.year DESC`
     )
     .all()
     .map(formatEdition);
+}
+
+export function listArchiveEditionsSummary(db) {
+  const editions = db
+    .prepare(
+      `SELECT e.*,
+        (SELECT COUNT(*) FROM categories c WHERE c.edition_id = e.id) AS categories_count,
+        (SELECT COUNT(DISTINCT n.category_id)
+           FROM nominees n
+           INNER JOIN categories c ON c.id = n.category_id
+           WHERE c.edition_id = e.id AND n.is_winner = 1) AS decided_categories_count,
+        (SELECT COUNT(*) FROM announcements a WHERE a.edition_id = e.id) AS announcements_count
+       FROM editions e
+       WHERE e.is_archive = 1 OR e.is_finished = 1
+       ORDER BY e.year DESC`
+    )
+    .all()
+    .map(formatEdition);
+
+  const gotyStmt = db.prepare(
+    `SELECT n.id, n.name, n.description, n.image_url, n.external_url
+     FROM nominees n
+     INNER JOIN categories c ON c.id = n.category_id
+     WHERE c.edition_id = ?
+       AND n.is_winner = 1
+       AND LOWER(TRIM(c.name)) = 'game of the year'
+     LIMIT 1`
+  );
+
+  return editions.map((ed) => ({
+    ...ed,
+    goty_winner: gotyStmt.get(ed.id) || null,
+  }));
 }
 
 export function getEditionAnnouncements(db, edition) {
@@ -62,7 +100,7 @@ export function getEditionAnnouncements(db, edition) {
 
   return {
     edition: formatEdition(edition),
-    editions: listAllEditionsSummary(db),
+    editions: listAllEditionsSummary(db, { includeArchive: true }),
     announcements: rows,
     source: preset
       ? { name: preset.source_name, url: preset.source_url }
@@ -167,7 +205,15 @@ export function getVoterVotes(db, voterId) {
 }
 
 export function buildAllTimeHistory(db) {
-  const editions = db.prepare('SELECT * FROM editions ORDER BY year DESC').all();
+  const editions = db
+    .prepare(
+      `SELECT e.*
+       FROM editions e
+       WHERE e.is_archive = 0
+          OR EXISTS (SELECT 1 FROM voters v WHERE v.edition_id = e.id)
+       ORDER BY e.year DESC`
+    )
+    .all();
   const championsByYear = [];
   const playerMap = new Map();
 

@@ -17,7 +17,7 @@ import { broadcastEditionEvent } from '../sse.js';
 const router = express.Router();
 
 function evaluateBingoPermissions(edition) {
-  if (!edition || edition.is_finished) {
+  if (!edition || edition.is_finished || edition.is_archive) {
     return { can_edit_content: false, can_mark_hits: false };
   }
   const now = Date.now();
@@ -260,6 +260,9 @@ router.put('/editions/:year/bingo/card', requireUser, (req, res) => {
   }
 
   const { can_edit_content } = evaluateBingoPermissions(edition);
+  if (edition.is_archive) {
+    return res.status(403).json({ error: 'Esta edição faz parte do arquivo histórico.' });
+  }
   if (edition.is_finished) {
     return res.status(403).json({ error: 'Esta edição já foi finalizada.' });
   }
@@ -381,6 +384,9 @@ router.patch('/editions/:year/bingo/cells/:position/toggle', requireUser, (req, 
     return res.status(401).json({ error: 'Sessão inválida. Faça login novamente.' });
   }
 
+  if (edition.is_archive) {
+    return res.status(403).json({ error: 'Esta edição faz parte do arquivo histórico.' });
+  }
   if (edition.is_finished) {
     return res.status(403).json({ error: 'Esta edição já foi finalizada.' });
   }
@@ -451,6 +457,9 @@ router.put('/editions/:year/predictions', requireUser, (req, res) => {
   }
 
   const { can_edit_content } = evaluateBingoPermissions(edition);
+  if (edition.is_archive) {
+    return res.status(403).json({ error: 'Esta edição faz parte do arquivo histórico.' });
+  }
   if (edition.is_finished) {
     return res.status(403).json({ error: 'Esta edição já foi finalizada.' });
   }
@@ -539,6 +548,9 @@ router.patch('/editions/:year/predictions/:predictionId/toggle', requireUser, (r
     return res.status(401).json({ error: 'Sessão inválida. Faça login novamente.' });
   }
 
+  if (edition.is_archive) {
+    return res.status(403).json({ error: 'Esta edição faz parte do arquivo histórico.' });
+  }
   if (edition.is_finished) {
     return res.status(403).json({ error: 'Esta edição já foi finalizada.' });
   }

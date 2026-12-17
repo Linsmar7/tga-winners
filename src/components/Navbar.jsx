@@ -85,11 +85,35 @@ export default function Navbar({ editions = [], selectedYear, onSelectYear }) {
                   onChange={(e) => onSelectYear(Number(e.target.value))}
                   className="tabular-score min-h-[38px] appearance-none rounded-lg border border-line-control bg-obsidian py-1 pl-2.5 pr-7 font-mono text-xs font-semibold text-gold-300 transition hover:border-gold-500/60 focus:border-gold-500"
                 >
-                  {editions.map((ed) => (
-                    <option key={ed.id} value={ed.year}>
-                      {ed.year}
-                    </option>
-                  ))}
+                  {(() => {
+                    const poolEditions = editions.filter((ed) => !ed.is_archive);
+                    const archiveEditions = editions.filter((ed) => ed.is_archive);
+                    if (poolEditions.length > 0 && archiveEditions.length > 0) {
+                      return (
+                        <>
+                          <optgroup label="Bolão">
+                            {poolEditions.map((ed) => (
+                              <option key={ed.id} value={ed.year}>
+                                {ed.year}
+                              </option>
+                            ))}
+                          </optgroup>
+                          <optgroup label="Arquivo TGA">
+                            {archiveEditions.map((ed) => (
+                              <option key={ed.id} value={ed.year}>
+                                {ed.year}
+                              </option>
+                            ))}
+                          </optgroup>
+                        </>
+                      );
+                    }
+                    return editions.map((ed) => (
+                      <option key={ed.id} value={ed.year}>
+                        {ed.year}
+                      </option>
+                    ));
+                  })()}
                 </select>
                 <ChevronDown
                   aria-hidden="true"

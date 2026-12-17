@@ -10,6 +10,10 @@ import {
   sanitizeExternalUrl,
 } from '../../lib/mappers.js';
 import { getEditionCategoriesAndNominees } from '../../services/editionService.js';
+import {
+  listAvailableEditionPresetYears,
+  seedPresetArchiveEditions,
+} from '../../services/editionPresetService.js';
 import { broadcastEditionEvent } from '../../sse.js';
 import { cleanupOrphanUpload } from './media.js';
 
@@ -125,10 +129,27 @@ router.get('/editions', (req, res) => {
   return res.json({ editions: rows.map(formatEdition) });
 });
 
+router.post('/editions/seed-archive', (req, res) => {
+  const db = getDb();
+  const result = seedPresetArchiveEditions(db);
+  return res.json({
+    ok: true,
+    available_years: listAvailableEditionPresetYears(),
+    ...result,
+  });
+});
+
 router.post('/editions', (req, res) => {
   const db = getDb();
-  const { year, voting_start, voting_end, event_date, clone_from_edition_id, import_previous } =
-    req.body || {};
+  const {
+    year,
+    voting_start,
+    voting_end,
+    event_date,
+    is_archive,
+    clone_from_edition_id,
+    import_previous,
+  } = req.body || {};
 
   const parsedYear = Number(year);
   const validationErr = validateEditionInput({
@@ -146,17 +167,22 @@ router.post('/editions', (req, res) => {
     return res.status(409).json({ error: `Já existe uma edição cadastrada para ${parsedYear}.` });
   }
 
+  const isArchiveFlag = is_archive ? 1 : 0;
+  const isFinishedFlag = isArchiveFlag ? 1 : 0;
+
   const createTx = db.transaction(() => {
     const info = db
       .prepare(
-        `INSERT INTO editions (year, voting_start, voting_end, event_date, is_finished)
-         VALUES (?, ?, ?, ?, 0)`
+        `INSERT INTO editions (year, voting_start, voting_end, event_date, is_finished, is_archive)
+         VALUES (?, ?, ?, ?, ?, ?)`
       )
       .run(
         parsedYear,
         new Date(voting_start).toISOString(),
         new Date(voting_end).toISOString(),
-        new Date(event_date).toISOString()
+        new Date(event_date).toISOString(),
+        isFinishedFlag,
+        isArchiveFlag
       );
 
     const newEditionId = Number(info.lastInsertRowid);
@@ -170,8 +196,14 @@ router.post('/editions', (req, res) => {
     } else if (import_previous) {
       sourceEdition =
         db
+          .prepare('SELECT id FROM editions WHERE is_archive = 0 AND year < ? ORDER BY year DESC LIMIT 1')
+          .get(parsedYear) ||
+        db
           .prepare('SELECT id FROM editions WHERE year < ? ORDER BY year DESC LIMIT 1')
           .get(parsedYear) ||
+        db
+          .prepare('SELECT id FROM editions WHERE is_archive = 0 AND id != ? ORDER BY year DESC LIMIT 1')
+          .get(newEditionId) ||
         db
           .prepare('SELECT id FROM editions WHERE id != ? ORDER BY year DESC LIMIT 1')
           .get(newEditionId);
@@ -214,6 +246,8 @@ router.put('/editions/:id', (req, res) => {
   const event_date = req.body?.event_date ?? existing.event_date;
   const is_finished =
     req.body?.is_finished !== undefined ? (req.body.is_finished ? 1 : 0) : existing.is_finished;
+  const is_archive =
+    req.body?.is_archive !== undefined ? (req.body.is_archive ? 1 : 0) : existing.is_archive;
 
   const validationErr = validateEditionInput({ year, voting_start, voting_end, event_date });
   if (validationErr) {
@@ -229,7 +263,7 @@ router.put('/editions/:id', (req, res) => {
 
   db.prepare(
     `UPDATE editions
-     SET year = ?, voting_start = ?, voting_end = ?, event_date = ?, is_finished = ?
+     SET year = ?, voting_start = ?, voting_end = ?, event_date = ?, is_finished = ?, is_archive = ?
      WHERE id = ?`
   ).run(
     year,
@@ -237,6 +271,7 @@ router.put('/editions/:id', (req, res) => {
     new Date(voting_end).toISOString(),
     new Date(event_date).toISOString(),
     is_finished,
+    is_archive,
     editionId
   );
 

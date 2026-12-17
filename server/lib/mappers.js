@@ -3,6 +3,7 @@ export function formatEdition(row) {
   return {
     ...row,
     is_finished: Boolean(row.is_finished),
+    is_archive: Boolean(row.is_archive),
   };
 }
 

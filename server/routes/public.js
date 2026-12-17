@@ -13,6 +13,7 @@ import {
   getEditionScoringInputs,
   getVoterVotes,
   listAllEditionsSummary,
+  listArchiveEditionsSummary,
 } from '../services/editionService.js';
 import { buildHeadToHead, buildVoterDetails, computeRankingAndStats } from '../scoring.js';
 import { registerSseClient } from '../sse.js';
@@ -21,7 +22,14 @@ const router = express.Router();
 
 router.get('/editions', (req, res) => {
   const db = getDb();
-  return res.json({ editions: listAllEditionsSummary(db) });
+  const includeArchive =
+    req.query.include_archive === '1' || req.query.include_archive === 'true';
+  return res.json({ editions: listAllEditionsSummary(db, { includeArchive }) });
+});
+
+router.get('/archive/editions', (req, res) => {
+  const db = getDb();
+  return res.json({ editions: listArchiveEditionsSummary(db) });
 });
 
 router.get('/editions/active', (req, res) => {
@@ -109,6 +117,12 @@ router.post('/editions/:year/votes', requireUser, (req, res) => {
   const dbUser = db.prepare('SELECT id, username FROM users WHERE id = ?').get(req.user.id);
   if (!dbUser) {
     return res.status(401).json({ error: 'Sessão inválida. Faça login novamente.' });
+  }
+
+  if (edition.is_archive) {
+    return res
+      .status(403)
+      .json({ error: 'Esta edição faz parte do arquivo histórico e não aceita palpites do bolão.' });
   }
 
   const now = Date.now();

@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { initDatabase, getDb } from '../server/db.js';
 import { createApp } from '../server/app.js';
+import { seedPresetArchiveEditions } from '../server/services/editionPresetService.js';
 import { parseTextInput } from '../scripts/fetch-nominees.mjs';
 
 describe('TGA Winners API End-to-End', () => {
@@ -622,5 +623,188 @@ describe('TGA Winners API End-to-End', () => {
       headers: { Cookie: linsmarCookie },
     });
     assert.equal(liveToggleAfterLock.status, 200);
+  });
+
+  it('Fase A1: isola edições de arquivo (is_archive) do bolão/Hall da Fama e faz seed idempotente', async () => {
+    const presetsDir = path.join(tmpDir, 'edition-presets');
+    fs.mkdirSync(presetsDir, { recursive: true });
+
+    // Preset de edição arquivada (2024)
+    const preset2024Path = path.join(presetsDir, 'tga-2024.json');
+    fs.writeFileSync(
+      preset2024Path,
+      JSON.stringify({
+        schema: 'tga-winners-edition-preset/v1',
+        year: 2024,
+        event_date: '2024-12-12T00:30:00.000Z',
+        source_name: 'The Game Awards 2024',
+        categories: [
+          {
+            name: 'Game of the Year',
+            display_order: 1,
+            nominees: [
+              { name: 'Astro Bot', description: 'Team Asobi', is_winner: true },
+              { name: 'Balatro', description: 'LocalThunk', is_winner: false },
+            ],
+          },
+          {
+            name: 'Best Independent Game',
+            display_order: 2,
+            nominees: [
+              { name: 'Balatro', description: 'LocalThunk', is_winner: true },
+              { name: 'Animal Well', description: 'Shared Memory', is_winner: false },
+            ],
+          },
+        ],
+      })
+    );
+
+    // Preset conflitante com 2026 (que já existe como edição de bolão)
+    fs.writeFileSync(
+      path.join(presetsDir, 'tga-2026.json'),
+      JSON.stringify({
+        schema: 'tga-winners-edition-preset/v1',
+        year: 2026,
+        categories: [
+          {
+            name: 'Categoria Fake',
+            nominees: [{ name: 'Jogo Fake', is_winner: true }],
+          },
+        ],
+      })
+    );
+
+    // 1. Primeiro seed: cria 2024 como arquivo e NUNCA sobrescreve 2026 (bolão)
+    const firstSeed = seedPresetArchiveEditions(getDb(), {
+      presetsDir,
+      seedAnnouncements: false,
+    });
+    assert.equal(firstSeed.total_presets, 2);
+    assert.equal(firstSeed.created, 1);
+    assert.equal(firstSeed.skipped_pool, 1);
+
+    // 2. Segundo seed: totalmente idempotente (unchanged, sem duplicar nada)
+    const secondSeed = seedPresetArchiveEditions(getDb(), {
+      presetsDir,
+      seedAnnouncements: false,
+    });
+    assert.equal(secondSeed.created, 0);
+    assert.equal(secondSeed.unchanged, 1);
+    assert.equal(secondSeed.skipped_pool, 1);
+
+    // 3. Atualização incremental do preset 2024: adiciona indicado faltante sem duplicar existentes
+    fs.writeFileSync(
+      preset2024Path,
+      JSON.stringify({
+        schema: 'tga-winners-edition-preset/v1',
+        year: 2024,
+        event_date: '2024-12-12T00:30:00.000Z',
+        categories: [
+          {
+            name: 'Game of the Year',
+            display_order: 1,
+            nominees: [
+              {
+                name: 'Astro Bot',
+                description: 'Team Asobi',
+                image_url: 'https://example.com/astro-bot.jpg',
+                is_winner: true,
+              },
+              { name: 'Balatro', description: 'LocalThunk', is_winner: false },
+              { name: 'Metaphor: ReFantazio', description: 'Atlus', is_winner: false },
+            ],
+          },
+        ],
+      })
+    );
+    const thirdSeed = seedPresetArchiveEditions(getDb(), {
+      presetsDir,
+      seedAnnouncements: false,
+    });
+    assert.equal(thirdSeed.updated, 1);
+
+    // 4. Isolamento nas listagens públicas e Hall da Fama
+    const poolOnlyRes = await fetch(`${baseUrl}/api/editions`);
+    const poolOnlyData = await poolOnlyRes.json();
+    assert.equal(poolOnlyData.editions.some((e) => e.year === 2024), false);
+    assert.equal(poolOnlyData.editions.some((e) => e.year === 2026), true);
+
+    const withArchiveRes = await fetch(`${baseUrl}/api/editions?include_archive=1`);
+    const withArchiveData = await withArchiveRes.json();
+    const arch2024 = withArchiveData.editions.find((e) => e.year === 2024);
+    assert.ok(arch2024);
+    assert.equal(arch2024.is_archive, true);
+    assert.equal(arch2024.is_finished, true);
+
+    // Edição ativa continua sendo do bolão (2026), e o seletor do bolão não traz 2024
+    const activeRes = await fetch(`${baseUrl}/api/editions/active`);
+    const activeData = await activeRes.json();
+    assert.equal(activeData.edition.year, 2026);
+    assert.equal(activeData.editions.some((e) => e.year === 2024), false);
+
+    // Hall da Fama ignora edição arquivada sem votantes
+    const historyRes = await fetch(`${baseUrl}/api/history`);
+    const historyData = await historyRes.json();
+    assert.equal(historyData.champions_by_year.some((c) => c.year === 2024), false);
+
+    // Anúncios expõem todas as edições (bolão + arquivo)
+    const ann2024Res = await fetch(`${baseUrl}/api/editions/2024/announcements`);
+    assert.equal(ann2024Res.status, 200);
+    const ann2024Data = await ann2024Res.json();
+    assert.equal(ann2024Data.edition.year, 2024);
+    assert.equal(ann2024Data.edition.is_archive, true);
+    assert.equal(ann2024Data.editions.some((e) => e.year === 2024), true);
+    assert.equal(ann2024Data.editions.some((e) => e.year === 2026), true);
+
+    // Endpoint de arquivo retorna 2024 com GOTY vencedor e contagem de categorias decididas
+    const archiveRes = await fetch(`${baseUrl}/api/archive/editions`);
+    assert.equal(archiveRes.status, 200);
+    const archiveData = await archiveRes.json();
+    const archiveItem = archiveData.editions.find((e) => e.year === 2024);
+    assert.ok(archiveItem);
+    assert.equal(archiveItem.categories_count, 2);
+    assert.equal(archiveItem.decided_categories_count, 2);
+    assert.equal(archiveItem.goty_winner?.name, 'Astro Bot');
+    assert.equal(archiveItem.goty_winner?.image_url, 'https://example.com/astro-bot.jpg');
+
+    // 5. Bloqueio de votos e bingo em edições arquivadas
+    const registerUserRes = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'ArquivoTester', password: 'password123' }),
+    });
+    assert.equal(registerUserRes.status, 201);
+    const userCookie = registerUserRes.headers.get('set-cookie').split(';')[0];
+
+    const voteArchiveRes = await fetch(`${baseUrl}/api/editions/2024/votes`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: userCookie },
+      body: JSON.stringify({ votes: [] }),
+    });
+    assert.equal(voteArchiveRes.status, 403);
+
+    const bingoArchiveCardRes = await fetch(`${baseUrl}/api/editions/2024/bingo/card`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: userCookie },
+      body: JSON.stringify({ title: 'Teste', cells: [] }),
+    });
+    assert.equal(bingoArchiveCardRes.status, 403);
+
+    const bingoArchivePredsRes = await fetch(`${baseUrl}/api/editions/2024/predictions`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: userCookie },
+      body: JSON.stringify({ predictions: [{ text: 'Teste' }] }),
+    });
+    assert.equal(bingoArchivePredsRes.status, 403);
+
+    // 6. Endpoint admin de seed-archive responde corretamente
+    const adminSeedRes = await fetch(`${baseUrl}/api/admin/editions/seed-archive`, {
+      method: 'POST',
+      headers: { Cookie: adminCookie },
+    });
+    assert.equal(adminSeedRes.status, 200);
+    const adminSeedData = await adminSeedRes.json();
+    assert.equal(adminSeedData.ok, true);
+    assert.ok(Array.isArray(adminSeedData.available_years));
   });
 });

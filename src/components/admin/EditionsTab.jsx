@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Pencil, Trash2, Download, Database, Loader2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, Download, Database, Loader2, Archive } from 'lucide-react';
 import { apiFetch } from '../../lib/api';
 import ConfirmModal from '../ui/ConfirmModal';
 
@@ -40,6 +40,7 @@ export default function EditionsTab({
   const [submittingEdit, setSubmittingEdit] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [seedingArchive, setSeedingArchive] = useState(false);
 
   const handleCreateEdition = async (e) => {
     e.preventDefault();
@@ -92,6 +93,7 @@ export default function EditionsTab({
           voting_end: new Date(editingEdition.voting_end).toISOString(),
           event_date: new Date(editingEdition.event_date).toISOString(),
           is_finished: Boolean(editingEdition.is_finished),
+          is_archive: Boolean(editingEdition.is_archive),
         },
       });
       setEditingEdition(null);
@@ -116,6 +118,26 @@ export default function EditionsTab({
       notify(err.message, 'error');
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const handleSeedArchive = async () => {
+    if (seedingArchive) return;
+    setSeedingArchive(true);
+    try {
+      const res = await apiFetch('/api/admin/editions/seed-archive', { method: 'POST' });
+      await onReload(selectedEditionId);
+      if (res.total_presets === 0) {
+        notify('Nenhum arquivo de preset histórico encontrado em server/presets/editions.');
+      } else {
+        notify(
+          `Arquivo sincronizado: ${res.created} criada(s), ${res.updated} atualizada(s), ${res.unchanged} já em dia.`
+        );
+      }
+    } catch (err) {
+      notify(err.message, 'error');
+    } finally {
+      setSeedingArchive(false);
     }
   };
 
@@ -331,6 +353,17 @@ export default function EditionsTab({
                         />
                         <span>Marcar edição como finalizada</span>
                       </label>
+                      <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-ink-muted">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(editingEdition.is_archive)}
+                          onChange={(e) =>
+                            setEditingEdition((p) => ({ ...p, is_archive: e.target.checked }))
+                          }
+                          className="h-4 w-4 rounded accent-gold-500"
+                        />
+                        <span>Edição de arquivo histórico (fora do bolão e do Hall da Fama)</span>
+                      </label>
                       <div className="flex justify-end gap-2">
                         <button
                           type="button"
@@ -353,10 +386,15 @@ export default function EditionsTab({
                   ) : (
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="font-display text-xl font-extrabold uppercase tracking-wide text-ink">
                             TGA <span className="text-gold-400">{ed.year}</span>
                           </span>
+                          {ed.is_archive && (
+                            <span className="rounded-md border border-gold-500/35 bg-gold-500/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-gold-300">
+                              Arquivo
+                            </span>
+                          )}
                           {ed.is_finished && (
                             <span className="rounded-md border border-live-500/35 bg-live-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-live-300">
                               Finalizada
@@ -392,6 +430,7 @@ export default function EditionsTab({
                               voting_end: toLocalDatetimeInput(ed.voting_end),
                               event_date: toLocalDatetimeInput(ed.event_date),
                               is_finished: ed.is_finished,
+                              is_archive: ed.is_archive,
                             })
                           }
                           className="rounded-lg border border-line bg-obsidian p-2 text-ink-muted transition hover:border-line-strong hover:text-ink"
@@ -417,6 +456,34 @@ export default function EditionsTab({
             })
           )}
         </div>
+      </div>
+
+      {/* Archive Presets Sync Card */}
+      <div className="surface-stage flex flex-wrap items-center justify-between gap-3 rounded-xl p-4 sm:p-5">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gold-500/35 bg-gold-500/15 text-gold-400">
+            <Archive className="h-5 w-5" />
+          </span>
+          <div>
+            <h3 className="text-sm font-bold text-ink">Arquivo Histórico TGA (Presets)</h3>
+            <p className="text-xs text-ink-muted">
+              Importa ou atualiza edições históricas em server/presets/editions sem alterar edições do bolão
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={handleSeedArchive}
+          disabled={seedingArchive}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-gold-500/40 bg-gold-500/15 px-3.5 py-2 text-xs font-bold text-gold-300 transition hover:bg-gold-500/20 disabled:opacity-60"
+        >
+          {seedingArchive ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Archive className="h-3.5 w-3.5" />
+          )}
+          <span>Sincronizar Arquivo</span>
+        </button>
       </div>
 
       {/* Backup Card */}

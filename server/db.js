@@ -2,6 +2,7 @@ import Database from 'better-sqlite3';
 import fs from 'node:fs';
 import path from 'node:path';
 import { seedPresetAnnouncementsForEdition } from './services/announcementPresetService.js';
+import { seedPresetArchiveEditions } from './services/editionPresetService.js';
 
 let dbInstance = null;
 
@@ -34,7 +35,8 @@ export function initDatabase(dbPath = getDefaultDbPath()) {
       voting_start TEXT NOT NULL,
       voting_end TEXT NOT NULL,
       event_date TEXT NOT NULL,
-      is_finished INTEGER NOT NULL DEFAULT 0
+      is_finished INTEGER NOT NULL DEFAULT 0,
+      is_archive INTEGER NOT NULL DEFAULT 0
     );
 
     CREATE TABLE IF NOT EXISTS categories (
@@ -208,6 +210,10 @@ export function initDatabase(dbPath = getDefaultDbPath()) {
     db.exec('ALTER TABLE nominees ADD COLUMN decided_at TEXT;');
   }
 
+  if (!hasColumn(db, 'editions', 'is_archive')) {
+    db.exec('ALTER TABLE editions ADD COLUMN is_archive INTEGER NOT NULL DEFAULT 0;');
+  }
+
   // Backfill de decided_at para vencedores já marcados antes da migração (base 17/11/2026)
   const legacyWinners = db
     .prepare(
@@ -238,6 +244,9 @@ export function initDatabase(dbPath = getDefaultDbPath()) {
          updated_at = COALESCE(NULLIF(updated_at, ''), ?)
      WHERE created_at IS NULL OR created_at = '' OR updated_at IS NULL OR updated_at = ''`
   ).run(LEGACY_BASELINE_DATE, LEGACY_BASELINE_DATE);
+
+  // Auto-seed idempotente de edições históricas (presets em server/presets/editions)
+  seedPresetArchiveEditions(db);
 
   // Auto-seed de anúncios para edições já cadastradas que possuem catálogo oficial embutido e 0 anúncios
   const existingEditions = db.prepare('SELECT id, year FROM editions').all();
