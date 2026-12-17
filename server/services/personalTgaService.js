@@ -356,6 +356,169 @@ export function summarizePersonalTgaPicks(categories = [], picks = [], officialN
   };
 }
 
+export function buildPersonalTgaCategoryView({
+  categories = [],
+  picks = [],
+  officialNominees = [],
+} = {}) {
+  const normalizedCategories = (categories || []).map((cat) => ({
+    ...cat,
+    max_slots: getCategoryMaxSlots(cat),
+    is_goty: Boolean(cat.is_goty) || isGotyCategory(cat.name),
+  }));
+
+  const effectiveOfficialNominees =
+    Array.isArray(officialNominees) && officialNominees.length > 0
+      ? officialNominees
+      : normalizedCategories.flatMap((cat) =>
+          (cat.nominees || []).map((nom) => ({
+            ...nom,
+            category_id: nom.category_id ?? cat.id,
+          }))
+        );
+
+  const officialByCatId = new Map();
+  for (const nom of effectiveOfficialNominees) {
+    if (nom?.category_id == null) continue;
+    if (!officialByCatId.has(nom.category_id)) {
+      officialByCatId.set(nom.category_id, []);
+    }
+    officialByCatId.get(nom.category_id).push(nom);
+  }
+
+  const picksByCatId = new Map();
+  for (const pick of picks || []) {
+    const cleanName = typeof pick?.game_name === 'string' ? pick.game_name.trim() : '';
+    if (!cleanName || pick?.category_id == null) continue;
+    if (!picksByCatId.has(pick.category_id)) {
+      picksByCatId.set(pick.category_id, []);
+    }
+    picksByCatId.get(pick.category_id).push(pick);
+  }
+
+  const summary = summarizePersonalTgaPicks(
+    normalizedCategories,
+    picks,
+    effectiveOfficialNominees
+  );
+  const breakdownByCatId = new Map(
+    (summary.category_breakdown || []).map((item) => [item.category_id, item])
+  );
+
+  const viewCategories = normalizedCategories.map((cat) => {
+    const catPicks = [...(picksByCatId.get(cat.id) || [])].sort(
+      (a, b) => Number(a.slot_position || 0) - Number(b.slot_position || 0)
+    );
+    const catOfficial = officialByCatId.get(cat.id) || [];
+    const officialById = new Map(catOfficial.map((n) => [n.id, n]));
+    const officialByNormName = new Map();
+    for (const nom of catOfficial) {
+      const key = normalizePersonalTgaMatchName(nom.name);
+      if (key && !officialByNormName.has(key)) {
+        officialByNormName.set(key, nom);
+      }
+    }
+
+    const usedOfficialIds = new Set();
+    const resolvedByPick = new Map();
+
+    // 1ª passada: vínculos explícitos por matched_nominee_id
+    for (const pick of catPicks) {
+      if (pick.matched_nominee_id != null) {
+        const nom = officialById.get(pick.matched_nominee_id);
+        if (nom && !usedOfficialIds.has(nom.id)) {
+          usedOfficialIds.add(nom.id);
+          resolvedByPick.set(pick, {
+            nominee: nom,
+            isNomineeHit: true,
+            isWinnerHit: Boolean(pick.is_predicted_winner) && Boolean(nom.is_winner),
+          });
+        }
+      }
+    }
+
+    // 2ª passada: auto-match por nome normalizado (quando não foi ajustado manualmente) ou flags manuais
+    for (const pick of catPicks) {
+      if (resolvedByPick.has(pick)) continue;
+
+      if (!pick.is_manual_match && catOfficial.length > 0) {
+        const key = normalizePersonalTgaMatchName(pick.game_name);
+        const nom = key ? officialByNormName.get(key) : null;
+        if (nom && !usedOfficialIds.has(nom.id)) {
+          usedOfficialIds.add(nom.id);
+          resolvedByPick.set(pick, {
+            nominee: nom,
+            isNomineeHit: true,
+            isWinnerHit: Boolean(pick.is_predicted_winner) && Boolean(nom.is_winner),
+          });
+          continue;
+        }
+      }
+
+      const manualNomineeHit = Boolean(pick.is_nominee_hit) && pick.matched_nominee_id == null;
+      const manualWinnerHit =
+        manualNomineeHit && Boolean(pick.is_predicted_winner) && Boolean(pick.is_winner_hit);
+      resolvedByPick.set(pick, {
+        nominee: null,
+        isNomineeHit: manualNomineeHit,
+        isWinnerHit: manualWinnerHit,
+      });
+    }
+
+    const breakdown = breakdownByCatId.get(cat.id) || null;
+    const winnerBonus = cat.is_goty
+      ? BINGO_SCORING_RULES.personal_goty_winner_hit_points
+      : BINGO_SCORING_RULES.personal_winner_hit_points;
+
+    const resolvedPicks = catPicks.map((pick) => {
+      const resolved = resolvedByPick.get(pick) || {
+        nominee: null,
+        isNomineeHit: false,
+        isWinnerHit: false,
+      };
+      const points =
+        (resolved.isNomineeHit ? BINGO_SCORING_RULES.personal_nominee_hit_points : 0) +
+        (resolved.isWinnerHit ? winnerBonus : 0);
+
+      return {
+        id: pick.id ?? null,
+        category_id: pick.category_id,
+        slot_position: Number(pick.slot_position),
+        game_name: pick.game_name,
+        is_predicted_winner: Boolean(pick.is_predicted_winner),
+        matched_nominee_id: resolved.nominee ? resolved.nominee.id : null,
+        matched_nominee_name: resolved.nominee ? resolved.nominee.name : null,
+        is_nominee_hit: resolved.isNomineeHit,
+        is_winner_hit: resolved.isWinnerHit,
+        is_manual_match: Boolean(pick.is_manual_match),
+        points,
+      };
+    });
+
+    return {
+      id: cat.id,
+      name: cat.name,
+      display_order: cat.display_order ?? 0,
+      is_goty: cat.is_goty,
+      max_slots: cat.max_slots,
+      official_nominees_count: catOfficial.length,
+      official_winners: catOfficial
+        .filter((n) => Boolean(n.is_winner))
+        .map((n) => ({ id: n.id, name: n.name })),
+      picks: resolvedPicks,
+      nominee_hits_count: breakdown?.nominee_hits_count || 0,
+      winner_hit: Boolean(breakdown?.winner_hit),
+      is_sweep: Boolean(breakdown?.is_sweep),
+      points: breakdown?.points || 0,
+    };
+  });
+
+  return {
+    summary,
+    categories: viewCategories,
+  };
+}
+
 export function validateAndNormalizePersonalTgaInput(body, categories = []) {
   const categoryById = new Map(categories.map((c) => [c.id, c]));
 

@@ -198,3 +198,5 @@ export function formatBingoForClipboard({ year, username, card, predictions, sco
   }
   return lines.join('\n');
 }
+
+export { formatPersonalTgaForClipboard } from './personalTga';

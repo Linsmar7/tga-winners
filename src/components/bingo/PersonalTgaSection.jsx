@@ -4,6 +4,7 @@ import {
   Check,
   CheckCircle2,
   Clock,
+  Copy,
   Crown,
   Link2,
   Loader2,
@@ -23,6 +24,7 @@ import {
   findOfficialNomineeMatch,
   formatDateTimePtBr,
   formatDeadlineCountdown,
+  formatPersonalTgaForClipboard,
   getCategoryStatus,
   mergeGameSuggestions,
   normalizeGameKey,
@@ -222,6 +224,7 @@ function GameSlotInput({
 
 export default function PersonalTgaSection({
   edition,
+  username,
   categories = [],
   slotsByCategory = {},
   gameSuggestions = [],
@@ -246,7 +249,13 @@ export default function PersonalTgaSection({
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState('all'); // 'all' | 'pending' | 'complete'
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [copiedPersonal, setCopiedPersonal] = useState(false);
   const deadlineNotifiedRef = useRef(false);
+  const copiedTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => clearTimeout(copiedTimerRef.current);
+  }, []);
 
   const deadlineMs = deadlineAt ? new Date(deadlineAt).getTime() : Number.NaN;
   const hasValidDeadline = Number.isFinite(deadlineMs);
@@ -371,6 +380,43 @@ export default function PersonalTgaSection({
       ? 'revelação dos indicados'
       : 'abertura da votação oficial';
 
+  const handleCopyPersonalTga = async () => {
+    const text = formatPersonalTgaForClipboard({
+      year: edition?.year,
+      username,
+      categories,
+      slotsByCategory,
+      summary: serverSummary,
+    });
+    let ok = false;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } catch {
+        // Fallback abaixo
+      }
+    }
+    if (!ok) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        ok = document.execCommand('copy');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+    if (ok) {
+      setCopiedPersonal(true);
+      clearTimeout(copiedTimerRef.current);
+      copiedTimerRef.current = setTimeout(() => setCopiedPersonal(false), 2500);
+    }
+  };
+
   return (
     <div className={isEffectivelyEditable ? 'space-y-4 pb-20 sm:pb-16' : 'space-y-4'}>
       {/* Dedicated Banner & Countdown */}
@@ -451,42 +497,60 @@ export default function PersonalTgaSection({
               </p>
             </div>
 
-            {isEffectivelyEditable && (
-              <div className="flex shrink-0 flex-wrap items-center gap-2">
-                {hasDuplicates ? (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-crimson-500/45 bg-crimson-500/15 px-2.5 py-1 text-[11px] font-bold text-crimson-300">
-                    <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>Corrija duplicados</span>
-                  </span>
-                ) : isDirty ? (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-gold-500/40 bg-gold-500/15 px-2.5 py-1 text-[11px] font-semibold text-gold-300">
-                    <span>
-                      {autoSaveStatus === 'saving' ? 'Salvando...' : 'Alterações pendentes'}
-                    </span>
-                  </span>
-                ) : null}
-
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              {summary.totalPicks > 0 && (
                 <button
                   type="button"
-                  disabled={saving || hasDuplicates}
-                  onClick={onSave}
-                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-bold transition ${
-                    isDirty && !hasDuplicates
-                      ? 'bg-gold-500 text-obsidian hover:bg-gold-400'
-                      : 'border border-gold-500/40 bg-gold-500/15 text-gold-300 hover:bg-gold-500/25'
-                  } disabled:cursor-not-allowed disabled:opacity-55`}
+                  onClick={handleCopyPersonalTga}
+                  title="Copiar Meu TGA formatado para WhatsApp ou Discord"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line-control bg-obsidian px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-gold-500/50 hover:text-gold-300"
                 >
-                  {saving ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  {copiedPersonal ? (
+                    <Check className="h-3.5 w-3.5 text-live-400" aria-hidden="true" />
                   ) : (
-                    <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Copy className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
                   )}
-                  <span>
-                    {saving ? 'Salvando...' : isDirty ? 'Salvar Meu TGA' : 'Meu TGA Salvo'}
-                  </span>
+                  <span>{copiedPersonal ? 'Copiado!' : 'Copiar Meu TGA'}</span>
                 </button>
-              </div>
-            )}
+              )}
+
+              {isEffectivelyEditable && (
+                <>
+                  {hasDuplicates ? (
+                    <span className="inline-flex items-center gap-1 rounded-md border border-crimson-500/45 bg-crimson-500/15 px-2.5 py-1 text-[11px] font-bold text-crimson-300">
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Corrija duplicados</span>
+                    </span>
+                  ) : isDirty ? (
+                    <span className="inline-flex items-center gap-1 rounded-md border border-gold-500/40 bg-gold-500/15 px-2.5 py-1 text-[11px] font-semibold text-gold-300">
+                      <span>
+                        {autoSaveStatus === 'saving' ? 'Salvando...' : 'Alterações pendentes'}
+                      </span>
+                    </span>
+                  ) : null}
+
+                  <button
+                    type="button"
+                    disabled={saving || hasDuplicates}
+                    onClick={onSave}
+                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-bold transition ${
+                      isDirty && !hasDuplicates
+                        ? 'bg-gold-500 text-obsidian hover:bg-gold-400'
+                        : 'border border-gold-500/40 bg-gold-500/15 text-gold-300 hover:bg-gold-500/25'
+                    } disabled:cursor-not-allowed disabled:opacity-55`}
+                  >
+                    {saving ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    <span>
+                      {saving ? 'Salvando...' : isDirty ? 'Salvar Meu TGA' : 'Meu TGA Salvo'}
+                    </span>
+                  </button>
+                </>
+              )}
+            </div>
           </div>
         </div>
 

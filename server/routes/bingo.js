@@ -8,6 +8,7 @@ import {
   listAllEditionsSummary,
 } from '../services/editionService.js';
 import {
+  buildPersonalTgaCategoryView,
   formatPersonalTgaPick,
   syncEditionPersonalTgaMatches,
 } from '../services/personalTgaService.js';
@@ -48,7 +49,7 @@ function formatPredictionRow(row) {
   };
 }
 
-function loadUserBingoPayload(db, editionId, userId) {
+function loadUserBingoPayload(db, editionId, userId, { includePersonalTga = false } = {}) {
   syncEditionPersonalTgaMatches(db, editionId, { userId });
 
   const cardRow =
@@ -109,7 +110,15 @@ function loadUserBingoPayload(db, editionId, userId) {
     cells,
   };
 
-  return { card, predictions, score };
+  const payload = { card, predictions, score };
+  if (includePersonalTga) {
+    payload.personal_tga = buildPersonalTgaCategoryView({
+      categories: enrichedCategories,
+      picks: personalPicks,
+      officialNominees,
+    });
+  }
+  return payload;
 }
 
 function buildEditionBingoLeaderboard(db, editionId) {
@@ -324,7 +333,7 @@ router.get('/editions/:year/bingo/users/:userId', (req, res) => {
     return res.status(404).json({ error: 'Participante não encontrado.' });
   }
 
-  const data = loadUserBingoPayload(db, edition.id, user.id);
+  const data = loadUserBingoPayload(db, edition.id, user.id, { includePersonalTga: true });
   return res.json({
     user,
     rules: BINGO_SCORING_RULES,

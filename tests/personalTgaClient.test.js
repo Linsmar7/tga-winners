@@ -8,6 +8,7 @@ import {
   findOfficialNomineeMatch,
   flattenPersonalTgaSlots,
   formatDeadlineCountdown,
+  formatPersonalTgaForClipboard,
   getCategoryStatus,
   mergeGameSuggestions,
   normalizeGameKey,
@@ -161,4 +162,103 @@ test('formatDeadlineCountdown formata dias, horas e minutos', () => {
   assert.equal(formatDeadlineCountdown((2 * 86400 + 3 * 3600 + 5 * 60) * 1000), '2d 03h 05m');
   assert.equal(formatDeadlineCountdown((4 * 3600 + 9 * 60 + 7) * 1000), '4h 09m 07s');
   assert.equal(formatDeadlineCountdown((8 * 60 + 3) * 1000), '8m 03s');
+});
+
+test('formatPersonalTgaForClipboard formata texto limpo pré-revelação com destaque de GOTY e categorias', () => {
+  const map = buildPersonalTgaSlotsMap(sampleCategories, [
+    { category_id: 1, slot_position: 0, game_name: 'Grand Theft Auto VI', is_predicted_winner: true },
+    { category_id: 1, slot_position: 1, game_name: 'Hades II', is_predicted_winner: false },
+    { category_id: 2, slot_position: 0, game_name: 'Clair Obscur: Expedition 33', is_predicted_winner: true },
+    { category_id: 2, slot_position: 1, game_name: 'Fable', is_predicted_winner: false },
+  ]);
+
+  const text = formatPersonalTgaForClipboard({
+    year: 2026,
+    username: 'Linsmar',
+    categories: sampleCategories,
+    slotsByCategory: map,
+  });
+
+  assert.match(text, /🏆 \*MEU TGA 2026\* — Linsmar/);
+  assert.match(text, /📋 2\/2 categorias · 4 palpites/);
+  assert.match(text, /👑 \*DESTAQUE — GAME OF THE YEAR\*/);
+  assert.match(text, /Vencedor previsto: \*Grand Theft Auto VI\*/);
+  assert.match(text, /• Grand Theft Auto VI 👑/);
+  assert.match(text, /• Hades II/);
+  assert.match(text, /📂 \*RESUMO DAS CATEGORIAS\*/);
+  assert.match(text, /\*Best Art Direction\* — 👑 \*Clair Obscur: Expedition 33\*/);
+  assert.match(text, /Indicados: Clair Obscur: Expedition 33 👑, Fable/);
+  assert.doesNotMatch(text, /Placar Meu TGA:/);
+});
+
+test('formatPersonalTgaForClipboard inclui pontuação e badges de acerto pós-revelação', () => {
+  const modalCategories = [
+    {
+      id: 1,
+      name: 'Game of the Year',
+      is_goty: true,
+      is_sweep: false,
+      picks: [
+        {
+          slot_position: 0,
+          game_name: 'GTA 6',
+          is_predicted_winner: true,
+          is_nominee_hit: true,
+          is_winner_hit: true,
+        },
+        {
+          slot_position: 1,
+          game_name: 'Hades II',
+          is_predicted_winner: false,
+          is_nominee_hit: true,
+          is_winner_hit: false,
+        },
+      ],
+    },
+    {
+      id: 2,
+      name: 'Best Indie Game',
+      is_goty: false,
+      is_sweep: true,
+      picks: [
+        {
+          slot_position: 0,
+          game_name: 'Hades II',
+          is_predicted_winner: true,
+          is_nominee_hit: true,
+          is_winner_hit: false,
+        },
+      ],
+    },
+  ];
+
+  const text = formatPersonalTgaForClipboard({
+    year: 2029,
+    username: 'b3_alpha',
+    categories: modalCategories,
+    summary: {
+      personal_tga_points: 21,
+      nominee_hits_count: 3,
+      winner_hits_count: 1,
+      sweep_categories_count: 1,
+    },
+  });
+
+  assert.match(text, /🎯 Placar Meu TGA: 21 pts \(3 indicados · 1 vencedor · 1 gabarito\)/);
+  assert.match(text, /Vencedor previsto: \*GTA 6\* 🏆 \(Cravou!\)/);
+  assert.match(text, /• Hades II ✅/);
+  assert.match(text, /\*Best Indie Game\* ✨ — 👑 \*Hades II\*/);
+});
+
+test('formatPersonalTgaForClipboard lida com Meu TGA vazio sem quebrar', () => {
+  const text = formatPersonalTgaForClipboard({
+    year: 2026,
+    username: 'Novato',
+    categories: sampleCategories,
+    slotsByCategory: buildPersonalTgaSlotsMap(sampleCategories, []),
+  });
+
+  assert.match(text, /🏆 \*MEU TGA 2026\* — Novato/);
+  assert.match(text, /0\/2 categorias · 0 palpites/);
+  assert.match(text, /Nenhum palpite preenchido ainda\./);
 });

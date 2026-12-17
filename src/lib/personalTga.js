@@ -254,3 +254,133 @@ export function findOfficialNomineeMatch(pick, officialNominees = []) {
   if (!pickKey) return null;
   return officialNominees.find((n) => normalizeMatchName(n.name) === pickKey) || null;
 }
+
+function isGotyCategoryClient(category) {
+  if (category?.is_goty) return true;
+  return normalizeGameKey(category?.name) === 'game of the year';
+}
+
+export function formatPersonalTgaForClipboard({
+  year,
+  username,
+  categories = [],
+  slotsByCategory = null,
+  summary = null,
+} = {}) {
+  const breakdownByCatId = new Map(
+    (summary?.category_breakdown || []).map((item) => [item.category_id, item])
+  );
+
+  const normalizedEntries = (categories || []).map((cat) => {
+    const rawPicks = slotsByCategory
+      ? slotsByCategory[cat.id] || []
+      : cat.picks || [];
+    const officialNominees = Array.isArray(cat.nominees) ? cat.nominees : [];
+
+    const filledPicks = rawPicks
+      .filter((p) => String(p?.game_name || '').trim().length > 0)
+      .sort((a, b) => Number(a.slot_position || 0) - Number(b.slot_position || 0))
+      .map((pick) => {
+        const match =
+          officialNominees.length > 0 ? findOfficialNomineeMatch(pick, officialNominees) : null;
+        const isNomineeHit = Boolean(pick.is_nominee_hit || match);
+        const isWinnerHit = Boolean(
+          pick.is_winner_hit || (pick.is_predicted_winner && match?.is_winner)
+        );
+        return {
+          game_name: String(pick.game_name).trim(),
+          is_predicted_winner: Boolean(pick.is_predicted_winner),
+          is_nominee_hit: isNomineeHit,
+          is_winner_hit: isWinnerHit,
+        };
+      });
+
+    const catBreakdown = breakdownByCatId.get(cat.id) || null;
+    const isSweep = Boolean(cat.is_sweep || catBreakdown?.is_sweep);
+
+    return {
+      id: cat.id,
+      name: cat.name,
+      isGoty: isGotyCategoryClient(cat),
+      picks: filledPicks,
+      isSweep,
+    };
+  });
+
+  const filledEntries = normalizedEntries.filter((entry) => entry.picks.length > 0);
+  const totalCategories = normalizedEntries.length;
+  const totalPicks = filledEntries.reduce((acc, e) => acc + e.picks.length, 0);
+
+  const lines = [
+    `🏆 *MEU TGA ${year || ''}*${username ? ` — ${username}` : ''}`.trim(),
+  ];
+
+  const statsParts = [
+    `${filledEntries.length}/${totalCategories} categoria${totalCategories === 1 ? '' : 's'}`,
+    `${totalPicks} palpite${totalPicks === 1 ? '' : 's'}`,
+  ];
+  lines.push(`📋 ${statsParts.join(' · ')}`);
+
+  const points = Number(summary?.personal_tga_points) || 0;
+  const nomineeHits = Number(summary?.nominee_hits_count) || 0;
+  const winnerHits = Number(summary?.winner_hits_count) || 0;
+  const sweeps = Number(summary?.sweep_categories_count) || 0;
+
+  if (points > 0 || nomineeHits > 0 || winnerHits > 0) {
+    const hitParts = [`${nomineeHits} indicado${nomineeHits === 1 ? '' : 's'}`];
+    if (winnerHits > 0) {
+      hitParts.push(`${winnerHits} vencedor${winnerHits === 1 ? '' : 'es'}`);
+    }
+    if (sweeps > 0) {
+      hitParts.push(`${sweeps} gabarito${sweeps === 1 ? '' : 's'}`);
+    }
+    lines.push(`🎯 Placar Meu TGA: ${points} pts (${hitParts.join(' · ')})`);
+  }
+
+  if (filledEntries.length === 0) {
+    lines.push('', 'Nenhum palpite preenchido ainda.');
+    return lines.join('\n');
+  }
+
+  const gotyEntry = filledEntries.find((e) => e.isGoty) || null;
+  const otherEntries = filledEntries.filter((e) => e !== gotyEntry);
+
+  const formatPickTag = (pick) => {
+    if (pick.is_winner_hit) return `${pick.game_name} 🏆`;
+    if (pick.is_predicted_winner && pick.is_nominee_hit) return `${pick.game_name} 👑 ✅`;
+    if (pick.is_predicted_winner) return `${pick.game_name} 👑`;
+    if (pick.is_nominee_hit) return `${pick.game_name} ✅`;
+    return pick.game_name;
+  };
+
+  if (gotyEntry) {
+    const gotyWinner = gotyEntry.picks.find((p) => p.is_predicted_winner);
+    lines.push('', `👑 *DESTAQUE — ${gotyEntry.name.toUpperCase()}*`);
+    if (gotyWinner) {
+      lines.push(
+        `Vencedor previsto: *${gotyWinner.game_name}*${gotyWinner.is_winner_hit ? ' 🏆 (Cravou!)' : ''}`
+      );
+    }
+    if (gotyEntry.isSweep) {
+      lines.push('✨ Gabarito nos indicados!');
+    }
+    gotyEntry.picks.forEach((pick) => {
+      lines.push(`• ${formatPickTag(pick)}`);
+    });
+  }
+
+  if (otherEntries.length > 0) {
+    lines.push('', '📂 *RESUMO DAS CATEGORIAS*');
+    for (const entry of otherEntries) {
+      const winner = entry.picks.find((p) => p.is_predicted_winner);
+      const sweepBadge = entry.isSweep ? ' ✨' : '';
+      const header = winner
+        ? `*${entry.name}*${sweepBadge} — 👑 *${winner.game_name}*${winner.is_winner_hit ? ' 🏆' : ''}`
+        : `*${entry.name}*${sweepBadge}`;
+      lines.push(header);
+      lines.push(`  Indicados: ${entry.picks.map(formatPickTag).join(', ')}`);
+    }
+  }
+
+  return lines.join('\n');
+}

@@ -31,7 +31,7 @@ export default function BingoLeaderboardSection({
             </span>
           </h2>
           <span className="text-xs text-ink-dim">
-            Clique em um participante para ver a cartela 5×5 e as previsões
+            Clique em um participante para ver o Bingo 5×5, as previsões e o Meu TGA
           </span>
         </div>
 

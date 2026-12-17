@@ -21,7 +21,7 @@ Este documento divide as duas próximas grandes iniciativas do **TGA Winners** e
 | **B — Meu TGA Pessoal** | **B1** | Prazo de Revelação dos Indicados + Schema & API do Meu TGA | `[x]` Concluída |
 | **B — Meu TGA Pessoal** | **B2** | Interface de Montagem do Meu TGA Pessoal (Pré-revelação) | `[x]` Concluída |
 | **B — Meu TGA Pessoal** | **B3** | Apuração & Integração no Motor/Placar de Bingo & Previsões | `[x]` Concluída |
-| **B — Meu TGA Pessoal** | **B4** | Visualização Social & Compartilhamento do Meu TGA | `[ ]` Pendente |
+| **B — Meu TGA Pessoal** | **B4** | Visualização Social & Compartilhamento do Meu TGA | `[x]` Concluída |
 
 *(As Trilhas A e B são independentes entre si e podem ser executadas em qualquer ordem.)*
 
@@ -268,7 +268,7 @@ Este documento divide as duas próximas grandes iniciativas do **TGA Winners** e
 ---
 
 ### Fase B4 — Visualização Social & Compartilhamento do Meu TGA
-- **Status:** `[ ]` Pendente
+- **Status:** `[x]` Concluída
 - **Dependências:** Fase B3 concluída
 - **Objetivo:** Permitir que o grupo explore o "Meu TGA" de cada amigo e compartilhe suas apostas pré-revelação.
 
@@ -279,6 +279,6 @@ Este documento divide as duas próximas grandes iniciativas do **TGA Winners** e
    - Botão **"Copiar Meu TGA"** formatando texto limpo para colar no WhatsApp/Discord (com destaque pro GOTY previsto e resumo das categorias).
 
 **Critérios de conclusão:**
-- [ ] Qualquer pessoa pode inspecionar o Meu TGA de outro amigo pelo placar do `/bingo`.
-- [ ] Botão de cópia gera texto bem formatado para WhatsApp/Discord.
-- [ ] `npm test` e `npm run build` passando.
+- [x] Qualquer pessoa pode inspecionar o Meu TGA de outro amigo pelo placar do `/bingo`.
+- [x] Botão de cópia gera texto bem formatado para WhatsApp/Discord.
+- [x] `npm test` e `npm run build` passando.

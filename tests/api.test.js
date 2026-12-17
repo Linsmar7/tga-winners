@@ -1899,12 +1899,55 @@ describe('TGA Winners API End-to-End', () => {
     assert.equal(soloBoard.personal_tga_points, 2); // 1 indicado (Hades II)
     assert.equal(soloBoard.total_points, 2);
 
-    // Endpoint de detalhes do usuário no Bingo também retorna total consistente
+    // Endpoint de detalhes do usuário no Bingo também retorna total consistente e Meu TGA completo (Fase B4)
     const userDetailData = await (
       await fetch(`${baseUrl}/api/editions/2029/bingo/users/${alphaUser.id}`)
     ).json();
     assert.equal(userDetailData.score.personal_tga_points, 28);
     assert.equal(userDetailData.score.total_points, 35);
+    assert.ok(userDetailData.personal_tga, 'Deve retornar objeto personal_tga para visualização social');
+    assert.equal(userDetailData.personal_tga.summary.personal_tga_points, 28);
+    assert.equal(userDetailData.personal_tga.summary.nominee_hits_count, 4);
+    assert.equal(userDetailData.personal_tga.summary.winner_hits_count, 2);
+    assert.equal(userDetailData.personal_tga.summary.sweep_categories_count, 1);
+    assert.equal(userDetailData.personal_tga.categories.length, 2);
+
+    const detailGotyCat = userDetailData.personal_tga.categories.find(
+      (c) => c.id === gotyCat.category.id
+    );
+    assert.equal(detailGotyCat.is_goty, true);
+    assert.equal(detailGotyCat.max_slots, 6);
+    assert.equal(detailGotyCat.winner_hit, true);
+    assert.equal(detailGotyCat.official_winners[0].name, 'Grand Theft Auto VI');
+    const detailGtaPick = detailGotyCat.picks.find((p) => p.game_name === 'GTA 6');
+    assert.equal(detailGtaPick.is_predicted_winner, true);
+    assert.equal(detailGtaPick.is_nominee_hit, true);
+    assert.equal(detailGtaPick.is_winner_hit, true);
+    assert.equal(detailGtaPick.matched_nominee_name, 'Grand Theft Auto VI');
+    assert.equal(detailGtaPick.points, 12); // 2 indicado + 10 vencedor GOTY
+
+    const detailIndieCat = userDetailData.personal_tga.categories.find(
+      (c) => c.id === indieCat.category.id
+    );
+    assert.equal(detailIndieCat.is_sweep, true);
+    assert.equal(detailIndieCat.points, 14); // 2*2 indicados + 5 vencedor + 5 gabarito
+
+    // Participante que só preencheu Meu TGA (sem bingo nem previsões) também pode ser inspecionado
+    const soloUser = soloBoard;
+    const soloDetailData = await (
+      await fetch(`${baseUrl}/api/editions/2029/bingo/users/${soloUser.user_id}`)
+    ).json();
+    assert.equal(soloDetailData.score.filled_cells_count, 0);
+    assert.equal(soloDetailData.score.predictions_count, 0);
+    assert.equal(soloDetailData.personal_tga.summary.total_picks_count, 1);
+    assert.equal(soloDetailData.personal_tga.summary.personal_tga_points, 2);
+    const soloIndieCat = soloDetailData.personal_tga.categories.find(
+      (c) => c.id === indieCat.category.id
+    );
+    assert.equal(soloIndieCat.picks.length, 1);
+    assert.equal(soloIndieCat.picks[0].game_name, 'Hades II');
+    assert.equal(soloIndieCat.picks[0].is_nominee_hit, true);
+    assert.equal(soloIndieCat.picks[0].is_winner_hit, false);
 
     // 11. ISOLAMENTO ESTRUTURAL: /api/editions/2029/ranking NÃO inclui 1 ponto sequer do Meu TGA ou Bingo!
     const officialRanking = await (

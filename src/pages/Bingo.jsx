@@ -1061,6 +1061,7 @@ export default function Bingo() {
                 {activeTab === 'personal-tga' && (
                   <PersonalTgaSection
                     edition={edition}
+                    username={user?.username}
                     categories={personalTgaCategories}
                     slotsByCategory={personalTgaSlots}
                     gameSuggestions={personalTgaSuggestions}
