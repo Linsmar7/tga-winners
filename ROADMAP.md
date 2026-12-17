@@ -19,7 +19,7 @@ Este documento divide as duas próximas grandes iniciativas do **TGA Winners** e
 | **A — Arquivo & Minigame** | **A3** | Navegação do Arquivo TGA (Vencedores, Busca & Anúncios por ano) | `[x]` Concluída |
 | **A — Arquivo & Minigame** | **A4** | Minigame "Adivinhe os Vencedores" (Anti-spoiler + Placar próprio) | `[x]` Concluída |
 | **B — Meu TGA Pessoal** | **B1** | Prazo de Revelação dos Indicados + Schema & API do Meu TGA | `[x]` Concluída |
-| **B — Meu TGA Pessoal** | **B2** | Interface de Montagem do Meu TGA Pessoal (Pré-revelação) | `[ ]` Pendente |
+| **B — Meu TGA Pessoal** | **B2** | Interface de Montagem do Meu TGA Pessoal (Pré-revelação) | `[x]` Concluída |
 | **B — Meu TGA Pessoal** | **B3** | Apuração & Integração no Motor/Placar de Bingo & Previsões | `[ ]` Pendente |
 | **B — Meu TGA Pessoal** | **B4** | Visualização Social & Compartilhamento do Meu TGA | `[ ]` Pendente |
 
@@ -207,7 +207,7 @@ Este documento divide as duas próximas grandes iniciativas do **TGA Winners** e
 ---
 
 ### Fase B2 — Interface de Montagem do "Meu TGA Pessoal" (Pré-revelação)
-- **Status:** `[ ]` Pendente
+- **Status:** `[x]` Concluída
 - **Dependências:** Fase B1 concluída
 - **Objetivo:** Permitir que cada amigo monte facilmente seu próprio TGA (indicados + vencedor previsto por categoria) dentro da seção `/bingo`.
 
@@ -225,10 +225,10 @@ Este documento divide as duas próximas grandes iniciativas do **TGA Winners** e
    - Quando travado (após `nominees_reveal_at`), entra em modo leitura + conferência com os indicados/vencedores oficiais lado a lado.
 
 **Critérios de conclusão:**
-- [ ] Usuário logado monta seus indicados + vencedor por categoria e salva com sucesso.
-- [ ] Autocomplete sugere jogos já inseridos em outras categorias.
-- [ ] Após `nominees_reveal_at`, campos ficam bloqueados com aviso claro e contagem regressiva encerrada.
-- [ ] Experiência fluida em mobile e desktop.
+- [x] Usuário logado monta seus indicados + vencedor por categoria e salva com sucesso.
+- [x] Autocomplete sugere jogos já inseridos em outras categorias.
+- [x] Após `nominees_reveal_at`, campos ficam bloqueados com aviso claro e contagem regressiva encerrada.
+- [x] Experiência fluida em mobile e desktop.
 
 ---
 

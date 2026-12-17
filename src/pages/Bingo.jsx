@@ -4,6 +4,7 @@ import {
   AlertCircle,
   Check,
   Copy,
+  Crown,
   Grid3X3,
   HelpCircle,
   ListChecks,
@@ -22,6 +23,7 @@ import Modal from '../components/ui/Modal';
 import ConfirmModal from '../components/ui/ConfirmModal';
 import BingoCardBoard from '../components/bingo/BingoCardBoard';
 import PredictionsListSection from '../components/bingo/PredictionsListSection';
+import PersonalTgaSection from '../components/bingo/PersonalTgaSection';
 import BingoLeaderboardSection from '../components/bingo/BingoLeaderboardSection';
 import BingoUserModal from '../components/bingo/BingoUserModal';
 import { apiFetch } from '../lib/api';
@@ -33,6 +35,11 @@ import {
   computeClientBingoScore,
   formatBingoForClipboard,
 } from '../lib/bingoSuggestions';
+import {
+  buildPersonalTgaSlotsMap,
+  computePersonalTgaClientSummary,
+  flattenPersonalTgaSlots,
+} from '../lib/personalTga';
 
 function createEmptyCells() {
   return Array.from({ length: 25 }, (_, pos) => ({
@@ -66,7 +73,35 @@ export default function Bingo() {
   const [predictions, setPredictions] = useState([]);
   const [predsDirty, setPredsDirty] = useState(false);
 
-  const [activeTab, setActiveTab] = useState('bingo'); // 'bingo' | 'predictions' | 'leaderboard'
+  // Local editable state for Meu TGA Pessoal
+  const [personalTgaCategories, setPersonalTgaCategories] = useState([]);
+  const [personalTgaSlots, setPersonalTgaSlots] = useState({});
+  const [personalTgaSuggestions, setPersonalTgaSuggestions] = useState([]);
+  const [personalTgaMeta, setPersonalTgaMeta] = useState({
+    canEdit: false,
+    canMarkHits: false,
+    deadlineAt: null,
+    deadlineSource: 'voting_start',
+    lockReason: null,
+  });
+  const [personalTgaDirty, setPersonalTgaDirty] = useState(false);
+  const [savingPersonalTga, setSavingPersonalTga] = useState(false);
+  const [personalAutoSaveEnabled, setPersonalAutoSaveEnabled] = useState(() => {
+    try {
+      return localStorage.getItem('tga_personal_autosave') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+  const [personalAutoSaveStatus, setPersonalAutoSaveStatus] = useState(null); // null | 'saving' | 'saved'
+
+  const [activeTab, setActiveTab] = useState(() => {
+    const requestedTab = searchParams.get('tab');
+    if (requestedTab === 'meu-tga' || requestedTab === 'personal-tga') return 'personal-tga';
+    if (requestedTab === 'predictions' || requestedTab === 'previsoes') return 'predictions';
+    if (requestedTab === 'leaderboard' || requestedTab === 'placar') return 'leaderboard';
+    return 'bingo';
+  }); // 'bingo' | 'predictions' | 'personal-tga' | 'leaderboard'
   const [selectedUserId, setSelectedUserId] = useState(null);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
@@ -83,8 +118,11 @@ export default function Bingo() {
 
   const cardDirtyRef = useRef(false);
   const predsDirtyRef = useRef(false);
+  const personalTgaDirtyRef = useRef(false);
+  const personalEditRevRef = useRef(0);
   cardDirtyRef.current = cardDirty;
   predsDirtyRef.current = predsDirty;
+  personalTgaDirtyRef.current = personalTgaDirty;
 
   const prevLinesRef = useRef(0);
   const prevMilestonesRef = useRef(0);
@@ -123,12 +161,34 @@ export default function Bingo() {
           yearToLoad = activeRes.edition.year;
         }
 
-        const data = await apiFetch(`/api/editions/${yearToLoad}/bingo`);
+        const [data, personalData] = await Promise.all([
+          apiFetch(`/api/editions/${yearToLoad}/bingo`),
+          apiFetch(`/api/editions/${yearToLoad}/personal-tga`),
+        ]);
         setEdition(data.edition);
         if (data.editions) setEditions(data.editions);
         setCanEditContent(Boolean(data.can_edit_content));
         setCanMarkHits(Boolean(data.can_mark_hits));
         setLeaderboard(data.leaderboard || []);
+
+        const nextPersonalCats = personalData?.categories || [];
+        setPersonalTgaCategories(nextPersonalCats);
+        setPersonalTgaSuggestions(personalData?.game_suggestions || []);
+        setPersonalTgaMeta({
+          canEdit: Boolean(personalData?.can_edit),
+          canMarkHits: Boolean(personalData?.can_mark_hits),
+          deadlineAt: personalData?.deadline_at || null,
+          deadlineSource: personalData?.deadline_source || 'voting_start',
+          lockReason: personalData?.lock_reason || null,
+        });
+
+        if (!personalTgaDirtyRef.current || forceSyncMine) {
+          setPersonalTgaSlots(
+            buildPersonalTgaSlotsMap(nextPersonalCats, user ? personalData?.my_picks || [] : [])
+          );
+          setPersonalTgaDirty(false);
+          setPersonalAutoSaveStatus(null);
+        }
 
         if (data.my_card && (!cardDirtyRef.current || forceSyncMine)) {
           setCardTitle(data.my_card.title || '');
@@ -184,6 +244,11 @@ export default function Bingo() {
   const liveScore = useMemo(
     () => computeClientBingoScore({ centerIsFree, cells, predictions }),
     [centerIsFree, cells, predictions]
+  );
+
+  const personalTgaSummary = useMemo(
+    () => computePersonalTgaClientSummary(personalTgaCategories, personalTgaSlots),
+    [personalTgaCategories, personalTgaSlots]
   );
 
   const celebrateIfMilestone = useCallback((nextScore) => {
@@ -434,6 +499,160 @@ export default function Bingo() {
     }
   };
 
+  // --- Personal TGA handlers ---
+  const handleChangePersonalSlotGame = useCallback((categoryId, slotPosition, value) => {
+    personalEditRevRef.current += 1;
+    setPersonalTgaSlots((prev) => {
+      const currentSlots = prev[categoryId] || [];
+      return {
+        ...prev,
+        [categoryId]: currentSlots.map((slot) =>
+          slot.slot_position === slotPosition
+            ? {
+                ...slot,
+                game_name: value,
+                is_predicted_winner: value.trim() ? slot.is_predicted_winner : false,
+              }
+            : slot
+        ),
+      };
+    });
+    setPersonalTgaDirty(true);
+    setPersonalAutoSaveStatus(null);
+  }, []);
+
+  const handleTogglePersonalSlotWinner = useCallback((categoryId, slotPosition) => {
+    personalEditRevRef.current += 1;
+    setPersonalTgaSlots((prev) => {
+      const currentSlots = prev[categoryId] || [];
+      const target = currentSlots.find((s) => s.slot_position === slotPosition);
+      if (!target || !String(target.game_name || '').trim()) return prev;
+      const nextWinnerState = !target.is_predicted_winner;
+      return {
+        ...prev,
+        [categoryId]: currentSlots.map((slot) => ({
+          ...slot,
+          is_predicted_winner: slot.slot_position === slotPosition ? nextWinnerState : false,
+        })),
+      };
+    });
+    setPersonalTgaDirty(true);
+    setPersonalAutoSaveStatus(null);
+  }, []);
+
+  const handleTogglePersonalAutoSave = useCallback((enabled) => {
+    setPersonalAutoSaveEnabled(enabled);
+    try {
+      localStorage.setItem('tga_personal_autosave', String(enabled));
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const handleSavePersonalTga = useCallback(
+    async ({ isAuto = false } = {}) => {
+      if (!edition || !user || !personalTgaMeta.canEdit) return;
+      if (personalTgaSummary.categoriesWithDuplicates > 0) {
+        if (!isAuto) {
+          showFeedback(
+            'error',
+            'Remova ou substitua os jogos repetidos na mesma categoria antes de salvar.'
+          );
+        }
+        return;
+      }
+
+      const revAtStart = personalEditRevRef.current;
+      setSavingPersonalTga(true);
+      if (isAuto) setPersonalAutoSaveStatus('saving');
+
+      try {
+        const picks = flattenPersonalTgaSlots(personalTgaCategories, personalTgaSlots);
+        const res = await apiFetch(`/api/editions/${edition.year}/personal-tga`, {
+          method: 'PUT',
+          body: { picks },
+        });
+
+        const nextCats = res?.categories || personalTgaCategories;
+        setPersonalTgaCategories(nextCats);
+        setPersonalTgaSuggestions(res?.game_suggestions || []);
+        setPersonalTgaMeta({
+          canEdit: Boolean(res?.can_edit),
+          canMarkHits: Boolean(res?.can_mark_hits),
+          deadlineAt: res?.deadline_at || null,
+          deadlineSource: res?.deadline_source || 'voting_start',
+          lockReason: res?.lock_reason || null,
+        });
+
+        if (personalEditRevRef.current === revAtStart) {
+          setPersonalTgaSlots(buildPersonalTgaSlotsMap(nextCats, res?.my_picks || []));
+          setPersonalTgaDirty(false);
+          setPersonalAutoSaveStatus(isAuto ? 'saved' : null);
+        }
+
+        if (!isAuto) {
+          showFeedback('success', 'Meu TGA Pessoal salvo com sucesso!');
+        }
+      } catch (err) {
+        setPersonalAutoSaveStatus(null);
+        showFeedback('error', err.message || 'Erro ao salvar o Meu TGA Pessoal.');
+        if (err.status === 403) {
+          loadBingo({ silent: true });
+        }
+      } finally {
+        setSavingPersonalTga(false);
+      }
+    },
+    [
+      edition,
+      user,
+      personalTgaMeta.canEdit,
+      personalTgaSummary.categoriesWithDuplicates,
+      personalTgaCategories,
+      personalTgaSlots,
+      showFeedback,
+      loadBingo,
+    ]
+  );
+
+  useEffect(() => {
+    if (
+      !personalAutoSaveEnabled ||
+      !personalTgaDirty ||
+      !personalTgaMeta.canEdit ||
+      savingPersonalTga ||
+      !user ||
+      !edition ||
+      personalTgaSummary.categoriesWithDuplicates > 0
+    ) {
+      return undefined;
+    }
+
+    const timer = setTimeout(() => {
+      handleSavePersonalTga({ isAuto: true });
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [
+    personalAutoSaveEnabled,
+    personalTgaDirty,
+    personalTgaMeta.canEdit,
+    savingPersonalTga,
+    user,
+    edition,
+    personalTgaSummary.categoriesWithDuplicates,
+    handleSavePersonalTga,
+  ]);
+
+  const handlePersonalDeadlineReached = useCallback(() => {
+    setPersonalTgaMeta((prev) => ({
+      ...prev,
+      canEdit: false,
+      canMarkHits: !edition?.is_finished,
+      lockReason: 'deadline_passed',
+    }));
+    loadBingo({ silent: true });
+  }, [edition?.is_finished, loadBingo]);
+
   const tabs = [
     {
       id: 'bingo',
@@ -446,6 +665,12 @@ export default function Bingo() {
       label: 'Previsões',
       icon: ListChecks,
       badge: `${predictions.length}/20`,
+    },
+    {
+      id: 'personal-tga',
+      label: 'Meu TGA',
+      icon: Crown,
+      badge: `${personalTgaSummary.filledCategories}/${personalTgaSummary.totalCategories}`,
     },
     {
       id: 'leaderboard',
@@ -561,7 +786,7 @@ export default function Bingo() {
                       </span>
                       <span>·</span>
                       <span>
-                        Bingo 5×5 e Previsões (máx. 20) somam juntos neste placar e{' '}
+                        Bingo 5×5, Previsões (máx. 20) e Meu TGA somam juntos neste placar e{' '}
                         <strong className="text-ink">não interferem</strong> nos pontos das
                         premiações.
                       </span>
@@ -698,11 +923,12 @@ export default function Bingo() {
                   <Sparkles className="h-6 w-6" aria-hidden="true" />
                 </span>
                 <h2 className="mt-4 font-display text-2xl font-extrabold uppercase tracking-wide text-ink">
-                  Entre para montar seu Bingo e suas Previsões
+                  Entre para montar seu Bingo, Previsões e Meu TGA
                 </h2>
                 <p className="mx-auto mt-1.5 max-w-md text-sm text-ink-muted">
-                  Faça login com sua conta do bolão para criar sua cartela 5×5 personalizada e sua
-                  lista de até 20 previsões. Você já pode espiar o placar da galera sem logar!
+                  Faça login com sua conta do bolão para criar sua cartela 5×5 personalizada, sua
+                  lista de até 20 previsões e o seu Meu TGA Pessoal. Você já pode espiar o placar da
+                  galera sem logar!
                 </p>
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                   <Link
@@ -766,6 +992,28 @@ export default function Bingo() {
                     onMovePrediction={handleMovePrediction}
                     onTogglePredictionHit={handleTogglePredictionHit}
                     onSavePredictions={handleSavePredictions}
+                  />
+                )}
+
+                {activeTab === 'personal-tga' && (
+                  <PersonalTgaSection
+                    edition={edition}
+                    categories={personalTgaCategories}
+                    slotsByCategory={personalTgaSlots}
+                    gameSuggestions={personalTgaSuggestions}
+                    canEdit={personalTgaMeta.canEdit}
+                    deadlineAt={personalTgaMeta.deadlineAt}
+                    deadlineSource={personalTgaMeta.deadlineSource}
+                    lockReason={personalTgaMeta.lockReason}
+                    isDirty={personalTgaDirty}
+                    saving={savingPersonalTga}
+                    autoSaveEnabled={personalAutoSaveEnabled}
+                    autoSaveStatus={personalAutoSaveStatus}
+                    onToggleAutoSave={handleTogglePersonalAutoSave}
+                    onChangeSlotGame={handleChangePersonalSlotGame}
+                    onToggleSlotWinner={handleTogglePersonalSlotWinner}
+                    onSave={() => handleSavePersonalTga({ isAuto: false })}
+                    onDeadlineReached={handlePersonalDeadlineReached}
                   />
                 )}
 
@@ -867,6 +1115,23 @@ export default function Bingo() {
           </div>
 
           <div className="flex items-start gap-3 p-4">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-gold-500/35 bg-gold-500/15 text-gold-400">
+              <Crown className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-gold-300">
+                Meu TGA Pessoal (Pré-revelação)
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                Antes da revelação oficial dos indicados, monte quem você acha que entra em cada
+                categoria (5 vagas, ou 6 em Game of the Year) e crava seu vencedor previsto. Quando o
+                prazo fecha, seus palpites travam automaticamente para conferência lado a lado com
+                os indicados oficiais.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3 p-4">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-live-500/35 bg-live-500/15 text-live-400">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             </span>
@@ -875,11 +1140,9 @@ export default function Bingo() {
                 Separação Total das Premiações
               </p>
               <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                Os pontos do Bingo 5×5 e das suas Previsões somam juntos exclusivamente no{' '}
-                <strong className="text-ink">Placar Bingo &amp; Previsões</strong>. Eles não
-                influenciam em nada o placar oficial de acertos das premiações. Após o prazo de
-                encerramento, os textos travam automaticamente e você continua marcando os acertos
-                ao vivo!
+                Os pontos do Bingo 5×5, das Previsões e do Meu TGA Pessoal somam juntos
+                exclusivamente no <strong className="text-ink">Placar Bingo &amp; Previsões</strong>
+                . Eles não influenciam em nada o placar oficial de acertos das premiações.
               </p>
             </div>
           </div>
