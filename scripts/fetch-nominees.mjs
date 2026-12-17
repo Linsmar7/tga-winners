@@ -15,13 +15,15 @@ import { resolveNomineeMedia } from '../server/lib/nomineeLookup.js';
 const BATCH_SIZE = 5;
 
 function parseArgs(argv) {
-  const args = { input: null, year: null, out: null, noFetch: false };
+  const args = { input: null, year: null, out: null, noFetch: false, noMd: false, preset: false };
   for (let i = 0; i < argv.length; i++) {
     const cur = argv[i];
     if (cur === '--input' || cur === '-i') args.input = argv[++i];
     else if (cur === '--year' || cur === '-y') args.year = Number(argv[++i]);
     else if (cur === '--out' || cur === '-o') args.out = argv[++i];
     else if (cur === '--no-fetch') args.noFetch = true;
+    else if (cur === '--no-md') args.noMd = true;
+    else if (cur === '--preset') args.preset = true;
     else if (!cur.startsWith('-') && !args.input) args.input = cur;
   }
   return args;
@@ -140,6 +142,9 @@ async function main() {
     process.exit(1);
   }
 
+  const isEditionPreset =
+    args.preset || parsed.schema === 'tga-winners-edition-preset/v1';
+
   console.log(`Processando TGA ${year} (${categories.length} categorias, lotes de ${BATCH_SIZE})...`);
 
   const outputCategories = [];
@@ -152,65 +157,97 @@ async function main() {
     totalNominees += nomineesList.length;
 
     const cleanNominees = await processInBatches(nomineesList, BATCH_SIZE, async (nom) => {
+      const lookupInput = {
+        ...nom,
+        kind: nom.kind || nom._kind || undefined,
+        wiki: nom.wiki || nom._wiki || undefined,
+        fallbackGame: nom.fallbackGame || nom._fallbackGame || undefined,
+      };
       const media = args.noFetch
         ? { image_url: nom.image_url || null, external_url: nom.external_url || null }
-        : await resolveNomineeMedia(nom);
+        : await resolveNomineeMedia(lookupInput);
       if (media.image_url) foundImages += 1;
 
-      return {
+      const outNom = {
         name: nom.name,
         description: nom.description || null,
         image_url: media.image_url || null,
         external_url: media.external_url || null,
       };
+      if (isEditionPreset || nom.is_winner !== undefined) {
+        outNom.is_winner = Boolean(nom.is_winner);
+      }
+      if (nom.decided_at) {
+        outNom.decided_at = nom.decided_at;
+      }
+      return outNom;
     });
 
+    const defaultWeight =
+      String(cat.name || '').trim().toLowerCase() === 'game of the year' ? 10 : 5;
     outputCategories.push({
       name: cat.name,
       display_order: cat.display_order || i + 1,
-      points_weight: cat.points_weight || 5,
+      points_weight: cat.points_weight || defaultWeight,
       nominees: cleanNominees,
     });
     console.log(`[${i + 1}/${categories.length}] ${cat.name}`);
   }
 
-  const outJsonPath = path.resolve(process.cwd(), args.out || `tga-${year}-import.json`);
+  const outJsonPath = path.resolve(
+    process.cwd(),
+    args.out || (isEditionPreset ? `server/presets/editions/tga-${year}.json` : `tga-${year}-import.json`)
+  );
   const outMdPath = path.resolve(process.cwd(), `tga-${year}-nominees.md`);
 
-  const importPayload = {
-    schema: 'tga-winners-import/v1',
-    year,
-    generated_at: new Date().toISOString(),
-    categories: outputCategories,
-  };
-
-  fs.writeFileSync(outJsonPath, JSON.stringify(importPayload, null, 2), 'utf8');
-
-  const mdLines = [
-    `# The Game Awards ${year} — Categorias, Indicados e Imagens`,
-    '',
-    `Gerado em: ${new Date().toLocaleString('pt-BR')} · ${outputCategories.length} categorias · ${foundImages}/${totalNominees} imagens encontradas`,
-    '',
-  ];
-
-  for (const cat of outputCategories) {
-    mdLines.push(`## ${cat.display_order}. ${cat.name}`);
-    mdLines.push('');
-    for (const nom of cat.nominees) {
-      mdLines.push(`- **${nom.name}**${nom.description ? ` — *${nom.description}*` : ''}`);
-      mdLines.push(`  - Imagem: ${nom.image_url || '*(sem imagem automática)*'}`);
-      if (nom.external_url) {
-        mdLines.push(`  - Link: ${nom.external_url}`);
+  const importPayload = isEditionPreset
+    ? {
+        schema: 'tga-winners-edition-preset/v1',
+        year,
+        event_date: parsed.event_date || null,
+        source_name: parsed.source_name || `The Game Awards ${year}`,
+        source_url: parsed.source_url || `https://thegameawards.com/rewind/year-${year}`,
+        categories: outputCategories,
       }
+    : {
+        schema: 'tga-winners-import/v1',
+        year,
+        generated_at: new Date().toISOString(),
+        categories: outputCategories,
+      };
+
+  fs.mkdirSync(path.dirname(outJsonPath), { recursive: true });
+  fs.writeFileSync(outJsonPath, JSON.stringify(importPayload, null, 2) + '\n', 'utf8');
+
+  if (!isEditionPreset && !args.noMd) {
+    const mdLines = [
+      `# The Game Awards ${year} — Categorias, Indicados e Imagens`,
+      '',
+      `Gerado em: ${new Date().toLocaleString('pt-BR')} · ${outputCategories.length} categorias · ${foundImages}/${totalNominees} imagens encontradas`,
+      '',
+    ];
+
+    for (const cat of outputCategories) {
+      mdLines.push(`## ${cat.display_order}. ${cat.name}`);
+      mdLines.push('');
+      for (const nom of cat.nominees) {
+        mdLines.push(`- **${nom.name}**${nom.description ? ` — *${nom.description}*` : ''}`);
+        mdLines.push(`  - Imagem: ${nom.image_url || '*(sem imagem automática)*'}`);
+        if (nom.external_url) {
+          mdLines.push(`  - Link: ${nom.external_url}`);
+        }
+      }
+      mdLines.push('');
     }
-    mdLines.push('');
+
+    fs.writeFileSync(outMdPath, mdLines.join('\n'), 'utf8');
   }
 
-  fs.writeFileSync(outMdPath, mdLines.join('\n'), 'utf8');
-
   console.log(`\nConcluído! ${foundImages}/${totalNominees} imagens.`);
-  console.log(`JSON para importar no /admin: ${outJsonPath}`);
-  console.log(`Resumo em Markdown: ${outMdPath}`);
+  console.log(`JSON salvo em: ${outJsonPath}`);
+  if (!isEditionPreset && !args.noMd) {
+    console.log(`Resumo em Markdown: ${outMdPath}`);
+  }
 }
 
 if (import.meta.url === new URL(process.argv[1], 'file://').href) {

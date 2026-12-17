@@ -1,0 +1,1388 @@
+{
+  "schema": "tga-winners-edition-preset/v1",
+  "year": 2023,
+  "event_date": "2023-12-07T00:30:00.000Z",
+  "source_name": "The Game Awards 2023",
+  "source_url": "https://thegameawards.com/rewind/year-2023",
+  "categories": [
+    {
+      "name": "Game of the Year",
+      "display_order": 1,
+      "points_weight": 10,
+      "nominees": [
+        {
+          "name": "Alan Wake 2",
+          "description": "Remedy Entertainment / Epic Games Publishing",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3274290/header.jpg",
+          "external_url": "https://store.steampowered.com/app/3274290",
+          "is_winner": false
+        },
+        {
+          "name": "Baldur's Gate 3",
+          "description": "Larian Studios",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1086940/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1086940",
+          "is_winner": true
+        },
+        {
+          "name": "Marvel's Spider-Man 2",
+          "description": "Insomniac Games / Sony Interactive Entertainment",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2651280/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2651280",
+          "is_winner": false
+        },
+        {
+          "name": "Resident Evil 4",
+          "description": "Capcom",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2050650/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2050650",
+          "is_winner": false
+        },
+        {
+          "name": "Super Mario Bros. Wonder",
+          "description": "Nintendo EPD / Nintendo",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/a/a3/Mariowonder.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "The Legend of Zelda: Tears of the Kingdom",
+          "description": "Nintendo EPD / Nintendo",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/f/fb/The_Legend_of_Zelda_Tears_of_the_Kingdom_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Best Game Direction",
+      "display_order": 2,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Alan Wake 2",
+          "description": "Remedy Entertainment / Epic Games Publishing",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3274290/header.jpg",
+          "external_url": "https://store.steampowered.com/app/3274290",
+          "is_winner": true
+        },
+        {
+          "name": "Baldur's Gate 3",
+          "description": "Larian Studios",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1086940/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1086940",
+          "is_winner": false
+        },
+        {
+          "name": "Marvel's Spider-Man 2",
+          "description": "Insomniac Games / Sony Interactive Entertainment",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2651280/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2651280",
+          "is_winner": false
+        },
+        {
+          "name": "Super Mario Bros. Wonder",
+          "description": "Nintendo EPD / Nintendo",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/a/a3/Mariowonder.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "The Legend of Zelda: Tears of the Kingdom",
+          "description": "Nintendo EPD / Nintendo",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/f/fb/The_Legend_of_Zelda_Tears_of_the_Kingdom_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Best Narrative",
+      "display_order": 3,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Alan Wake 2",
+          "description": "Remedy Entertainment / Epic Games Publishing",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3274290/header.jpg",
+          "external_url": "https://store.steampowered.com/app/3274290",
+          "is_winner": true
+        },
+        {
+          "name": "Baldur's Gate 3",
+          "description": "Larian Studios",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1086940/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1086940",
+          "is_winner": false
+        },
+        {
+          "name": "Cyberpunk 2077: Phantom Liberty",
+          "description": "CD Projekt Red / CD Projekt",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2138330/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2138330",
+          "is_winner": false
+        },
+        {
+          "name": "Final Fantasy XVI",
+          "description": "Square Enix",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2515020/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2515020",
+          "is_winner": false
+        },
+        {
+          "name": "Marvel's Spider-Man 2",
+          "description": "Insomniac Games / Sony Interactive Entertainment",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2651280/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2651280",
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Best Art Direction",
+      "display_order": 4,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Alan Wake 2",
+          "description": "Remedy Entertainment / Epic Games Publishing",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3274290/header.jpg",
+          "external_url": "https://store.steampowered.com/app/3274290",
+          "is_winner": true
+        },
+        {
+          "name": "Hi-Fi Rush",
+          "description": "Tango Gameworks / Bethesda Softworks",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1817230/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1817230",
+          "is_winner": false
+        },
+        {
+          "name": "Lies of P",
+          "description": "Round8 Studio / Neowiz",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1627720/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1627720",
+          "is_winner": false
+        },
+        {
+          "name": "Super Mario Bros. Wonder",
+          "description": "Nintendo EPD / Nintendo",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/a/a3/Mariowonder.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "The Legend of Zelda: Tears of the Kingdom",
+          "description": "Nintendo EPD / Nintendo",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/f/fb/The_Legend_of_Zelda_Tears_of_the_Kingdom_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Best Score and Music",
+      "display_order": 5,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Alan Wake 2",
+          "description": "Petri Alanko",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3274290/header.jpg",
+          "external_url": "https://store.steampowered.com/app/3274290",
+          "is_winner": false
+        },
+        {
+          "name": "Baldur's Gate 3",
+          "description": "Borislav Slavov",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1086940/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1086940",
+          "is_winner": false
+        },
+        {
+          "name": "Final Fantasy XVI",
+          "description": "Masayoshi Soken",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2515020/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2515020",
+          "is_winner": true
+        },
+        {
+          "name": "Hi-Fi Rush",
+          "description": "Shuichi Kobori",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1817230/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1817230",
+          "is_winner": false
+        },
+        {
+          "name": "The Legend of Zelda: Tears of the Kingdom",
+          "description": "Nintendo",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/f/fb/The_Legend_of_Zelda_Tears_of_the_Kingdom_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Best Audio Design",
+      "display_order": 6,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Alan Wake 2",
+          "description": "Remedy Entertainment / Epic Games Publishing",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3274290/header.jpg",
+          "external_url": "https://store.steampowered.com/app/3274290",
+          "is_winner": false
+        },
+        {
+          "name": "Dead Space",
+          "description": "Motive Studios / Electronic Arts",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1693980/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1693980",
+          "is_winner": false
+        },
+        {
+          "name": "Hi-Fi Rush",
+          "description": "Tango Gameworks / Bethesda Softworks",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1817230/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1817230",
+          "is_winner": true
+        },
+        {
+          "name": "Marvel's Spider-Man 2",
+          "description": "Insomniac Games / Sony Interactive Entertainment",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2651280/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2651280",
+          "is_winner": false
+        },
+        {
+          "name": "Resident Evil 4",
+          "description": "Capcom",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2050650/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2050650",
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Best Performance",
+      "display_order": 7,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Ben Starr",
+          "description": "Clive Rosfield · Final Fantasy XVI",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Ben_Starr_GDC_Awards_2025.jpg/330px-Ben_Starr_GDC_Awards_2025.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Cameron Monaghan",
+          "description": "Cal Kestis · Star Wars Jedi: Survivor",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Cameron_Monaghan_by_Gage_Skidmore.jpg/330px-Cameron_Monaghan_by_Gage_Skidmore.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Idris Elba",
+          "description": "Solomon Reed · Cyberpunk 2077: Phantom Liberty",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Idris_Elba_A_House_of_Dynamite-21_%28cropped%29.jpg/330px-Idris_Elba_A_House_of_Dynamite-21_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Melanie Liburd",
+          "description": "Saga Anderson · Alan Wake 2",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Melanie_Liburd_2016.jpg/330px-Melanie_Liburd_2016.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Neil Newbon",
+          "description": "Astarion · Baldur's Gate 3",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Neil_Newbon_by_Gage_Skidmore.jpg/330px-Neil_Newbon_by_Gage_Skidmore.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": true
+        },
+        {
+          "name": "Yuri Lowenthal",
+          "description": "Peter Parker / Spider-Man · Marvel's Spider-Man 2",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Yuri_Lowenthal_2018_cropped.jpg/330px-Yuri_Lowenthal_2018_cropped.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Games for Impact",
+      "display_order": 8,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "A Space for the Unbound",
+          "description": "Mojiken Studio / Toge Productions",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1201270/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1201270",
+          "is_winner": false
+        },
+        {
+          "name": "Chants of Sennaar",
+          "description": "Rundisc / Focus Entertainment",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1931770/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1931770",
+          "is_winner": false
+        },
+        {
+          "name": "Goodbye Volcano High",
+          "description": "KO_OP",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1310330/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1310330",
+          "is_winner": false
+        },
+        {
+          "name": "Tchia",
+          "description": "Awaceb / Kepler Interactive",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1496590/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1496590",
+          "is_winner": true
+        },
+        {
+          "name": "Terra Nil",
+          "description": "Free Lives / Devolver Digital",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1593030/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1593030",
+          "is_winner": false
+        },
+        {
+          "name": "Venba",
+          "description": "Visai Games",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1491670/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1491670",
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Best Independent Game",
+      "display_order": 9,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Cocoon",
+          "description": "Geometric Interactive / Annapurna Interactive",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2414630/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2414630",
+          "is_winner": false
+        },
+        {
+          "name": "Dave the Diver",
+          "description": "Mintrocket",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1868140/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1868140",
+          "is_winner": false
+        },
+        {
+          "name": "Dredge",
+          "description": "Black Salt Games / Team17",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1562430/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1562430",
+          "is_winner": false
+        },
+        {
+          "name": "Sea of Stars",
+          "description": "Sabotage Studio",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1244090/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1244090",
+          "is_winner": true
+        },
+        {
+          "name": "Viewfinder",
+          "description": "Sad Owl Studios / Thunderful Publishing",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1382070/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1382070",
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Best Debut Indie Game",
+      "display_order": 10,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Cocoon",
+          "description": "Geometric Interactive / Annapurna Interactive",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2414630/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2414630",
+          "is_winner": true
+        },
+        {
+          "name": "Dredge",
+          "description": "Black Salt Games / Team17",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1562430/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1562430",
+          "is_winner": false
+        },
+        {
+          "name": "Pizza Tower",
+          "description": "Tour De Pizza",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2231450/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2231450",
+          "is_winner": false
+        },
+        {
+          "name": "Venba",
+          "description": "Visai Games",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1491670/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1491670",
+          "is_winner": false
+        },
+        {
+          "name": "Viewfinder",
+          "description": "Sad Owl Studios / Thunderful Publishing",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1382070/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1382070",
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Best Ongoing Game",
+      "display_order": 11,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Apex Legends",
+          "description": "Respawn Entertainment / Electronic Arts",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1172470/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1172470",
+          "is_winner": false
+        },
+        {
+          "name": "Cyberpunk 2077",
+          "description": "CD Projekt Red / CD Projekt",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1091500/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1091500",
+          "is_winner": true
+        },
+        {
+          "name": "Final Fantasy XIV",
+          "description": "Square Enix",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/39210/header.jpg",
+          "external_url": "https://store.steampowered.com/app/39210",
+          "is_winner": false
+        },
+        {
+          "name": "Fortnite",
+          "description": "Epic Games",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Fortnite_F_lettermark_logo.png/330px-Fortnite_F_lettermark_logo.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Genshin Impact",
+          "description": "miHoYo / HoYoverse",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/en/thumb/5/5d/Genshin_Impact_logo.svg/330px-Genshin_Impact_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Best Community Support",
+      "display_order": 12,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Baldur's Gate 3",
+          "description": "Larian Studios",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1086940/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1086940",
+          "is_winner": true
+        },
+        {
+          "name": "Cyberpunk 2077",
+          "description": "CD Projekt Red / CD Projekt",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1091500/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1091500",
+          "is_winner": false
+        },
+        {
+          "name": "Destiny 2",
+          "description": "Bungie",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1085660/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1085660",
+          "is_winner": false
+        },
+        {
+          "name": "Final Fantasy XIV",
+          "description": "Square Enix",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/39210/header.jpg",
+          "external_url": "https://store.steampowered.com/app/39210",
+          "is_winner": false
+        },
+        {
+          "name": "No Man's Sky",
+          "description": "Hello Games",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/275850/header.jpg",
+          "external_url": "https://store.steampowered.com/app/275850",
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Best Mobile Game",
+      "display_order": 13,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Final Fantasy VII: Ever Crisis",
+          "description": "Applibot, Square Enix Creative Business Unit I / Square Enix",
+          "image_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/73/cd/c1/73cdc1e3-09e9-3fab-02d6-1b21ff057a14/AppIcon-0-0-1x_U007emarketing-0-7-85-220.png/512x512bb.jpg",
+          "external_url": "https://apps.apple.com/us/app/final-fantasy-vii/id1021566244?uo=4",
+          "is_winner": false
+        },
+        {
+          "name": "Hello Kitty Island Adventure",
+          "description": "Sunblink",
+          "image_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e4/0f/c4/e40fc4ac-cf9c-934e-15a1-93d2a9ee837c/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+          "external_url": "https://apps.apple.com/us/app/hello-kitty-island-adventure/id1553505132?uo=4",
+          "is_winner": false
+        },
+        {
+          "name": "Honkai: Star Rail",
+          "description": "miHoYo / HoYoverse",
+          "image_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b9/19/0a/b9190ac1-9dfc-6d88-5ac4-96dd4e6d6ff4/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",
+          "external_url": "https://apps.apple.com/us/app/honkai-star-rail/id1599719154?uo=4",
+          "is_winner": true
+        },
+        {
+          "name": "Monster Hunter Now",
+          "description": "Niantic, Capcom",
+          "image_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9d/87/de/9d87de77-55e7-231b-045a-333b7dda5d22/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x512bb.jpg",
+          "external_url": "https://apps.apple.com/us/app/monster-hunter-now/id6445906110?uo=4",
+          "is_winner": false
+        },
+        {
+          "name": "Terra Nil",
+          "description": "Free Lives / Devolver Digital",
+          "image_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/3d/a2/d9/3da2d988-a96e-c75b-e869-42bf2fc9fbc3/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/512x512bb.jpg",
+          "external_url": "https://apps.apple.com/us/app/green-land-terra-nill/id6448947674?uo=4",
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Best VR / AR Game",
+      "display_order": 14,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Gran Turismo 7",
+          "description": "Polyphony Digital / Sony Interactive Entertainment",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/1/14/Gran_Turismo_7_cover_art.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Horizon Call of the Mountain",
+          "description": "Guerrilla Games, Firesprite / Sony Interactive Entertainment",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/a/a5/Horizon_Call_of_the_Mountain_cover_art.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Humanity",
+          "description": "tha LTD. / Enhance Games",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1288460/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1288460",
+          "is_winner": false
+        },
+        {
+          "name": "Resident Evil Village VR Mode",
+          "description": "Capcom",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1196590/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1196590",
+          "is_winner": true
+        },
+        {
+          "name": "Synapse",
+          "description": "nDreams",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/98200/header.jpg",
+          "external_url": "https://store.steampowered.com/app/98200",
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Best Action Game",
+      "display_order": 15,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Armored Core VI: Fires of Rubicon",
+          "description": "FromSoftware / Bandai Namco Entertainment",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1888160/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1888160",
+          "is_winner": true
+        },
+        {
+          "name": "Dead Island 2",
+          "description": "Dambuster Studios / Deep Silver",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/934700/header.jpg",
+          "external_url": "https://store.steampowered.com/app/934700",
+          "is_winner": false
+        },
+        {
+          "name": "Ghostrunner 2",
+          "description": "One More Level / 505 Games",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2144740/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2144740",
+          "is_winner": false
+        },
+        {
+          "name": "Hi-Fi Rush",
+          "description": "Tango Gameworks / Bethesda Softworks",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1817230/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1817230",
+          "is_winner": false
+        },
+        {
+          "name": "Remnant 2",
+          "description": "Gunfire Games / Gearbox Publishing",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1282100/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1282100",
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Best Action/Adventure Game",
+      "display_order": 16,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Alan Wake 2",
+          "description": "Remedy Entertainment / Epic Games Publishing",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3274290/header.jpg",
+          "external_url": "https://store.steampowered.com/app/3274290",
+          "is_winner": false
+        },
+        {
+          "name": "Marvel's Spider-Man 2",
+          "description": "Insomniac Games / Sony Interactive Entertainment",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2651280/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2651280",
+          "is_winner": false
+        },
+        {
+          "name": "Resident Evil 4",
+          "description": "Capcom",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2050650/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2050650",
+          "is_winner": false
+        },
+        {
+          "name": "Star Wars Jedi: Survivor",
+          "description": "Respawn Entertainment / Electronic Arts",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1774580/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1774580",
+          "is_winner": false
+        },
+        {
+          "name": "The Legend of Zelda: Tears of the Kingdom",
+          "description": "Nintendo EPD / Nintendo",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/f/fb/The_Legend_of_Zelda_Tears_of_the_Kingdom_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": true
+        }
+      ]
+    },
+    {
+      "name": "Best Role Playing Game",
+      "display_order": 17,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Baldur's Gate 3",
+          "description": "Larian Studios",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1086940/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1086940",
+          "is_winner": true
+        },
+        {
+          "name": "Final Fantasy XVI",
+          "description": "Square Enix",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2515020/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2515020",
+          "is_winner": false
+        },
+        {
+          "name": "Lies of P",
+          "description": "Round8 Studio / Neowiz",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1627720/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1627720",
+          "is_winner": false
+        },
+        {
+          "name": "Sea of Stars",
+          "description": "Sabotage Studio",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1244090/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1244090",
+          "is_winner": false
+        },
+        {
+          "name": "Starfield",
+          "description": "Bethesda Game Studios / Bethesda Softworks",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1716740/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1716740",
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Best Fighting Game",
+      "display_order": 18,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "God of Rock",
+          "description": "Modus Games",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1851030/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1851030",
+          "is_winner": false
+        },
+        {
+          "name": "Mortal Kombat 1",
+          "description": "NetherRealm Studios / Warner Bros. Games",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1971870/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1971870",
+          "is_winner": false
+        },
+        {
+          "name": "Nickelodeon All-Star Brawl 2",
+          "description": "Fair Play Labs / GameMill Entertainment",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2017080/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2017080",
+          "is_winner": false
+        },
+        {
+          "name": "Pocket Bravery",
+          "description": "Statera Studio / PQube",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1555150/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1555150",
+          "is_winner": false
+        },
+        {
+          "name": "Street Fighter 6",
+          "description": "Capcom",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1364780/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1364780",
+          "is_winner": true
+        }
+      ]
+    },
+    {
+      "name": "Best Family Game",
+      "display_order": 19,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Disney Illusion Island",
+          "description": "Dlala Studios / Disney Electronic Content",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2054660/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2054660",
+          "is_winner": false
+        },
+        {
+          "name": "Party Animals",
+          "description": "Recreate Games / Source Technology",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1260320/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1260320",
+          "is_winner": false
+        },
+        {
+          "name": "Pikmin 4",
+          "description": "Nintendo EPD / Nintendo",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/4/4d/Pikmin_icon_4.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Sonic Superstars",
+          "description": "Arzest, Sonic Team / Sega",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2022670/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2022670",
+          "is_winner": false
+        },
+        {
+          "name": "Super Mario Bros. Wonder",
+          "description": "Nintendo EPD / Nintendo",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/a/a3/Mariowonder.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": true
+        }
+      ]
+    },
+    {
+      "name": "Best Sim/Strategy Game",
+      "display_order": 20,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Advance Wars 1+2: Re-Boot Camp",
+          "description": "WayForward / Nintendo",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/7/71/Advance_Wars_1-2_Re-Boot_Camp.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Cities: Skylines II",
+          "description": "Colossal Order / Paradox Interactive",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/949230/header.jpg",
+          "external_url": "https://store.steampowered.com/app/949230",
+          "is_winner": false
+        },
+        {
+          "name": "Company of Heroes 3",
+          "description": "Relic Entertainment / Sega",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1677280/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1677280",
+          "is_winner": false
+        },
+        {
+          "name": "Fire Emblem Engage",
+          "description": "Intelligent Systems / Nintendo",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/f/f6/Fire_Emblem_Engage.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Pikmin 4",
+          "description": "Nintendo EPD / Nintendo",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/4/4d/Pikmin_icon_4.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": true
+        }
+      ]
+    },
+    {
+      "name": "Best Sports/Racing Game",
+      "display_order": 21,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "EA Sports FC 24",
+          "description": "EA Vancouver, EA Romania / EA Sports",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/b/b3/EA_FC24_Cover.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "F1 23",
+          "description": "Codemasters / EA Sports",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2426210/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2426210",
+          "is_winner": false
+        },
+        {
+          "name": "Forza Motorsport",
+          "description": "Turn 10 Studios / Xbox Game Studios",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2440510/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2440510",
+          "is_winner": true
+        },
+        {
+          "name": "Hot Wheels Unleashed 2: Turbocharged",
+          "description": "Milestone",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2051120/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2051120",
+          "is_winner": false
+        },
+        {
+          "name": "The Crew Motorfest",
+          "description": "Ubisoft Ivory Tower / Ubisoft",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2698940/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2698940",
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Best Multiplayer Game",
+      "display_order": 22,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Baldur's Gate 3",
+          "description": "Larian Studios",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1086940/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1086940",
+          "is_winner": true
+        },
+        {
+          "name": "Diablo IV",
+          "description": "Blizzard Team 3, Blizzard Albany / Blizzard Entertainment",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2344520/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2344520",
+          "is_winner": false
+        },
+        {
+          "name": "Party Animals",
+          "description": "Recreate Games / Source Technology",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1260320/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1260320",
+          "is_winner": false
+        },
+        {
+          "name": "Street Fighter 6",
+          "description": "Capcom",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1364780/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1364780",
+          "is_winner": false
+        },
+        {
+          "name": "Super Mario Bros. Wonder",
+          "description": "Nintendo EPD / Nintendo",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/a/a3/Mariowonder.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Innovation in Accessibility",
+      "display_order": 23,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Diablo IV",
+          "description": "Blizzard Team 3, Blizzard Albany / Blizzard Entertainment",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2344520/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2344520",
+          "is_winner": false
+        },
+        {
+          "name": "Forza Motorsport",
+          "description": "Turn 10 Studios / Xbox Game Studios",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2440510/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2440510",
+          "is_winner": true
+        },
+        {
+          "name": "Hi-Fi Rush",
+          "description": "Tango Gameworks / Bethesda Softworks",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1817230/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1817230",
+          "is_winner": false
+        },
+        {
+          "name": "Marvel's Spider-Man 2",
+          "description": "Insomniac Games / Sony Interactive Entertainment",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2651280/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2651280",
+          "is_winner": false
+        },
+        {
+          "name": "Mortal Kombat 1",
+          "description": "NetherRealm Studios / Warner Bros. Games",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1971870/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1971870",
+          "is_winner": false
+        },
+        {
+          "name": "Street Fighter 6",
+          "description": "Capcom",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1364780/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1364780",
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Best Adaptation",
+      "display_order": 24,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Castlevania: Nocturne",
+          "description": "Powerhouse Animation / Netflix",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/e/e9/Castlevania_Nocturne_Season_1_%282023%29_poster.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Gran Turismo",
+          "description": "PlayStation Productions / Sony Pictures Releasing",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/2/20/GranTurismoMoviePoster.jpeg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "The Last of Us",
+          "description": "PlayStation Productions / HBO",
+          "image_url": null,
+          "external_url": null,
+          "is_winner": true
+        },
+        {
+          "name": "The Super Mario Bros. Movie",
+          "description": "Illumination, Nintendo / Universal Pictures",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/4/44/The_Super_Mario_Bros._Movie_poster.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Twisted Metal",
+          "description": "PlayStation Productions / Peacock",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/en/thumb/8/8f/Twisted_Metal_TV_series_logo.webp/330px-Twisted_Metal_TV_series_logo.webp?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Most Anticipated Game",
+      "display_order": 25,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Final Fantasy VII Rebirth",
+          "description": "Square Enix Creative Business Unit I / Square Enix",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2909400/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2909400",
+          "is_winner": true
+        },
+        {
+          "name": "Hades II",
+          "description": "Supergiant Games",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1145350/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1145350",
+          "is_winner": false
+        },
+        {
+          "name": "Like a Dragon: Infinite Wealth",
+          "description": "Ryu Ga Gotoku Studio / Sega",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2072450/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2072450",
+          "is_winner": false
+        },
+        {
+          "name": "Star Wars Outlaws",
+          "description": "Massive Entertainment / Ubisoft",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2842040/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2842040",
+          "is_winner": false
+        },
+        {
+          "name": "Tekken 8",
+          "description": "Bandai Namco Studios, Arika / Bandai Namco Entertainment",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1778820/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1778820",
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Players' Voice",
+      "display_order": 26,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Baldur's Gate 3",
+          "description": "Larian Studios",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1086940/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1086940",
+          "is_winner": true
+        },
+        {
+          "name": "Cyberpunk 2077: Phantom Liberty",
+          "description": "CD Projekt Red / CD Projekt",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2138330/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2138330",
+          "is_winner": false
+        },
+        {
+          "name": "Genshin Impact",
+          "description": "miHoYo / HoYoverse",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/en/thumb/5/5d/Genshin_Impact_logo.svg/330px-Genshin_Impact_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Marvel's Spider-Man 2",
+          "description": "Insomniac Games / Sony Interactive Entertainment",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2651280/header.jpg",
+          "external_url": "https://store.steampowered.com/app/2651280",
+          "is_winner": false
+        },
+        {
+          "name": "The Legend of Zelda: Tears of the Kingdom",
+          "description": "Nintendo EPD / Nintendo",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/f/fb/The_Legend_of_Zelda_Tears_of_the_Kingdom_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Best Esports Game",
+      "display_order": 27,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Counter-Strike 2",
+          "description": "Valve",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/730/header.jpg",
+          "external_url": "https://store.steampowered.com/app/730",
+          "is_winner": false
+        },
+        {
+          "name": "Dota 2",
+          "description": "Valve",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/570/header.jpg",
+          "external_url": "https://store.steampowered.com/app/570",
+          "is_winner": false
+        },
+        {
+          "name": "League of Legends",
+          "description": "Riot Games",
+          "image_url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1276800/header.jpg",
+          "external_url": "https://store.steampowered.com/app/1276800",
+          "is_winner": false
+        },
+        {
+          "name": "PUBG Mobile",
+          "description": "Lightspeed & Quantum Studio / Level Infinite",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/PUBG_Mobile_simple_logo_black.svg/330px-PUBG_Mobile_simple_logo_black.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Valorant",
+          "description": "Riot Games",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Valorant_logo_-_pink_color_version.svg/330px-Valorant_logo_-_pink_color_version.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": true
+        }
+      ]
+    },
+    {
+      "name": "Best Esports Athlete",
+      "display_order": 28,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Lee \"Faker\" Sang-hyeok",
+          "description": "T1 · League of Legends",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/T1_Faker_Lee_Sang-Hyeok_in_a_2026_Interview.png/330px-T1_Faker_Lee_Sang-Hyeok_in_a_2026_Interview.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": true
+        },
+        {
+          "name": "Mathieu \"ZywOo\" Herbaut",
+          "description": "Team Vitality · Counter-Strike: Global Offensive",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Zywoo_in_2022_%28cropped%29.jpg/330px-Zywoo_in_2022_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Max \"Demon1\" Mazanov",
+          "description": "Evil Geniuses · Valorant",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/EGlogo.png/330px-EGlogo.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Paco \"HyDra\" Rusiewiez",
+          "description": "New York Subliners · Call of Duty",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/7/7d/C9_New_York.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Park \"Ruler\" Jae-hyuk",
+          "description": "JD Gaming · League of Legends",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/RulerPortrait2026.png/330px-RulerPortrait2026.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Phillip \"ImperialHal\" Dosen",
+          "description": "TSM · Apex Legends",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/5/58/ImperialHal_2023.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Best Esports Team",
+      "display_order": 29,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Evil Geniuses",
+          "description": "Valorant",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/EGlogo.png/330px-EGlogo.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Fnatic",
+          "description": "Valorant",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/43/Esports_organization_Fnatic_logo.svg/330px-Esports_organization_Fnatic_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Gaimin Gladiators",
+          "description": "Dota 2",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/3/31/Dota_2_Steam_artwork.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "JD Gaming",
+          "description": "League of Legends",
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/7/7d/JD_Gaming_logo.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": true
+        },
+        {
+          "name": "Team Vitality",
+          "description": "Counter-Strike 2",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/49/Team_Vitality_logo.svg/330px-Team_Vitality_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Best Esports Coach",
+      "display_order": 30,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Christine \"potter\" Chi",
+          "description": "Evil Geniuses · Valorant",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/EGlogo.png/330px-EGlogo.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": true
+        },
+        {
+          "name": "Danny \"zonic\" Sørensen",
+          "description": "Team Vitality · Counter-Strike: Global Offensive",
+          "image_url": null,
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Jordan \"Gunba\" Graham",
+          "description": "Florida Mayhem · Overwatch 2",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/en/thumb/b/b5/Florida_Mayhem_logo.svg/330px-Florida_Mayhem_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Rémy \"XTQZZZ\" Quoniam",
+          "description": "Team Vitality · Counter-Strike: Global Offensive",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/49/Team_Vitality_logo.svg/330px-Team_Vitality_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Yoon \"Homme\" Sung-young",
+          "description": "JD Gaming · League of Legends",
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/League_of_Legends_2019_vector.svg/330px-League_of_Legends_2019_vector.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Best Esports Event",
+      "display_order": 31,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "2023 League of Legends World Championship",
+          "description": null,
+          "image_url": "https://thumb.wikimedia.org/wikipedia/en/thumb/5/5f/LOL_Worlds_logo.svg/330px-LOL_Worlds_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": true
+        },
+        {
+          "name": "2023 Valorant Champions",
+          "description": null,
+          "image_url": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f1/VCT_Valorant_Champions_Tour_Logo_2023.png/330px-VCT_Valorant_Champions_Tour_Logo_2023.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "BLAST.tv Paris Major 2023",
+          "description": null,
+          "image_url": "https://thumb.wikimedia.org/wikipedia/en/thumb/3/37/BLAST_Paris_Major_2023_logo.png/330px-BLAST_Paris_Major_2023_logo.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Evo 2023",
+          "description": null,
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/3/36/Evo_Championship_Series_Logo.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "The International 2023",
+          "description": null,
+          "image_url": "https://thumb.wikimedia.org/wikipedia/en/thumb/8/81/The_International_2023_logo.png/330px-The_International_2023_logo.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        }
+      ]
+    },
+    {
+      "name": "Content Creator of the Year",
+      "display_order": 32,
+      "points_weight": 5,
+      "nominees": [
+        {
+          "name": "Ironmouse",
+          "description": null,
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/0/0e/Ironmouse_YT_Portrait.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": true
+        },
+        {
+          "name": "People Make Games",
+          "description": null,
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/People_Make_Games_logo.svg/330px-People_Make_Games_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Quackity",
+          "description": null,
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Quackity_by_Gage_Skidmore.jpg/330px-Quackity_by_Gage_Skidmore.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "Spreen",
+          "description": null,
+          "image_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Spreen_2024.jpg/330px-Spreen_2024.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+          "external_url": null,
+          "is_winner": false
+        },
+        {
+          "name": "SypherPK",
+          "description": null,
+          "image_url": "https://upload.wikimedia.org/wikipedia/en/0/04/SypherPK_icon.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+          "external_url": null,
+          "is_winner": false
+        }
+      ]
+    }
+  ]
+}

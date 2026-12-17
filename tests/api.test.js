@@ -59,35 +59,7 @@ describe('TGA Winners API End-to-End', () => {
     assert.equal(loginRes.status, 200);
     adminCookie = loginRes.headers.get('set-cookie').split(';')[0];
 
-    // 3. Create 2025 edition (past, voting closed) with weighted GOTY (10 pts)
-    const ed2025Res = await fetch(`${baseUrl}/api/admin/editions`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
-      body: JSON.stringify({
-        year: 2025,
-        voting_start: '2025-11-01T12:00:00.000Z',
-        voting_end: '2025-12-10T21:00:00.000Z',
-        event_date: '2025-12-10T21:30:00.000Z',
-      }),
-    });
-    assert.equal(ed2025Res.status, 201);
-    const { edition: ed2025 } = await ed2025Res.json();
-
-    const cat1Res = await fetch(`${baseUrl}/api/admin/editions/${ed2025.id}/categories`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
-      body: JSON.stringify({ name: 'Game of the Year', points_weight: 10 }),
-    });
-    assert.equal(cat1Res.status, 201);
-
-    const cat2Res = await fetch(`${baseUrl}/api/admin/editions/${ed2025.id}/categories`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
-      body: JSON.stringify({ name: 'Best Direction', points_weight: 5 }),
-    });
-    assert.equal(cat2Res.status, 201);
-
-    // 4. Create 2026 edition (voting open) cloning categories + weights from 2025
+    // 3. Create 2026 edition (voting open) with weighted GOTY (10 pts)
     const now = Date.now();
     const ed2026Res = await fetch(`${baseUrl}/api/admin/editions`, {
       method: 'POST',
@@ -97,12 +69,41 @@ describe('TGA Winners API End-to-End', () => {
         voting_start: new Date(now - 3600_000).toISOString(),
         voting_end: new Date(now + 3600_000).toISOString(),
         event_date: new Date(now + 7200_000).toISOString(),
-        import_previous: true,
       }),
     });
     assert.equal(ed2026Res.status, 201);
-    const ed2026Payload = await ed2026Res.json();
-    assert.equal(ed2026Payload.imported_categories_count, 2);
+    const { edition: ed2026 } = await ed2026Res.json();
+
+    const cat1Res = await fetch(`${baseUrl}/api/admin/editions/${ed2026.id}/categories`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({ name: 'Game of the Year', points_weight: 10 }),
+    });
+    assert.equal(cat1Res.status, 201);
+
+    const cat2Res = await fetch(`${baseUrl}/api/admin/editions/${ed2026.id}/categories`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({ name: 'Best Direction', points_weight: 5 }),
+    });
+    assert.equal(cat2Res.status, 201);
+
+    // 4. Create 2027 edition (future, voting not yet open) cloning categories + weights from 2026
+    const ed2027Res = await fetch(`${baseUrl}/api/admin/editions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({
+        year: 2027,
+        voting_start: new Date(now + 86_400_000).toISOString(),
+        voting_end: new Date(now + 2 * 86_400_000).toISOString(),
+        event_date: new Date(now + 3 * 86_400_000).toISOString(),
+        import_previous: true,
+      }),
+    });
+    assert.equal(ed2027Res.status, 201);
+    const ed2027Payload = await ed2027Res.json();
+    const ed2027 = ed2027Payload.edition;
+    assert.equal(ed2027Payload.imported_categories_count, 2);
 
     const activeRes = await fetch(`${baseUrl}/api/editions/active`);
     const activeData = await activeRes.json();
@@ -389,14 +390,14 @@ describe('TGA Winners API End-to-End', () => {
     assert.equal(claimedData.votes.length, 1);
 
     // 16. Anúncios de jogos por edição (CRUD admin, import JSON, preset 2026 e rota pública)
-    const emptyAnnRes = await fetch(`${baseUrl}/api/editions/2025/announcements`);
+    const emptyAnnRes = await fetch(`${baseUrl}/api/editions/2027/announcements`);
     assert.equal(emptyAnnRes.status, 200);
     const emptyAnnData = await emptyAnnRes.json();
-    assert.equal(emptyAnnData.edition.year, 2025);
+    assert.equal(emptyAnnData.edition.year, 2027);
     assert.equal(emptyAnnData.announcements.length, 0);
 
     const createAnnRes = await fetch(
-      `${baseUrl}/api/admin/editions/${ed2025.id}/announcements`,
+      `${baseUrl}/api/admin/editions/${ed2027.id}/announcements`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
@@ -427,7 +428,7 @@ describe('TGA Winners API End-to-End', () => {
     assert.equal(updatedAnn.is_highlight, false);
 
     const importAnnRes = await fetch(
-      `${baseUrl}/api/admin/editions/${ed2025.id}/announcements/import-json`,
+      `${baseUrl}/api/admin/editions/${ed2027.id}/announcements/import-json`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
@@ -452,6 +453,13 @@ describe('TGA Winners API End-to-End', () => {
       headers: { Cookie: adminCookie },
     });
     assert.equal(delAnnRes.status, 200);
+
+    // Remove a edição futura auxiliar (2027) para manter 2026 como única edição de bolão ativa
+    const delEd2027Res = await fetch(`${baseUrl}/api/admin/editions/${ed2027.id}`, {
+      method: 'DELETE',
+      headers: { Cookie: adminCookie },
+    });
+    assert.equal(delEd2027Res.status, 200);
 
     // Seed do catálogo oficial TGA 2026
     const seedRes = await fetch(
@@ -629,15 +637,15 @@ describe('TGA Winners API End-to-End', () => {
     const presetsDir = path.join(tmpDir, 'edition-presets');
     fs.mkdirSync(presetsDir, { recursive: true });
 
-    // Preset de edição arquivada (2024)
-    const preset2024Path = path.join(presetsDir, 'tga-2024.json');
+    // Preset sintético de edição arquivada (2099, sem colidir com presets históricos reais)
+    const preset2099Path = path.join(presetsDir, 'tga-2099.json');
     fs.writeFileSync(
-      preset2024Path,
+      preset2099Path,
       JSON.stringify({
         schema: 'tga-winners-edition-preset/v1',
-        year: 2024,
-        event_date: '2024-12-12T00:30:00.000Z',
-        source_name: 'The Game Awards 2024',
+        year: 2099,
+        event_date: '2099-12-12T00:30:00.000Z',
+        source_name: 'The Game Awards 2099',
         categories: [
           {
             name: 'Game of the Year',
@@ -674,7 +682,7 @@ describe('TGA Winners API End-to-End', () => {
       })
     );
 
-    // 1. Primeiro seed: cria 2024 como arquivo e NUNCA sobrescreve 2026 (bolão)
+    // 1. Primeiro seed: cria 2099 como arquivo e NUNCA sobrescreve 2026 (bolão)
     const firstSeed = seedPresetArchiveEditions(getDb(), {
       presetsDir,
       seedAnnouncements: false,
@@ -692,13 +700,13 @@ describe('TGA Winners API End-to-End', () => {
     assert.equal(secondSeed.unchanged, 1);
     assert.equal(secondSeed.skipped_pool, 1);
 
-    // 3. Atualização incremental do preset 2024: adiciona indicado faltante sem duplicar existentes
+    // 3. Atualização incremental do preset 2099: adiciona indicado faltante sem duplicar existentes
     fs.writeFileSync(
-      preset2024Path,
+      preset2099Path,
       JSON.stringify({
         schema: 'tga-winners-edition-preset/v1',
-        year: 2024,
-        event_date: '2024-12-12T00:30:00.000Z',
+        year: 2099,
+        event_date: '2099-12-12T00:30:00.000Z',
         categories: [
           {
             name: 'Game of the Year',
@@ -726,41 +734,44 @@ describe('TGA Winners API End-to-End', () => {
     // 4. Isolamento nas listagens públicas e Hall da Fama
     const poolOnlyRes = await fetch(`${baseUrl}/api/editions`);
     const poolOnlyData = await poolOnlyRes.json();
+    assert.equal(poolOnlyData.editions.some((e) => e.year === 2099), false);
     assert.equal(poolOnlyData.editions.some((e) => e.year === 2024), false);
     assert.equal(poolOnlyData.editions.some((e) => e.year === 2026), true);
 
     const withArchiveRes = await fetch(`${baseUrl}/api/editions?include_archive=1`);
     const withArchiveData = await withArchiveRes.json();
-    const arch2024 = withArchiveData.editions.find((e) => e.year === 2024);
-    assert.ok(arch2024);
-    assert.equal(arch2024.is_archive, true);
-    assert.equal(arch2024.is_finished, true);
+    const arch2099 = withArchiveData.editions.find((e) => e.year === 2099);
+    assert.ok(arch2099);
+    assert.equal(arch2099.is_archive, true);
+    assert.equal(arch2099.is_finished, true);
 
-    // Edição ativa continua sendo do bolão (2026), e o seletor do bolão não traz 2024
+    // Edição ativa continua sendo do bolão (2026), e o seletor do bolão não traz arquivo
     const activeRes = await fetch(`${baseUrl}/api/editions/active`);
     const activeData = await activeRes.json();
     assert.equal(activeData.edition.year, 2026);
-    assert.equal(activeData.editions.some((e) => e.year === 2024), false);
+    assert.equal(activeData.editions.some((e) => e.year === 2099), false);
+    assert.equal(activeData.editions.some((e) => e.year === 2025), false);
 
     // Hall da Fama ignora edição arquivada sem votantes
     const historyRes = await fetch(`${baseUrl}/api/history`);
     const historyData = await historyRes.json();
+    assert.equal(historyData.champions_by_year.some((c) => c.year === 2099), false);
     assert.equal(historyData.champions_by_year.some((c) => c.year === 2024), false);
 
     // Anúncios expõem todas as edições (bolão + arquivo)
-    const ann2024Res = await fetch(`${baseUrl}/api/editions/2024/announcements`);
-    assert.equal(ann2024Res.status, 200);
-    const ann2024Data = await ann2024Res.json();
-    assert.equal(ann2024Data.edition.year, 2024);
-    assert.equal(ann2024Data.edition.is_archive, true);
-    assert.equal(ann2024Data.editions.some((e) => e.year === 2024), true);
-    assert.equal(ann2024Data.editions.some((e) => e.year === 2026), true);
+    const ann2099Res = await fetch(`${baseUrl}/api/editions/2099/announcements`);
+    assert.equal(ann2099Res.status, 200);
+    const ann2099Data = await ann2099Res.json();
+    assert.equal(ann2099Data.edition.year, 2099);
+    assert.equal(ann2099Data.edition.is_archive, true);
+    assert.equal(ann2099Data.editions.some((e) => e.year === 2099), true);
+    assert.equal(ann2099Data.editions.some((e) => e.year === 2026), true);
 
-    // Endpoint de arquivo retorna 2024 com GOTY vencedor e contagem de categorias decididas
+    // Endpoint de arquivo retorna 2099 com GOTY vencedor e contagem de categorias decididas
     const archiveRes = await fetch(`${baseUrl}/api/archive/editions`);
     assert.equal(archiveRes.status, 200);
     const archiveData = await archiveRes.json();
-    const archiveItem = archiveData.editions.find((e) => e.year === 2024);
+    const archiveItem = archiveData.editions.find((e) => e.year === 2099);
     assert.ok(archiveItem);
     assert.equal(archiveItem.categories_count, 2);
     assert.equal(archiveItem.decided_categories_count, 2);
@@ -776,21 +787,21 @@ describe('TGA Winners API End-to-End', () => {
     assert.equal(registerUserRes.status, 201);
     const userCookie = registerUserRes.headers.get('set-cookie').split(';')[0];
 
-    const voteArchiveRes = await fetch(`${baseUrl}/api/editions/2024/votes`, {
+    const voteArchiveRes = await fetch(`${baseUrl}/api/editions/2099/votes`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Cookie: userCookie },
       body: JSON.stringify({ votes: [] }),
     });
     assert.equal(voteArchiveRes.status, 403);
 
-    const bingoArchiveCardRes = await fetch(`${baseUrl}/api/editions/2024/bingo/card`, {
+    const bingoArchiveCardRes = await fetch(`${baseUrl}/api/editions/2099/bingo/card`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', Cookie: userCookie },
       body: JSON.stringify({ title: 'Teste', cells: [] }),
     });
     assert.equal(bingoArchiveCardRes.status, 403);
 
-    const bingoArchivePredsRes = await fetch(`${baseUrl}/api/editions/2024/predictions`, {
+    const bingoArchivePredsRes = await fetch(`${baseUrl}/api/editions/2099/predictions`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', Cookie: userCookie },
       body: JSON.stringify({ predictions: [{ text: 'Teste' }] }),
@@ -806,5 +817,44 @@ describe('TGA Winners API End-to-End', () => {
     const adminSeedData = await adminSeedRes.json();
     assert.equal(adminSeedData.ok, true);
     assert.ok(Array.isArray(adminSeedData.available_years));
+  });
+
+  it('Fase A2 — Lote 1 (2022–2025): auto-seed carrega edições históricas e anúncios com GOTYs corretos', async () => {
+    const expectedGotys = {
+      2025: 'Clair Obscur: Expedition 33',
+      2024: 'Astro Bot',
+      2023: "Baldur's Gate 3",
+      2022: 'Elden Ring',
+    };
+
+    const archiveRes = await fetch(`${baseUrl}/api/archive/editions`);
+    assert.equal(archiveRes.status, 200);
+    const archiveData = await archiveRes.json();
+
+    for (const [yearStr, expectedGoty] of Object.entries(expectedGotys)) {
+      const year = Number(yearStr);
+      const item = archiveData.editions.find((e) => e.year === year);
+      assert.ok(item, `Edição histórica ${year} deveria existir em /api/archive/editions`);
+      assert.equal(item.is_archive, true);
+      assert.equal(item.is_finished, true);
+      assert.ok(item.categories_count >= 28, `TGA ${year} deveria ter >= 28 categorias`);
+      assert.equal(
+        item.decided_categories_count,
+        item.categories_count,
+        `Todas as categorias do TGA ${year} devem ter vencedor decidido`
+      );
+      assert.equal(item.goty_winner?.name, expectedGoty);
+      assert.ok(
+        item.goty_winner?.image_url?.startsWith('https://'),
+        `GOTY ${year} deveria ter capa válida`
+      );
+      assert.ok(item.announcements_count >= 25, `TGA ${year} deveria ter anúncios carregados`);
+
+      const annRes = await fetch(`${baseUrl}/api/editions/${year}/announcements`);
+      assert.equal(annRes.status, 200);
+      const annData = await annRes.json();
+      assert.equal(annData.announcements.length, item.announcements_count);
+      assert.ok(annData.summary.highlights >= 5, `TGA ${year} deveria ter destaques nos anúncios`);
+    }
   });
 });

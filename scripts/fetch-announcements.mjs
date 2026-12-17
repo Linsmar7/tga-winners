@@ -15,23 +15,39 @@ function normalizeKey(str) {
 
 function loadNomineeImageMap(year) {
   const map = new Map();
-  const candidatePath = path.resolve(process.cwd(), `tga-${year}-import.json`);
-  if (!fs.existsSync(candidatePath)) return map;
+  const candidates = [
+    path.resolve(process.cwd(), `server/presets/editions/tga-${year}.json`),
+    path.resolve(process.cwd(), `tga-${year}-import.json`),
+  ];
 
-  try {
-    const parsed = JSON.parse(fs.readFileSync(candidatePath, 'utf8'));
-    for (const cat of parsed.categories || []) {
-      for (const nom of cat.nominees || []) {
-        if (nom?.name && nom?.image_url) {
-          map.set(normalizeKey(nom.name), {
-            image_url: nom.image_url,
-            external_url: nom.external_url || null,
-          });
-        }
+  const editionsDir = path.resolve(process.cwd(), 'server/presets/editions');
+  if (fs.existsSync(editionsDir)) {
+    for (const file of fs.readdirSync(editionsDir).sort().reverse()) {
+      if (file.endsWith('.json')) {
+        const full = path.join(editionsDir, file);
+        if (!candidates.includes(full)) candidates.push(full);
       }
     }
-  } catch {
-    // ignora arquivo inválido
+  }
+
+  for (const candidatePath of candidates) {
+    if (!fs.existsSync(candidatePath)) continue;
+    try {
+      const parsed = JSON.parse(fs.readFileSync(candidatePath, 'utf8'));
+      for (const cat of parsed.categories || []) {
+        for (const nom of cat.nominees || []) {
+          const key = normalizeKey(nom?.name);
+          if (key && nom?.image_url && !map.has(key)) {
+            map.set(key, {
+              image_url: nom.image_url,
+              external_url: nom.external_url || null,
+            });
+          }
+        }
+      }
+    } catch {
+      // ignora arquivo inválido
+    }
   }
   return map;
 }
