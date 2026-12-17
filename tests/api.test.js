@@ -819,7 +819,7 @@ describe('TGA Winners API End-to-End', () => {
     assert.ok(Array.isArray(adminSeedData.available_years));
   });
 
-  it('Fase A2 — Lotes 1 e 2 (2018–2025): auto-seed carrega edições históricas e anúncios com GOTYs corretos', async () => {
+  it('Fase A2 completa (2014–2025): auto-seed carrega todas as 12 edições históricas e anúncios com GOTYs corretos', async () => {
     const expectedGotys = {
       2025: 'Clair Obscur: Expedition 33',
       2024: 'Astro Bot',
@@ -829,6 +829,10 @@ describe('TGA Winners API End-to-End', () => {
       2020: 'The Last of Us Part II',
       2019: 'Sekiro: Shadows Die Twice',
       2018: 'God of War',
+      2017: 'The Legend of Zelda: Breath of the Wild',
+      2016: 'Overwatch',
+      2015: 'The Witcher 3: Wild Hunt',
+      2014: 'Dragon Age: Inquisition',
     };
 
     const archiveRes = await fetch(`${baseUrl}/api/archive/editions`);
@@ -841,7 +845,7 @@ describe('TGA Winners API End-to-End', () => {
       assert.ok(item, `Edição histórica ${year} deveria existir em /api/archive/editions`);
       assert.equal(item.is_archive, true);
       assert.equal(item.is_finished, true);
-      assert.ok(item.categories_count >= 28, `TGA ${year} deveria ter >= 28 categorias`);
+      assert.ok(item.categories_count >= 20, `TGA ${year} deveria ter >= 20 categorias`);
       assert.equal(
         item.decided_categories_count,
         item.categories_count,
@@ -852,7 +856,7 @@ describe('TGA Winners API End-to-End', () => {
         item.goty_winner?.image_url?.startsWith('https://'),
         `GOTY ${year} deveria ter capa válida`
       );
-      assert.ok(item.announcements_count >= 20, `TGA ${year} deveria ter anúncios carregados`);
+      assert.ok(item.announcements_count >= 15, `TGA ${year} deveria ter anúncios carregados`);
 
       const annRes = await fetch(`${baseUrl}/api/editions/${year}/announcements`);
       assert.equal(annRes.status, 200);

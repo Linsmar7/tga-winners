@@ -15,7 +15,7 @@ Este documento divide as duas próximas grandes iniciativas do **TGA Winners** e
 | Trilha | Fase | Título | Status |
 |---|---|---|---|
 | **A — Arquivo & Minigame** | **A1** | Base de Edições Arquivadas (Schema, Isolamento & Seed) | `[x]` Concluída |
-| **A — Arquivo & Minigame** | **A2** | Presets Históricos 2014–2025 (Vencedores & Anúncios em lotes) | `[~]` Em andamento (Lote 2/3) |
+| **A — Arquivo & Minigame** | **A2** | Presets Históricos 2014–2025 (Vencedores & Anúncios em lotes) | `[x]` Concluída |
 | **A — Arquivo & Minigame** | **A3** | Navegação do Arquivo TGA (Vencedores, Busca & Anúncios por ano) | `[ ]` Pendente |
 | **A — Arquivo & Minigame** | **A4** | Minigame "Adivinhe os Vencedores" (Anti-spoiler + Placar próprio) | `[ ]` Pendente |
 | **B — Meu TGA Pessoal** | **B1** | Prazo de Revelação dos Indicados + Schema & API do Meu TGA | `[ ]` Pendente |
@@ -65,7 +65,7 @@ Este documento divide as duas próximas grandes iniciativas do **TGA Winners** e
 ---
 
 ### Fase A2 — Curadoria e Presets Históricos (2014–2025 em lotes)
-- **Status:** `[~]` Em andamento (Lote 2/3 concluído)
+- **Status:** `[x]` Concluída
 - **Dependências:** Fase A1 concluída
 - **Objetivo:** Preencher os arquivos de preset reais para todas as edições do The Game Awards de **2014 até 2025** (indicados, vencedores oficiais e principais anúncios), dividindo em **3 lotes** para revisão limpa e precisa.
 
@@ -101,7 +101,7 @@ Este documento divide as duas próximas grandes iniciativas do **TGA Winners** e
 **Divisão recomendada em 3 lotes (1 conversa por lote):**
 - [x] **Lote 1 (2022–2025):** criar `tga-2025`, `tga-2024`, `tga-2023`, `tga-2022` (editions + announcements) + enriquecer capas via `scripts/fetch-nominees.mjs` e `scripts/fetch-announcements.mjs`.
 - [x] **Lote 2 (2018–2021):** criar `tga-2021`, `tga-2020`, `tga-2019`, `tga-2018` (editions + announcements) + capas.
-- [ ] **Lote 3 (2014–2017):** criar `tga-2017`, `tga-2016`, `tga-2015`, `tga-2014` (editions + announcements) + capas.
+- [x] **Lote 3 (2014–2017):** criar `tga-2017`, `tga-2016`, `tga-2015`, `tga-2014` (editions + announcements) + capas.
 
 **Critérios de conclusão (por lote):**
 - Cada ano tem todas as categorias principais e todos os indicados com exatamente o(s) vencedor(es) oficial(is) marcados (`is_winner: true`).

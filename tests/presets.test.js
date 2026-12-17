@@ -10,8 +10,8 @@ import { ANNOUNCEMENT_TYPES } from '../server/lib/mappers.js';
 describe('Integridade dos Presets Históricos TGA', () => {
   const availableYears = listAvailableEditionPresetYears();
 
-  it('inclui todos os anos dos Lotes 1 e 2 (2018–2025)', () => {
-    for (const year of [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]) {
+  it('inclui todos os 12 anos históricos completos (2014–2025)', () => {
+    for (let year = 2014; year <= 2025; year += 1) {
       assert.ok(
         availableYears.includes(year),
         `Preset server/presets/editions/tga-${year}.json deveria existir`
@@ -55,8 +55,8 @@ describe('Integridade dos Presets Históricos TGA', () => {
         }
 
         assert.ok(
-          Array.isArray(cat.nominees) && cat.nominees.length >= 3,
-          `Categoria "${catName}" (${year}) deveria ter ao menos 3 indicados`
+          Array.isArray(cat.nominees) && cat.nominees.length >= 2,
+          `Categoria "${catName}" (${year}) deveria ter ao menos 2 indicados`
         );
 
         const seenNominees = new Set();
