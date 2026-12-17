@@ -10,8 +10,8 @@ import { ANNOUNCEMENT_TYPES } from '../server/lib/mappers.js';
 describe('Integridade dos Presets Históricos TGA', () => {
   const availableYears = listAvailableEditionPresetYears();
 
-  it('inclui todos os anos do Lote 1 (2022–2025)', () => {
-    for (const year of [2022, 2023, 2024, 2025]) {
+  it('inclui todos os anos dos Lotes 1 e 2 (2018–2025)', () => {
+    for (const year of [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]) {
       assert.ok(
         availableYears.includes(year),
         `Preset server/presets/editions/tga-${year}.json deveria existir`

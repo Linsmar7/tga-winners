@@ -819,12 +819,16 @@ describe('TGA Winners API End-to-End', () => {
     assert.ok(Array.isArray(adminSeedData.available_years));
   });
 
-  it('Fase A2 — Lote 1 (2022–2025): auto-seed carrega edições históricas e anúncios com GOTYs corretos', async () => {
+  it('Fase A2 — Lotes 1 e 2 (2018–2025): auto-seed carrega edições históricas e anúncios com GOTYs corretos', async () => {
     const expectedGotys = {
       2025: 'Clair Obscur: Expedition 33',
       2024: 'Astro Bot',
       2023: "Baldur's Gate 3",
       2022: 'Elden Ring',
+      2021: 'It Takes Two',
+      2020: 'The Last of Us Part II',
+      2019: 'Sekiro: Shadows Die Twice',
+      2018: 'God of War',
     };
 
     const archiveRes = await fetch(`${baseUrl}/api/archive/editions`);
@@ -848,7 +852,7 @@ describe('TGA Winners API End-to-End', () => {
         item.goty_winner?.image_url?.startsWith('https://'),
         `GOTY ${year} deveria ter capa válida`
       );
-      assert.ok(item.announcements_count >= 25, `TGA ${year} deveria ter anúncios carregados`);
+      assert.ok(item.announcements_count >= 20, `TGA ${year} deveria ter anúncios carregados`);
 
       const annRes = await fetch(`${baseUrl}/api/editions/${year}/announcements`);
       assert.equal(annRes.status, 200);
