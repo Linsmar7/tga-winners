@@ -19,7 +19,12 @@ import { cleanupOrphanUpload } from './media.js';
 
 const router = express.Router();
 
-function validateEditionInput({ year, voting_start, voting_end, event_date }) {
+function toOptionalIso(raw) {
+  if (raw === null || raw === undefined || raw === '') return null;
+  return new Date(raw).toISOString();
+}
+
+function validateEditionInput({ year, voting_start, voting_end, event_date, nominees_reveal_at }) {
   if (!Number.isInteger(year) || year < 2014 || year > 2100) {
     return 'Ano inválido.';
   }
@@ -31,6 +36,12 @@ function validateEditionInput({ year, voting_start, voting_end, event_date }) {
   const eventMs = new Date(event_date).getTime();
   if (Number.isNaN(startMs) || Number.isNaN(endMs) || Number.isNaN(eventMs)) {
     return 'Formato de data inválido.';
+  }
+  if (nominees_reveal_at !== undefined && nominees_reveal_at !== null && nominees_reveal_at !== '') {
+    const revealMs = new Date(nominees_reveal_at).getTime();
+    if (Number.isNaN(revealMs)) {
+      return 'Formato de data inválido para revelação dos indicados.';
+    }
   }
   if (startMs >= endMs) {
     return 'O fim da votação deve ser posterior ao início.';
@@ -146,6 +157,7 @@ router.post('/editions', (req, res) => {
     voting_start,
     voting_end,
     event_date,
+    nominees_reveal_at,
     is_archive,
     clone_from_edition_id,
     import_previous,
@@ -157,6 +169,7 @@ router.post('/editions', (req, res) => {
     voting_start,
     voting_end,
     event_date,
+    nominees_reveal_at,
   });
   if (validationErr) {
     return res.status(400).json({ error: validationErr });
@@ -169,18 +182,20 @@ router.post('/editions', (req, res) => {
 
   const isArchiveFlag = is_archive ? 1 : 0;
   const isFinishedFlag = isArchiveFlag ? 1 : 0;
+  const revealIso = toOptionalIso(nominees_reveal_at);
 
   const createTx = db.transaction(() => {
     const info = db
       .prepare(
-        `INSERT INTO editions (year, voting_start, voting_end, event_date, is_finished, is_archive)
-         VALUES (?, ?, ?, ?, ?, ?)`
+        `INSERT INTO editions (year, voting_start, voting_end, event_date, nominees_reveal_at, is_finished, is_archive)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
         parsedYear,
         new Date(voting_start).toISOString(),
         new Date(voting_end).toISOString(),
         new Date(event_date).toISOString(),
+        revealIso,
         isFinishedFlag,
         isArchiveFlag
       );
@@ -244,12 +259,25 @@ router.put('/editions/:id', (req, res) => {
   const voting_start = req.body?.voting_start ?? existing.voting_start;
   const voting_end = req.body?.voting_end ?? existing.voting_end;
   const event_date = req.body?.event_date ?? existing.event_date;
+  const hasRevealInBody = Object.prototype.hasOwnProperty.call(
+    req.body || {},
+    'nominees_reveal_at'
+  );
+  const nominees_reveal_at = hasRevealInBody
+    ? req.body.nominees_reveal_at
+    : existing.nominees_reveal_at;
   const is_finished =
     req.body?.is_finished !== undefined ? (req.body.is_finished ? 1 : 0) : existing.is_finished;
   const is_archive =
     req.body?.is_archive !== undefined ? (req.body.is_archive ? 1 : 0) : existing.is_archive;
 
-  const validationErr = validateEditionInput({ year, voting_start, voting_end, event_date });
+  const validationErr = validateEditionInput({
+    year,
+    voting_start,
+    voting_end,
+    event_date,
+    nominees_reveal_at,
+  });
   if (validationErr) {
     return res.status(400).json({ error: validationErr });
   }
@@ -263,13 +291,14 @@ router.put('/editions/:id', (req, res) => {
 
   db.prepare(
     `UPDATE editions
-     SET year = ?, voting_start = ?, voting_end = ?, event_date = ?, is_finished = ?, is_archive = ?
+     SET year = ?, voting_start = ?, voting_end = ?, event_date = ?, nominees_reveal_at = ?, is_finished = ?, is_archive = ?
      WHERE id = ?`
   ).run(
     year,
     new Date(voting_start).toISOString(),
     new Date(voting_end).toISOString(),
     new Date(event_date).toISOString(),
+    toOptionalIso(nominees_reveal_at),
     is_finished,
     is_archive,
     editionId
@@ -279,6 +308,7 @@ router.put('/editions/:id', (req, res) => {
   broadcastEditionEvent(updated.year, 'edition_updated', {
     edition_id: updated.id,
     year: updated.year,
+    nominees_reveal_at: updated.nominees_reveal_at || null,
     is_finished: Boolean(updated.is_finished),
   });
   return res.json({ edition: formatEdition(updated) });

@@ -35,6 +35,7 @@ export function initDatabase(dbPath = getDefaultDbPath()) {
       voting_start TEXT NOT NULL,
       voting_end TEXT NOT NULL,
       event_date TEXT NOT NULL,
+      nominees_reveal_at TEXT,
       is_finished INTEGER NOT NULL DEFAULT 0,
       is_archive INTEGER NOT NULL DEFAULT 0
     );
@@ -174,6 +175,26 @@ export function initDatabase(dbPath = getDefaultDbPath()) {
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE IF NOT EXISTS user_personal_tga_picks (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      edition_id INTEGER NOT NULL,
+      user_id INTEGER NOT NULL,
+      category_id INTEGER NOT NULL,
+      slot_position INTEGER NOT NULL,
+      game_name TEXT NOT NULL,
+      is_predicted_winner INTEGER NOT NULL DEFAULT 0,
+      matched_nominee_id INTEGER,
+      is_nominee_hit INTEGER NOT NULL DEFAULT 0,
+      is_winner_hit INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      UNIQUE (edition_id, user_id, category_id, slot_position),
+      FOREIGN KEY (edition_id) REFERENCES editions(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE,
+      FOREIGN KEY (matched_nominee_id) REFERENCES nominees(id) ON DELETE SET NULL
+    );
+
     CREATE TABLE IF NOT EXISTS archive_quiz_sessions (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER,
@@ -205,6 +226,9 @@ export function initDatabase(dbPath = getDefaultDbPath()) {
     CREATE INDEX IF NOT EXISTS idx_user_bingo_cards_edition ON user_bingo_cards(edition_id);
     CREATE INDEX IF NOT EXISTS idx_user_bingo_cells_card ON user_bingo_cells(card_id, position);
     CREATE INDEX IF NOT EXISTS idx_user_predictions_edition_user ON user_predictions(edition_id, user_id, position);
+    CREATE INDEX IF NOT EXISTS idx_personal_tga_edition_user ON user_personal_tga_picks(edition_id, user_id, category_id, slot_position);
+    CREATE INDEX IF NOT EXISTS idx_personal_tga_edition_cat ON user_personal_tga_picks(edition_id, category_id);
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_personal_tga_one_winner ON user_personal_tga_picks(edition_id, user_id, category_id) WHERE is_predicted_winner = 1;
     CREATE INDEX IF NOT EXISTS idx_archive_quiz_sessions_leaderboard ON archive_quiz_sessions(mode, target_year, finished_at, score DESC);
     CREATE INDEX IF NOT EXISTS idx_archive_quiz_sessions_user ON archive_quiz_sessions(user_id, finished_at);
   `);
@@ -231,6 +255,10 @@ export function initDatabase(dbPath = getDefaultDbPath()) {
 
   if (!hasColumn(db, 'editions', 'is_archive')) {
     db.exec('ALTER TABLE editions ADD COLUMN is_archive INTEGER NOT NULL DEFAULT 0;');
+  }
+
+  if (!hasColumn(db, 'editions', 'nominees_reveal_at')) {
+    db.exec('ALTER TABLE editions ADD COLUMN nominees_reveal_at TEXT;');
   }
 
   // Backfill de decided_at para vencedores já marcados antes da migração (base 17/11/2026)

@@ -15,6 +15,7 @@ function toLocalDatetimeInput(iso) {
 
 function defaultEditionDates(year) {
   return {
+    nominees_reveal_at: `${year}-11-16T14:00`,
     voting_start: `${year}-11-18T14:00`,
     voting_end: `${year}-12-10T21:00`,
     event_date: `${year}-12-10T21:30`,
@@ -58,6 +59,9 @@ export default function EditionsTab({
           voting_start: new Date(newEdition.voting_start).toISOString(),
           voting_end: new Date(newEdition.voting_end).toISOString(),
           event_date: new Date(newEdition.event_date).toISOString(),
+          nominees_reveal_at: newEdition.nominees_reveal_at
+            ? new Date(newEdition.nominees_reveal_at).toISOString()
+            : null,
           import_previous: Boolean(newEdition.import_previous),
         },
       });
@@ -92,6 +96,9 @@ export default function EditionsTab({
           voting_start: new Date(editingEdition.voting_start).toISOString(),
           voting_end: new Date(editingEdition.voting_end).toISOString(),
           event_date: new Date(editingEdition.event_date).toISOString(),
+          nominees_reveal_at: editingEdition.nominees_reveal_at
+            ? new Date(editingEdition.nominees_reveal_at).toISOString()
+            : null,
           is_finished: Boolean(editingEdition.is_finished),
           is_archive: Boolean(editingEdition.is_archive),
         },
@@ -173,6 +180,27 @@ export default function EditionsTab({
               }}
               className="tabular-score w-full rounded-lg border border-line-control bg-obsidian px-3 py-2 font-mono text-sm text-ink focus:border-gold-500"
             />
+          </div>
+
+          <div>
+            <label
+              htmlFor="new-edition-reveal"
+              className="mb-1.5 block text-xs font-semibold text-ink-muted"
+            >
+              Revelação dos Indicados (opcional)
+            </label>
+            <input
+              id="new-edition-reveal"
+              type="datetime-local"
+              value={newEdition.nominees_reveal_at}
+              onChange={(e) =>
+                setNewEdition((prev) => ({ ...prev, nominees_reveal_at: e.target.value }))
+              }
+              className="w-full rounded-lg border border-line-control bg-obsidian px-3 py-2 text-sm text-ink focus:border-gold-500"
+            />
+            <p className="mt-1 text-[11px] text-ink-dim">
+              Data em que o TGA revela os indicados — fecha o Meu TGA Pessoal
+            </p>
           </div>
 
           <div>
@@ -341,6 +369,29 @@ export default function EditionsTab({
                             className="w-full rounded-lg border border-line-control bg-obsidian px-3 py-1.5 text-sm text-ink focus:border-gold-500"
                           />
                         </div>
+                        <div className="sm:col-span-2">
+                          <label
+                            htmlFor={`edit-edition-reveal-${ed.id}`}
+                            className="mb-1 block text-xs font-semibold text-ink-muted"
+                          >
+                            Revelação dos Indicados (opcional)
+                          </label>
+                          <input
+                            id={`edit-edition-reveal-${ed.id}`}
+                            type="datetime-local"
+                            value={editingEdition.nominees_reveal_at}
+                            onChange={(e) =>
+                              setEditingEdition((p) => ({
+                                ...p,
+                                nominees_reveal_at: e.target.value,
+                              }))
+                            }
+                            className="w-full rounded-lg border border-line-control bg-obsidian px-3 py-1.5 text-sm text-ink focus:border-gold-500"
+                          />
+                          <p className="mt-1 text-[11px] text-ink-dim">
+                            Data em que o TGA revela os indicados — fecha o Meu TGA Pessoal
+                          </p>
+                        </div>
                       </div>
                       <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-ink-muted">
                         <input
@@ -408,6 +459,12 @@ export default function EditionsTab({
                         <p className="mt-0.5 font-mono text-[11px] text-ink-dim">
                           Encerra: {new Date(ed.voting_end).toLocaleString('pt-BR')}
                         </p>
+                        {ed.nominees_reveal_at && (
+                          <p className="mt-0.5 font-mono text-[11px] text-ink-dim">
+                            Revelação (Meu TGA):{' '}
+                            {new Date(ed.nominees_reveal_at).toLocaleString('pt-BR')}
+                          </p>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-1.5">
@@ -429,6 +486,7 @@ export default function EditionsTab({
                               voting_start: toLocalDatetimeInput(ed.voting_start),
                               voting_end: toLocalDatetimeInput(ed.voting_end),
                               event_date: toLocalDatetimeInput(ed.event_date),
+                              nominees_reveal_at: toLocalDatetimeInput(ed.nominees_reveal_at),
                               is_finished: ed.is_finished,
                               is_archive: ed.is_archive,
                             })

@@ -6,6 +6,7 @@ import publicRouter from './routes/public.js';
 import archiveRouter from './routes/archive.js';
 import quizRouter from './routes/quiz.js';
 import bingoRouter from './routes/bingo.js';
+import personalTgaRouter from './routes/personalTga.js';
 import authRouter from './routes/auth.js';
 import adminRouter, { getUploadDir } from './routes/admin.js';
 import { securityHeaders } from './middleware/security.js';
@@ -42,6 +43,7 @@ export function createApp() {
   app.use('/api/quiz', quizRouter);
   app.use('/api', publicRouter);
   app.use('/api', bingoRouter);
+  app.use('/api', personalTgaRouter);
   app.use('/api/admin', adminRouter);
 
   // Tratamento de erros da API (ex: upload Multer)

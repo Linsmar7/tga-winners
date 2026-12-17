@@ -2,6 +2,7 @@ export function formatEdition(row) {
   if (!row) return null;
   return {
     ...row,
+    nominees_reveal_at: row.nominees_reveal_at || null,
     is_finished: Boolean(row.is_finished),
     is_archive: Boolean(row.is_archive),
   };

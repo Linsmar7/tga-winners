@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import Database from 'better-sqlite3';
 import { initDatabase, getDb } from '../server/db.js';
 import { createApp } from '../server/app.js';
 import { seedPresetArchiveEditions } from '../server/services/editionPresetService.js';
+import { evaluatePersonalTgaPermissions } from '../server/services/personalTgaService.js';
 import { parseTextInput } from '../scripts/fetch-nominees.mjs';
 
 describe('TGA Winners API End-to-End', () => {
@@ -1235,5 +1237,396 @@ describe('TGA Winners API End-to-End', () => {
     const bingoAfterRes = await fetch(`${baseUrl}/api/editions/2026/bingo`);
     const bingoAfter = await bingoAfterRes.json();
     assert.deepEqual(bingoAfter.leaderboard, bingoBefore.leaderboard);
+  });
+
+  it('cobre Meu TGA Pessoal (Fase B1): nominees_reveal_at, trava temporal, validação de slots/vencedor único e autocomplete', async () => {
+    const now = Date.now();
+
+    // 1. Testes unitários da regra de trava temporal (evaluatePersonalTgaPermissions)
+    assert.deepEqual(
+      (() => {
+        const p = evaluatePersonalTgaPermissions(
+          { is_archive: 1, is_finished: 1, voting_start: new Date(now + 3600_000).toISOString() },
+          now
+        );
+        return { can_edit: p.can_edit, can_mark_hits: p.can_mark_hits, lock_reason: p.lock_reason };
+      })(),
+      { can_edit: false, can_mark_hits: false, lock_reason: 'archive' }
+    );
+
+    assert.deepEqual(
+      (() => {
+        const p = evaluatePersonalTgaPermissions(
+          { is_archive: 0, is_finished: 1, nominees_reveal_at: new Date(now + 3600_000).toISOString() },
+          now
+        );
+        return { can_edit: p.can_edit, can_mark_hits: p.can_mark_hits, lock_reason: p.lock_reason };
+      })(),
+      { can_edit: false, can_mark_hits: false, lock_reason: 'finished' }
+    );
+
+    const openRevealPerm = evaluatePersonalTgaPermissions(
+      {
+        is_archive: 0,
+        is_finished: 0,
+        nominees_reveal_at: new Date(now + 3600_000).toISOString(),
+        voting_start: new Date(now - 3600_000).toISOString(),
+      },
+      now
+    );
+    assert.equal(openRevealPerm.can_edit, true);
+    assert.equal(openRevealPerm.can_mark_hits, false);
+    assert.equal(openRevealPerm.deadline_source, 'nominees_reveal_at');
+
+    const closedRevealPerm = evaluatePersonalTgaPermissions(
+      {
+        is_archive: 0,
+        is_finished: 0,
+        nominees_reveal_at: new Date(now).toISOString(),
+        voting_start: new Date(now + 3600_000).toISOString(),
+      },
+      now
+    );
+    assert.equal(closedRevealPerm.can_edit, false);
+    assert.equal(closedRevealPerm.can_mark_hits, true);
+    assert.equal(closedRevealPerm.lock_reason, 'deadline_passed');
+
+    const fallbackOpenPerm = evaluatePersonalTgaPermissions(
+      {
+        is_archive: 0,
+        is_finished: 0,
+        nominees_reveal_at: null,
+        voting_start: new Date(now + 3600_000).toISOString(),
+      },
+      now
+    );
+    assert.equal(fallbackOpenPerm.can_edit, true);
+    assert.equal(fallbackOpenPerm.can_mark_hits, false);
+    assert.equal(fallbackOpenPerm.deadline_source, 'voting_start');
+
+    const fallbackClosedPerm = evaluatePersonalTgaPermissions(
+      {
+        is_archive: 0,
+        is_finished: 0,
+        nominees_reveal_at: null,
+        voting_start: new Date(now - 60_000).toISOString(),
+      },
+      now
+    );
+    assert.equal(fallbackClosedPerm.can_edit, false);
+    assert.equal(fallbackClosedPerm.can_mark_hits, true);
+    assert.equal(fallbackClosedPerm.deadline_source, 'voting_start');
+
+    // 2. Validação no admin de formato inválido para nominees_reveal_at
+    const badRevealRes = await fetch(`${baseUrl}/api/admin/editions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({
+        year: 2028,
+        voting_start: new Date(now + 3 * 3600_000).toISOString(),
+        voting_end: new Date(now + 6 * 3600_000).toISOString(),
+        event_date: new Date(now + 8 * 3600_000).toISOString(),
+        nominees_reveal_at: 'data-invalida',
+      }),
+    });
+    assert.equal(badRevealRes.status, 400);
+
+    // 3. Admin cria edição 2028 com nominees_reveal_at no futuro
+    const futureRevealIso = new Date(now + 2 * 3600_000).toISOString();
+    const ed2028Res = await fetch(`${baseUrl}/api/admin/editions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({
+        year: 2028,
+        voting_start: new Date(now + 3 * 3600_000).toISOString(),
+        voting_end: new Date(now + 6 * 3600_000).toISOString(),
+        event_date: new Date(now + 8 * 3600_000).toISOString(),
+        nominees_reveal_at: futureRevealIso,
+      }),
+    });
+    assert.equal(ed2028Res.status, 201);
+    const { edition: ed2028 } = await ed2028Res.json();
+    assert.equal(ed2028.nominees_reveal_at, futureRevealIso);
+
+    const gotyCat = await (
+      await fetch(`${baseUrl}/api/admin/editions/${ed2028.id}/categories`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+        body: JSON.stringify({ name: 'Game of the Year', points_weight: 10 }),
+      })
+    ).json();
+
+    const dirCat = await (
+      await fetch(`${baseUrl}/api/admin/editions/${ed2028.id}/categories`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+        body: JSON.stringify({ name: 'Best Game Direction', points_weight: 5 }),
+      })
+    ).json();
+
+    // 4. GET público sem login retorna categorias com max_slots correto e permissões abertas
+    const guestGetRes = await fetch(`${baseUrl}/api/editions/2028/personal-tga`);
+    assert.equal(guestGetRes.status, 200);
+    const guestData = await guestGetRes.json();
+    assert.equal(guestData.can_edit, true);
+    assert.equal(guestData.can_mark_hits, false);
+    assert.equal(guestData.nominees_reveal_at, futureRevealIso);
+    assert.equal(guestData.deadline_source, 'nominees_reveal_at');
+    assert.equal(guestData.my_picks.length, 0);
+    assert.equal(guestData.categories.find((c) => c.id === gotyCat.category.id).max_slots, 6);
+    assert.equal(guestData.categories.find((c) => c.id === dirCat.category.id).max_slots, 5);
+
+    // PUT exige autenticação
+    const unauthPutRes = await fetch(`${baseUrl}/api/editions/2028/personal-tga`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ picks: [] }),
+    });
+    assert.equal(unauthPutRes.status, 401);
+
+    // 5. Registrar dois participantes para testar salvamento, validações e autocomplete
+    const u1Res = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'TgaCreator1', password: 'password123' }),
+    });
+    assert.equal(u1Res.status, 201);
+    const u1Cookie = u1Res.headers.get('set-cookie').split(';')[0];
+
+    const u2Res = await fetch(`${baseUrl}/api/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'TgaCreator2', password: 'password123' }),
+    });
+    assert.equal(u2Res.status, 201);
+    const u2Cookie = u2Res.headers.get('set-cookie').split(';')[0];
+
+    // Validação: slot 5 em categoria normal (limite 5 -> slots 0..4) falha com 400
+    const badSlotNormalRes = await fetch(`${baseUrl}/api/editions/2028/personal-tga`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: u1Cookie },
+      body: JSON.stringify({
+        picks: [
+          { category_id: dirCat.category.id, slot_position: 5, game_name: 'Extra Game', is_predicted_winner: false },
+        ],
+      }),
+    });
+    assert.equal(badSlotNormalRes.status, 400);
+
+    // Validação: slot 6 em GOTY (limite 6 -> slots 0..5) falha com 400
+    const badSlotGotyRes = await fetch(`${baseUrl}/api/editions/2028/personal-tga`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: u1Cookie },
+      body: JSON.stringify({
+        picks: [
+          { category_id: gotyCat.category.id, slot_position: 6, game_name: 'Seventh Game', is_predicted_winner: false },
+        ],
+      }),
+    });
+    assert.equal(badSlotGotyRes.status, 400);
+
+    // Validação: mais de 1 vencedor previsto na mesma categoria falha com 400
+    const twoWinnersRes = await fetch(`${baseUrl}/api/editions/2028/personal-tga`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: u1Cookie },
+      body: JSON.stringify({
+        picks: [
+          { category_id: gotyCat.category.id, slot_position: 0, game_name: 'GTA VI', is_predicted_winner: true },
+          { category_id: gotyCat.category.id, slot_position: 1, game_name: 'Silksong', is_predicted_winner: true },
+        ],
+      }),
+    });
+    assert.equal(twoWinnersRes.status, 400);
+
+    // Validação: jogo duplicado (case/acento-insensitive) na mesma categoria falha com 400
+    const dupGameRes = await fetch(`${baseUrl}/api/editions/2028/personal-tga`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: u1Cookie },
+      body: JSON.stringify({
+        picks: [
+          { category_id: gotyCat.category.id, slot_position: 0, game_name: 'Pokémon Legends', is_predicted_winner: true },
+          { category_id: gotyCat.category.id, slot_position: 1, game_name: 'pokemon   legends', is_predicted_winner: false },
+        ],
+      }),
+    });
+    assert.equal(dupGameRes.status, 400);
+
+    // Validação: slot vazio marcado como vencedor falha com 400
+    const emptyWinnerRes = await fetch(`${baseUrl}/api/editions/2028/personal-tga`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: u1Cookie },
+      body: JSON.stringify({
+        picks: [
+          { category_id: gotyCat.category.id, slot_position: 0, game_name: '   ', is_predicted_winner: true },
+        ],
+      }),
+    });
+    assert.equal(emptyWinnerRes.status, 400);
+
+    // Validação: categoria de outra edição falha com 400
+    const badCatRes = await fetch(`${baseUrl}/api/editions/2028/personal-tga`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: u1Cookie },
+      body: JSON.stringify({
+        picks: [
+          { category_id: 999999, slot_position: 0, game_name: 'GTA VI', is_predicted_winner: true },
+        ],
+      }),
+    });
+    assert.equal(badCatRes.status, 400);
+
+    // 6. Salvamento válido com 6 indicados em GOTY + 2 em Best Game Direction
+    const save1Res = await fetch(`${baseUrl}/api/editions/2028/personal-tga`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: u1Cookie },
+      body: JSON.stringify({
+        picks: [
+          { category_id: gotyCat.category.id, slot_position: 0, game_name: 'GTA VI', is_predicted_winner: true },
+          { category_id: gotyCat.category.id, slot_position: 1, game_name: 'Intergalactic', is_predicted_winner: false },
+          { category_id: gotyCat.category.id, slot_position: 2, game_name: 'The Witcher IV', is_predicted_winner: false },
+          { category_id: gotyCat.category.id, slot_position: 3, game_name: 'Fable', is_predicted_winner: false },
+          { category_id: gotyCat.category.id, slot_position: 4, game_name: 'Wolverine', is_predicted_winner: false },
+          { category_id: gotyCat.category.id, slot_position: 5, game_name: 'Persona 6', is_predicted_winner: false },
+          { category_id: dirCat.category.id, slot_position: 0, game_name: 'GTA VI', is_predicted_winner: true },
+          { category_id: dirCat.category.id, slot_position: 1, game_name: 'Intergalactic', is_predicted_winner: false },
+          // slot vazio sem vencedor deve ser ignorado com segurança
+          { category_id: dirCat.category.id, slot_position: 2, game_name: '', is_predicted_winner: false },
+        ],
+      }),
+    });
+    assert.equal(save1Res.status, 200);
+    const save1Data = await save1Res.json();
+    assert.equal(save1Data.my_picks.length, 8);
+    assert.equal(save1Data.summary.total_categories, 2);
+    assert.equal(save1Data.summary.filled_categories_count, 2);
+    assert.equal(save1Data.summary.complete_categories_count, 1);
+    assert.equal(save1Data.summary.categories_with_winner_count, 2);
+    assert.equal(save1Data.summary.total_picks_count, 8);
+
+    // Usuário 2 salva usando formato agrupado { categories: [...] } e alimenta sugestões compartilhadas
+    const save2Res = await fetch(`${baseUrl}/api/editions/2028/personal-tga`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: u2Cookie },
+      body: JSON.stringify({
+        categories: [
+          {
+            category_id: gotyCat.category.id,
+            picks: [
+              { slot_position: 0, game_name: 'GTA VI', is_predicted_winner: true },
+              { slot_position: 1, game_name: 'Half-Life 3', is_predicted_winner: false },
+            ],
+          },
+        ],
+      }),
+    });
+    assert.equal(save2Res.status, 200);
+    const save2Data = await save2Res.json();
+    assert.equal(save2Data.my_picks.length, 2);
+    assert.equal(save2Data.game_suggestions[0], 'GTA VI', 'Jogo mais frequente aparece primeiro no autocomplete');
+    assert.ok(save2Data.game_suggestions.includes('Half-Life 3'));
+    assert.ok(save2Data.game_suggestions.includes('Persona 6'));
+
+    // 7. Admin move nominees_reveal_at para o passado -> edição trava automaticamente
+    const pastRevealIso = new Date(now - 60_000).toISOString();
+    const lockEdRes = await fetch(`${baseUrl}/api/admin/editions/${ed2028.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({ nominees_reveal_at: pastRevealIso }),
+    });
+    assert.equal(lockEdRes.status, 200);
+    const { edition: lockedEd } = await lockEdRes.json();
+    assert.equal(lockedEd.nominees_reveal_at, pastRevealIso);
+
+    const lockedGetRes = await fetch(`${baseUrl}/api/editions/2028/personal-tga`, {
+      headers: { Cookie: u1Cookie },
+    });
+    assert.equal(lockedGetRes.status, 200);
+    const lockedGetData = await lockedGetRes.json();
+    assert.equal(lockedGetData.can_edit, false);
+    assert.equal(lockedGetData.can_mark_hits, true);
+    assert.equal(lockedGetData.lock_reason, 'deadline_passed');
+    assert.equal(lockedGetData.my_picks.length, 8);
+
+    const blockedPutRes = await fetch(`${baseUrl}/api/editions/2028/personal-tga`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: u1Cookie },
+      body: JSON.stringify({ picks: [] }),
+    });
+    assert.equal(blockedPutRes.status, 403);
+
+    // 8. Admin limpa nominees_reveal_at (null) -> fallback para voting_start (que ainda está no futuro) reabre edição
+    const clearRevealRes = await fetch(`${baseUrl}/api/admin/editions/${ed2028.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({ nominees_reveal_at: null }),
+    });
+    assert.equal(clearRevealRes.status, 200);
+    const { edition: clearedEd } = await clearRevealRes.json();
+    assert.equal(clearedEd.nominees_reveal_at, null);
+
+    const reopenedGetRes = await fetch(`${baseUrl}/api/editions/2028/personal-tga`, {
+      headers: { Cookie: u1Cookie },
+    });
+    const reopenedGetData = await reopenedGetRes.json();
+    assert.equal(reopenedGetData.can_edit, true);
+    assert.equal(reopenedGetData.deadline_source, 'voting_start');
+
+    // 9. Edição arquivada bloqueia edição e marcação
+    const archiveGetRes = await fetch(`${baseUrl}/api/editions/2024/personal-tga`, {
+      headers: { Cookie: u1Cookie },
+    });
+    assert.equal(archiveGetRes.status, 200);
+    const archiveGetData = await archiveGetRes.json();
+    assert.equal(archiveGetData.can_edit, false);
+    assert.equal(archiveGetData.can_mark_hits, false);
+    assert.equal(archiveGetData.lock_reason, 'archive');
+
+    const archivePutRes = await fetch(`${baseUrl}/api/editions/2024/personal-tga`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: u1Cookie },
+      body: JSON.stringify({ picks: [] }),
+    });
+    assert.equal(archivePutRes.status, 403);
+  });
+});
+
+describe('Migração segura SQLite (Fase B1)', () => {
+  it('adiciona nominees_reveal_at e user_personal_tga_picks em banco SQLite legado sem perda de dados', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tga-migrate-b1-'));
+    const legacyDbPath = path.join(tmpDir, 'legacy.sqlite');
+    try {
+      const legacyDb = new Database(legacyDbPath);
+      legacyDb.exec(`
+        CREATE TABLE editions (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          year INTEGER NOT NULL UNIQUE,
+          voting_start TEXT NOT NULL,
+          voting_end TEXT NOT NULL,
+          event_date TEXT NOT NULL,
+          is_finished INTEGER NOT NULL DEFAULT 0,
+          is_archive INTEGER NOT NULL DEFAULT 0
+        );
+        INSERT INTO editions (year, voting_start, voting_end, event_date, is_finished, is_archive)
+        VALUES (2026, '2026-11-18T14:00:00.000Z', '2026-12-10T21:00:00.000Z', '2026-12-10T21:30:00.000Z', 0, 0);
+      `);
+      legacyDb.close();
+
+      const migratedDb = initDatabase(legacyDbPath);
+      const editionCols = migratedDb.prepare('PRAGMA table_info(editions)').all();
+      assert.ok(editionCols.some((c) => c.name === 'nominees_reveal_at'));
+
+      const picksCols = migratedDb.prepare('PRAGMA table_info(user_personal_tga_picks)').all();
+      assert.ok(picksCols.some((c) => c.name === 'game_name'));
+      assert.ok(picksCols.some((c) => c.name === 'is_predicted_winner'));
+      assert.ok(picksCols.some((c) => c.name === 'matched_nominee_id'));
+
+      const row = migratedDb.prepare('SELECT year, nominees_reveal_at FROM editions WHERE year = 2026').get();
+      assert.equal(row.year, 2026);
+      assert.equal(row.nominees_reveal_at, null);
+
+      migratedDb.close();
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });

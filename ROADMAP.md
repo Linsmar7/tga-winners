@@ -18,7 +18,7 @@ Este documento divide as duas próximas grandes iniciativas do **TGA Winners** e
 | **A — Arquivo & Minigame** | **A2** | Presets Históricos 2014–2025 (Vencedores & Anúncios em lotes) | `[x]` Concluída |
 | **A — Arquivo & Minigame** | **A3** | Navegação do Arquivo TGA (Vencedores, Busca & Anúncios por ano) | `[x]` Concluída |
 | **A — Arquivo & Minigame** | **A4** | Minigame "Adivinhe os Vencedores" (Anti-spoiler + Placar próprio) | `[x]` Concluída |
-| **B — Meu TGA Pessoal** | **B1** | Prazo de Revelação dos Indicados + Schema & API do Meu TGA | `[ ]` Pendente |
+| **B — Meu TGA Pessoal** | **B1** | Prazo de Revelação dos Indicados + Schema & API do Meu TGA | `[x]` Concluída |
 | **B — Meu TGA Pessoal** | **B2** | Interface de Montagem do Meu TGA Pessoal (Pré-revelação) | `[ ]` Pendente |
 | **B — Meu TGA Pessoal** | **B3** | Apuração & Integração no Motor/Placar de Bingo & Previsões | `[ ]` Pendente |
 | **B — Meu TGA Pessoal** | **B4** | Visualização Social & Compartilhamento do Meu TGA | `[ ]` Pendente |
@@ -166,7 +166,7 @@ Este documento divide as duas próximas grandes iniciativas do **TGA Winners** e
 ## Trilha B — "Meu TGA Pessoal" integrado ao Bingo & Previsões
 
 ### Fase B1 — Prazo de Revelação dos Indicados + Schema & API do Meu TGA
-- **Status:** `[ ]` Pendente
+- **Status:** `[x]` Concluída
 - **Dependências:** Nenhuma (independente da Trilha A)
 - **Objetivo:** Criar a base de dados, trava de prazo específica do dia de revelação dos indicados e endpoints de leitura/salvamento do "Meu TGA Pessoal".
 
@@ -199,10 +199,10 @@ Este documento divide as duas próximas grandes iniciativas do **TGA Winners** e
    - `PUT /api/editions/:year/personal-tga` (`requireUser`) — salva todos os palpites por categoria (valida limite de slots — ex: 6 para GOTY, 5 para demais categorias — e no máximo 1 `is_predicted_winner` por categoria), bloqueia após `nominees_reveal_at`, dispara SSE `bingo_updated`.
 
 **Critérios de conclusão:**
-- [ ] Coluna `nominees_reveal_at` e tabela `user_personal_tga_picks` criadas com migração segura.
-- [ ] Bloqueio automático no servidor quando `now >= nominees_reveal_at`.
-- [ ] Admin consegue configurar `nominees_reveal_at`.
-- [ ] Testes de API cobrindo criação, validação de slots/vencedor único e trava de prazo.
+- [x] Coluna `nominees_reveal_at` e tabela `user_personal_tga_picks` criadas com migração segura.
+- [x] Bloqueio automático no servidor quando `now >= nominees_reveal_at`.
+- [x] Admin consegue configurar `nominees_reveal_at`.
+- [x] Testes de API cobrindo criação, validação de slots/vencedor único e trava de prazo.
 
 ---
 
