@@ -154,3 +154,64 @@ export function AnnouncementsSkeleton() {
     </div>
   );
 }
+
+export function ArchiveSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Carregando arquivo histórico"
+      className="animate-pulse space-y-6"
+    >
+      <div className="overflow-hidden rounded-xl border border-line bg-stage">
+        <div className="border-b border-line bg-panel/40 px-5 py-3">
+          <div className="h-5 w-52 rounded bg-panel" />
+        </div>
+        <div className="flex gap-2.5 overflow-hidden p-4">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <div
+              key={i}
+              className="h-[178px] w-[192px] shrink-0 rounded-lg border border-line bg-obsidian/70"
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="overflow-hidden rounded-xl border border-line bg-stage p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-2">
+            <div className="h-8 w-44 rounded-lg bg-panel" />
+            <div className="h-3.5 w-64 rounded bg-panel/70" />
+          </div>
+          <div className="h-10 w-44 rounded-lg bg-panel" />
+        </div>
+      </div>
+
+      {[1, 2].map((idx) => (
+        <div key={idx} className="overflow-hidden rounded-xl border border-line bg-stage">
+          <div className="flex items-center justify-between border-b border-line bg-panel/40 px-5 py-3">
+            <div className="flex items-center gap-2.5">
+              <div className="h-7 w-8 rounded-md bg-panel" />
+              <div className="h-5 w-48 rounded-md bg-panel" />
+            </div>
+            <div className="h-6 w-32 rounded-md bg-panel" />
+          </div>
+          <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
+            {[1, 2, 3, 4].map((c) => (
+              <div
+                key={c}
+                className="flex items-start gap-3 rounded-lg border border-line/70 bg-obsidian/60 p-3"
+              >
+                <div className="h-[60px] w-[92px] shrink-0 rounded-lg bg-panel" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-4 w-3/4 rounded bg-panel" />
+                  <div className="h-3 w-1/2 rounded bg-panel/70" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

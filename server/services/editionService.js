@@ -52,7 +52,14 @@ export function listArchiveEditionsSummary(db) {
            WHERE c.edition_id = e.id AND n.is_winner = 1) AS decided_categories_count,
         (SELECT COUNT(*) FROM announcements a WHERE a.edition_id = e.id) AS announcements_count
        FROM editions e
-       WHERE e.is_archive = 1 OR e.is_finished = 1
+       WHERE e.is_archive = 1
+          OR e.is_finished = 1
+          OR EXISTS (
+            SELECT 1
+            FROM nominees n
+            INNER JOIN categories c ON c.id = n.category_id
+            WHERE c.edition_id = e.id AND n.is_winner = 1
+          )
        ORDER BY e.year DESC`
     )
     .all()

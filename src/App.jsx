@@ -8,6 +8,7 @@ const Ranking = lazy(() => import('./pages/Ranking'));
 const Bingo = lazy(() => import('./pages/Bingo'));
 const Announcements = lazy(() => import('./pages/Announcements'));
 const History = lazy(() => import('./pages/History'));
+const Archive = lazy(() => import('./pages/Archive'));
 const AuthPage = lazy(() => import('./pages/AuthPage'));
 const AdminLogin = lazy(() => import('./pages/AdminLogin'));
 const AdminPanel = lazy(() => import('./pages/AdminPanel'));
@@ -79,6 +80,7 @@ export default function App() {
             <Route path="/bingo" element={<Bingo />} />
             <Route path="/anuncios" element={<Announcements />} />
             <Route path="/historico" element={<History />} />
+            <Route path="/arquivo" element={<Archive />} />
             <Route path="/entrar" element={<AuthPage />} />
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<AdminPanel />} />

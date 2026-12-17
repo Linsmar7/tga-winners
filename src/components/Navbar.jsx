@@ -25,11 +25,17 @@ export default function Navbar({ editions = [], selectedYear, onSelectYear }) {
   const isBingo = location.pathname === '/bingo';
   const isAnnouncements = location.pathname === '/anuncios';
   const isHistory = location.pathname === '/historico';
+  const isArchive = location.pathname === '/arquivo';
+  const isHistoryOrArchive = isHistory || isArchive;
   const isAdmin = location.pathname.startsWith('/admin');
   const isAuth = location.pathname === '/entrar';
-  const isHome = !isRanking && !isBingo && !isAnnouncements && !isHistory && !isAdmin && !isAuth;
+  const isHome =
+    !isRanking && !isBingo && !isAnnouncements && !isHistoryOrArchive && !isAdmin && !isAuth;
 
-  const yearQuery = selectedYear ? `?year=${selectedYear}` : '';
+  const selectedEditionObj = editions.find((ed) => ed.year === selectedYear) || null;
+  const poolYearQuery =
+    selectedYear && !selectedEditionObj?.is_archive ? `?year=${selectedYear}` : '';
+  const catalogYearQuery = selectedYear ? `?year=${selectedYear}` : '';
 
   const navLinkClass = (active) =>
     `relative flex min-h-[38px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition sm:px-3 sm:text-[13px] ${
@@ -39,11 +45,16 @@ export default function Navbar({ editions = [], selectedYear, onSelectYear }) {
     }`;
 
   const mobileTabs = [
-    { to: `/${yearQuery}`, label: 'Palpites', icon: Vote, active: isHome },
-    { to: `/ranking${yearQuery}`, label: 'Ranking', icon: BarChart3, active: isRanking },
-    { to: `/bingo${yearQuery}`, label: 'Bingo', icon: Grid3X3, active: isBingo },
-    { to: `/anuncios${yearQuery}`, label: 'Anúncios', icon: Megaphone, active: isAnnouncements },
-    { to: '/historico', label: 'Fama', icon: Crown, active: isHistory },
+    { to: `/${poolYearQuery}`, label: 'Palpites', icon: Vote, active: isHome },
+    { to: `/ranking${poolYearQuery}`, label: 'Ranking', icon: BarChart3, active: isRanking },
+    { to: `/bingo${poolYearQuery}`, label: 'Bingo', icon: Grid3X3, active: isBingo },
+    {
+      to: `/anuncios${catalogYearQuery}`,
+      label: 'Anúncios',
+      icon: Megaphone,
+      active: isAnnouncements,
+    },
+    { to: '/historico', label: 'Histórico', icon: Crown, active: isHistoryOrArchive },
   ];
 
   return (
@@ -65,7 +76,7 @@ export default function Navbar({ editions = [], selectedYear, onSelectYear }) {
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-4">
           <div className="flex items-center gap-2.5">
             <Link
-              to={`/${yearQuery}`}
+              to={`/${poolYearQuery}`}
               aria-label="TGA Winners — Ir para Palpites"
               className="group flex min-h-[40px] items-center gap-2.5 rounded-lg py-1 pr-1 transition"
             >
@@ -91,14 +102,14 @@ export default function Navbar({ editions = [], selectedYear, onSelectYear }) {
                     if (poolEditions.length > 0 && archiveEditions.length > 0) {
                       return (
                         <>
-                          <optgroup label="Bolão">
+                          <optgroup label="Bolão do Grupo">
                             {poolEditions.map((ed) => (
                               <option key={ed.id} value={ed.year}>
                                 {ed.year}
                               </option>
                             ))}
                           </optgroup>
-                          <optgroup label="Arquivo TGA">
+                          <optgroup label="Arquivo Histórico TGA">
                             {archiveEditions.map((ed) => (
                               <option key={ed.id} value={ed.year}>
                                 {ed.year}
@@ -126,7 +137,7 @@ export default function Navbar({ editions = [], selectedYear, onSelectYear }) {
           <nav aria-label="Navegação principal" className="flex items-center gap-1 sm:gap-1.5">
             <div className="hidden items-center gap-1 sm:flex sm:gap-1.5">
               <Link
-                to={`/${yearQuery}`}
+                to={`/${poolYearQuery}`}
                 aria-label="Palpites"
                 aria-current={isHome ? 'page' : undefined}
                 className={navLinkClass(isHome)}
@@ -136,7 +147,7 @@ export default function Navbar({ editions = [], selectedYear, onSelectYear }) {
               </Link>
 
               <Link
-                to={`/ranking${yearQuery}`}
+                to={`/ranking${poolYearQuery}`}
                 aria-label="Ranking"
                 aria-current={isRanking ? 'page' : undefined}
                 className={navLinkClass(isRanking)}
@@ -146,7 +157,7 @@ export default function Navbar({ editions = [], selectedYear, onSelectYear }) {
               </Link>
 
               <Link
-                to={`/bingo${yearQuery}`}
+                to={`/bingo${poolYearQuery}`}
                 title="Bingo 5x5 e Lista de Previsões"
                 aria-label="Bingo e Previsões"
                 aria-current={isBingo ? 'page' : undefined}
@@ -157,7 +168,7 @@ export default function Navbar({ editions = [], selectedYear, onSelectYear }) {
               </Link>
 
               <Link
-                to={`/anuncios${yearQuery}`}
+                to={`/anuncios${catalogYearQuery}`}
                 title="Jogos Anunciados"
                 aria-label="Anúncios"
                 aria-current={isAnnouncements ? 'page' : undefined}
@@ -169,13 +180,13 @@ export default function Navbar({ editions = [], selectedYear, onSelectYear }) {
 
               <Link
                 to="/historico"
-                title="Hall da Fama"
-                aria-label="Hall da Fama"
-                aria-current={isHistory ? 'page' : undefined}
-                className={navLinkClass(isHistory)}
+                title="Hall da Fama e Arquivo Histórico TGA"
+                aria-label="Histórico e Arquivo TGA"
+                aria-current={isHistoryOrArchive ? 'page' : undefined}
+                className={navLinkClass(isHistoryOrArchive)}
               >
                 <Crown className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="lg:hidden">Fama</span>
+                <span className="lg:hidden">Histórico</span>
                 <span className="hidden lg:inline">Hall da Fama</span>
               </Link>
 

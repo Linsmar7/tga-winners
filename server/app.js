@@ -3,6 +3,7 @@ import cookieParser from 'cookie-parser';
 import fs from 'node:fs';
 import path from 'node:path';
 import publicRouter from './routes/public.js';
+import archiveRouter from './routes/archive.js';
 import bingoRouter from './routes/bingo.js';
 import authRouter from './routes/auth.js';
 import adminRouter, { getUploadDir } from './routes/admin.js';
@@ -36,6 +37,7 @@ export function createApp() {
   });
 
   app.use('/api/auth', authRouter);
+  app.use('/api/archive', archiveRouter);
   app.use('/api', publicRouter);
   app.use('/api', bingoRouter);
   app.use('/api/admin', adminRouter);

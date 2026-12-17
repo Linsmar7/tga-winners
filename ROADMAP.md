@@ -16,7 +16,7 @@ Este documento divide as duas próximas grandes iniciativas do **TGA Winners** e
 |---|---|---|---|
 | **A — Arquivo & Minigame** | **A1** | Base de Edições Arquivadas (Schema, Isolamento & Seed) | `[x]` Concluída |
 | **A — Arquivo & Minigame** | **A2** | Presets Históricos 2014–2025 (Vencedores & Anúncios em lotes) | `[x]` Concluída |
-| **A — Arquivo & Minigame** | **A3** | Navegação do Arquivo TGA (Vencedores, Busca & Anúncios por ano) | `[ ]` Pendente |
+| **A — Arquivo & Minigame** | **A3** | Navegação do Arquivo TGA (Vencedores, Busca & Anúncios por ano) | `[x]` Concluída |
 | **A — Arquivo & Minigame** | **A4** | Minigame "Adivinhe os Vencedores" (Anti-spoiler + Placar próprio) | `[ ]` Pendente |
 | **B — Meu TGA Pessoal** | **B1** | Prazo de Revelação dos Indicados + Schema & API do Meu TGA | `[ ]` Pendente |
 | **B — Meu TGA Pessoal** | **B2** | Interface de Montagem do Meu TGA Pessoal (Pré-revelação) | `[ ]` Pendente |
@@ -111,7 +111,7 @@ Este documento divide as duas próximas grandes iniciativas do **TGA Winners** e
 ---
 
 ### Fase A3 — Navegação do Arquivo TGA (Vencedores, Busca & Anúncios)
-- **Status:** `[ ]` Pendente
+- **Status:** `[x]` Concluída
 - **Dependências:** Fase A1 + pelo menos 1 lote da Fase A2
 - **Objetivo:** Dar ao usuário uma experiência dedicada e gostosa para explorar os vencedores, indicados e anúncios de qualquer edição anterior (2014–2026).
 
@@ -130,10 +130,10 @@ Este documento divide as duas próximas grandes iniciativas do **TGA Winners** e
      - Link rápido "Ver anúncios de YYYY" apontando para `/anuncios?year=YYYY`.
 
 **Critérios de conclusão:**
-- [ ] Possível navegar pelos vencedores e anúncios de qualquer ano entre 2014 e 2026.
-- [ ] Busca por jogo retorna indicações e vitórias ao longo dos anos.
-- [ ] Layout responsivo mobile e desktop seguindo `DESIGN.md`.
-- [ ] `npm test` e `npm run build` passando.
+- [x] Possível navegar pelos vencedores e anúncios de qualquer ano entre 2014 e 2026.
+- [x] Busca por jogo retorna indicações e vitórias ao longo dos anos.
+- [x] Layout responsivo mobile e desktop seguindo `DESIGN.md`.
+- [x] `npm test` e `npm run build` passando.
 
 ---
 

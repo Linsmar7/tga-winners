@@ -1,6 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, ChevronDown, ChevronUp, Crown, Loader2, Medal, Trophy } from 'lucide-react';
+import {
+  Archive as ArchiveIcon,
+  ArrowUpRight,
+  ChevronDown,
+  ChevronUp,
+  Crown,
+  Loader2,
+  Medal,
+  Trophy,
+} from 'lucide-react';
 import Navbar from '../components/Navbar';
 import PositionBadge from '../components/ui/PositionBadge';
 import { apiFetch } from '../lib/api';
@@ -35,8 +44,8 @@ export default function History() {
 
       <main id="main-content" className="mx-auto max-w-5xl px-4 pt-6">
         {/* Broadcast Header Band */}
-        <section className="surface-stage mb-6 rounded-xl p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+        <section className="surface-stage mb-6 overflow-hidden rounded-xl">
+          <div className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
             <div className="flex items-center gap-3.5">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gold-500/40 bg-gold-500/15 text-gold-400">
                 <Crown className="h-5 w-5" />
@@ -67,6 +76,38 @@ export default function History() {
                 </div>
               </div>
             )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-panel/45 px-4 py-3 sm:px-5">
+            <div
+              role="navigation"
+              aria-label="Alternar entre Hall da Fama e Arquivo TGA"
+              className="inline-flex rounded-lg border border-line bg-obsidian p-0.5"
+            >
+              <Link
+                to="/historico"
+                aria-current="page"
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md bg-elevated px-3 py-1 text-xs font-bold text-gold-400"
+              >
+                <Crown className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Hall da Fama</span>
+              </Link>
+              <Link
+                to="/arquivo"
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3 py-1 text-xs font-bold text-ink-muted transition hover:text-ink"
+              >
+                <ArchiveIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Arquivo TGA</span>
+              </Link>
+            </div>
+
+            <Link
+              to="/arquivo"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-300 transition hover:text-gold-400"
+            >
+              <span>Explorar vencedores oficiais 2014–2026</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
           </div>
         </section>
 
@@ -102,6 +143,13 @@ export default function History() {
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-gold-500 px-5 py-2.5 text-sm font-bold text-obsidian transition hover:bg-gold-400"
               >
                 <span>Ir para Palpites</span>
+              </Link>
+              <Link
+                to="/arquivo"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-gold-500/45 bg-gold-500/15 px-5 py-2.5 text-sm font-bold text-gold-300 transition hover:bg-gold-500 hover:text-obsidian"
+              >
+                <ArchiveIcon className="h-4 w-4" aria-hidden="true" />
+                <span>Explorar Arquivo TGA</span>
               </Link>
             </div>
           </div>

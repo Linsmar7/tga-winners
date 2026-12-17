@@ -865,4 +865,68 @@ describe('TGA Winners API End-to-End', () => {
       assert.ok(annData.summary.highlights >= 5, `TGA ${year} deveria ter destaques nos anúncios`);
     }
   });
+
+  it('Fase A3: expõe detalhes por edição no arquivo e busca transversal por jogo/estúdio', async () => {
+    // 1. Detalhes de uma edição arquivada (TGA 2023)
+    const detail2023Res = await fetch(`${baseUrl}/api/archive/editions/2023`);
+    assert.equal(detail2023Res.status, 200);
+    const detail2023 = await detail2023Res.json();
+    assert.equal(detail2023.edition.year, 2023);
+    assert.equal(detail2023.edition.is_archive, true);
+    assert.equal(detail2023.goty_winner?.name, "Baldur's Gate 3");
+    assert.ok(detail2023.categories.length >= 20);
+    assert.ok(detail2023.summary.announcements_count >= 15);
+    assert.ok(detail2023.summary.top_winners.length > 0);
+    assert.equal(detail2023.summary.top_winners[0].name, "Baldur's Gate 3");
+    assert.ok(detail2023.summary.top_winners[0].wins >= 4);
+
+    // Edição inexistente retorna 404
+    const notFoundRes = await fetch(`${baseUrl}/api/archive/editions/1999`);
+    assert.equal(notFoundRes.status, 404);
+
+    // 2. /api/archive/editions inclui também edição de bolão que já possui vencedor decidido (2026)
+    const archiveListRes = await fetch(`${baseUrl}/api/archive/editions`);
+    assert.equal(archiveListRes.status, 200);
+    const archiveListData = await archiveListRes.json();
+    const pool2026 = archiveListData.editions.find((e) => e.year === 2026);
+    assert.ok(pool2026, 'Edição de bolão 2026 com vencedor decidido deveria aparecer no arquivo');
+    assert.equal(pool2026.is_archive, false);
+    assert.equal(pool2026.goty_winner?.name, 'Hollow Knight: Silksong');
+
+    // 3. Busca transversal tolerante a pontuação/apóstrofo ("Baldurs Gate 3")
+    const bg3Res = await fetch(`${baseUrl}/api/archive/search?q=Baldurs%20Gate%203`);
+    assert.equal(bg3Res.status, 200);
+    const bg3Data = await bg3Res.json();
+    assert.ok(bg3Data.results.length >= 1);
+    const bg3Main = bg3Data.results[0];
+    assert.equal(bg3Main.name, "Baldur's Gate 3");
+    assert.equal(bg3Main.won_goty, true);
+    assert.deepEqual(bg3Main.goty_years, [2023]);
+    assert.ok(bg3Main.total_wins >= 5);
+    assert.ok(bg3Main.total_nominations >= bg3Main.total_wins);
+
+    // 4. Busca parcial ("Witcher 3") encontra The Witcher 3: Wild Hunt (GOTY 2015)
+    const witcherRes = await fetch(`${baseUrl}/api/archive/search?q=Witcher%203`);
+    assert.equal(witcherRes.status, 200);
+    const witcherData = await witcherRes.json();
+    const witcherMain = witcherData.results.find((r) => r.name === 'The Witcher 3: Wild Hunt');
+    assert.ok(witcherMain, 'Deveria encontrar The Witcher 3: Wild Hunt');
+    assert.equal(witcherMain.won_goty, true);
+    assert.ok(witcherMain.goty_years.includes(2015));
+
+    // 5. Busca por estúdio ("FromSoftware") retorna jogos em vários anos
+    const fromRes = await fetch(`${baseUrl}/api/archive/search?q=FromSoftware`);
+    assert.equal(fromRes.status, 200);
+    const fromData = await fromRes.json();
+    assert.ok(fromData.results.some((r) => r.name === 'Elden Ring'));
+    assert.ok(fromData.results.some((r) => r.name === 'Sekiro: Shadows Die Twice'));
+    assert.ok(fromData.summary.years.length >= 3);
+
+    // 6. Query curta ou vazia retorna lista vazia com status 200
+    const shortRes = await fetch(`${baseUrl}/api/archive/search?q=a`);
+    assert.equal(shortRes.status, 200);
+    const shortData = await shortRes.json();
+    assert.equal(shortData.results.length, 0);
+    assert.equal(shortData.summary.total_entries, 0);
+  });
 });

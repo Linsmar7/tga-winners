@@ -13,7 +13,6 @@ import {
   getEditionScoringInputs,
   getVoterVotes,
   listAllEditionsSummary,
-  listArchiveEditionsSummary,
 } from '../services/editionService.js';
 import { buildHeadToHead, buildVoterDetails, computeRankingAndStats } from '../scoring.js';
 import { registerSseClient } from '../sse.js';
@@ -25,11 +24,6 @@ router.get('/editions', (req, res) => {
   const includeArchive =
     req.query.include_archive === '1' || req.query.include_archive === 'true';
   return res.json({ editions: listAllEditionsSummary(db, { includeArchive }) });
-});
-
-router.get('/archive/editions', (req, res) => {
-  const db = getDb();
-  return res.json({ editions: listArchiveEditionsSummary(db) });
 });
 
 router.get('/editions/active', (req, res) => {

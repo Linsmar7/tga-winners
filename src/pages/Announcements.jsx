@@ -11,6 +11,7 @@ import {
   Shield,
   Sparkles,
   Star,
+  Trophy,
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import SearchInput from '../components/ui/SearchInput';
@@ -221,9 +222,20 @@ export default function Announcements() {
                       <Megaphone className="h-5 w-5" />
                     </span>
                     <div>
-                      <h1 className="font-display text-3xl font-extrabold uppercase leading-none tracking-wide text-ink sm:text-4xl">
-                        Anúncios <span className="text-gold-400">TGA {edition.year}</span>
-                      </h1>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h1 className="font-display text-3xl font-extrabold uppercase leading-none tracking-wide text-ink sm:text-4xl">
+                          Anúncios <span className="text-gold-400">TGA {edition.year}</span>
+                        </h1>
+                        <span
+                          className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${
+                            edition.is_archive
+                              ? 'border-line-strong bg-obsidian text-ink-muted'
+                              : 'border-live-500/40 bg-live-500/15 text-live-300'
+                          }`}
+                        >
+                          {edition.is_archive ? 'Arquivo Histórico' : 'Bolão'}
+                        </span>
+                      </div>
                       <p className="mt-1.5 text-xs text-ink-muted">
                         Todos os jogos revelados, estreias mundiais, trailers e expansões exibidos na cerimônia
                       </p>
@@ -239,6 +251,18 @@ export default function Announcements() {
                         </a>
                       )}
                     </div>
+                  </div>
+
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    {(edition.is_archive || edition.is_finished) && (
+                      <Link
+                        to={`/arquivo?year=${edition.year}`}
+                        className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-gold-500/45 bg-gold-500/15 px-3.5 py-2 text-xs font-bold text-gold-300 transition hover:bg-gold-500 hover:text-obsidian"
+                      >
+                        <Trophy className="h-4 w-4" aria-hidden="true" />
+                        <span>Ver vencedores de {edition.year}</span>
+                      </Link>
+                    )}
                   </div>
                 </div>
               </div>
