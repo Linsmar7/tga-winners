@@ -177,10 +177,29 @@ export default function Home() {
       .map((cat) => {
         const v = votesMap[cat.id];
         if (!v || (v.will_win_nominee_id == null && v.want_win_nominee_id == null)) return null;
+        const willNom = cat.nominees.find((n) => n.id === v.will_win_nominee_id) || null;
+        const wantNom = cat.nominees.find((n) => n.id === v.want_win_nominee_id) || null;
+        const winnerNom = cat.nominees.find((n) => n.is_winner) || null;
+        const weight = Number(cat.points_weight) || 5;
+        const hitWill = Boolean(winnerNom && willNom && winnerNom.id === willNom.id);
+        const hitBonus = Boolean(
+          winnerNom && wantNom && winnerNom.id === wantNom.id && wantNom.id !== willNom?.id
+        );
+        const earnedPoints = (hitWill ? weight : 0) + (hitBonus ? 1 : 0);
+
         return {
           categoryName: cat.name,
-          willWinName: cat.nominees.find((n) => n.id === v.will_win_nominee_id)?.name || null,
-          wantWinName: cat.nominees.find((n) => n.id === v.want_win_nominee_id)?.name || null,
+          isGoty: /game of the year|jogo do ano/i.test(cat.name),
+          pointsWeight: weight,
+          willWinName: willNom?.name || null,
+          willWinImageUrl: willNom?.image_url || null,
+          wantWinName: wantNom?.name || null,
+          wantWinImageUrl: wantNom?.image_url || null,
+          winnerName: winnerNom?.name || null,
+          isDecided: Boolean(winnerNom),
+          hitWill,
+          hitBonus,
+          earnedPoints,
         };
       })
       .filter(Boolean);
@@ -520,6 +539,7 @@ export default function Home() {
         year={edition?.year}
         nickname={user?.username || existingVoter?.nickname || 'Meus Palpites'}
         picks={picksForShareCard}
+        totalCategories={categories.length}
       />
 
       <ConfirmModal

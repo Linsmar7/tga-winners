@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Download, Image as ImageIcon, Share2 } from 'lucide-react';
 import Modal from './ui/Modal';
-import { renderShareCardToCanvas } from '../lib/shareCardRenderer';
+import { loadCorsImage, renderShareCardToCanvas } from '../lib/shareCardRenderer';
 
 export default function ShareCardModal({
   open,
@@ -10,6 +10,7 @@ export default function ShareCardModal({
   year,
   nickname,
   picks = [],
+  totalCategories = 0,
   rankingEntry = null,
   totalParticipants = 0,
 }) {
@@ -24,24 +25,45 @@ export default function ShareCardModal({
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    const payload = { mode, year, nickname, picks, rankingEntry, totalParticipants };
+    const heroPick = picks.find((p) => p.isGoty) || picks[0] || null;
+    const heroImgUrl =
+      mode === 'picks' ? heroPick?.willWinImageUrl || heroPick?.wantWinImageUrl || null : null;
 
-    const draw = () => {
+    const drawWithImage = (heroImage) => {
       if (!cancelled && canvasRef.current) {
-        renderShareCardToCanvas(canvasRef.current, payload);
+        renderShareCardToCanvas(canvasRef.current, {
+          mode,
+          year,
+          nickname,
+          picks,
+          totalCategories,
+          rankingEntry,
+          totalParticipants,
+          heroImage,
+        });
       }
     };
 
-    if (typeof document !== 'undefined' && document.fonts?.ready) {
-      document.fonts.ready.then(draw).catch(draw);
-    } else {
-      draw();
-    }
+    const run = async () => {
+      if (typeof document !== 'undefined' && document.fonts?.ready) {
+        await document.fonts.ready.catch(() => {});
+      }
+      // Draw immediately with clean vector fallback, then upgrade with cover art if CORS allows
+      drawWithImage(null);
+      if (heroImgUrl) {
+        const img = await loadCorsImage(heroImgUrl);
+        if (img && !cancelled) {
+          drawWithImage(img);
+        }
+      }
+    };
+
+    run();
 
     return () => {
       cancelled = true;
     };
-  }, [open, mode, year, nickname, picks, rankingEntry, totalParticipants]);
+  }, [open, mode, year, nickname, picks, totalCategories, rankingEntry, totalParticipants]);
 
   const showTempStatus = (kind, text) => {
     clearTimeout(statusTimerRef.current);
@@ -113,8 +135,8 @@ export default function ShareCardModal({
       icon={ImageIcon}
       title={`Card Compartilhável (${mode === 'ranking' ? 'Resultado' : 'Palpites'})`}
       subtitle={
-        mode === 'picks' && picks.length > 7
-          ? `Destacando GOTY e top categorias (${Math.min(7, picks.length)} de ${picks.length} palpites)`
+        mode === 'picks' && picks.length > 0
+          ? `GOTY em destaque, estatísticas da cartela e top categorias (${picks.length} palpites)`
           : undefined
       }
       maxWidth="max-w-lg"
