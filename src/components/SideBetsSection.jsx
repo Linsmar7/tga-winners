@@ -1,5 +1,5 @@
 import React from 'react';
-import { Dices, CheckCircle2, Check } from 'lucide-react';
+import { Dices, CheckCircle2, Check, XCircle } from 'lucide-react';
 
 export default function SideBetsSection({
   sideBets = [],
@@ -29,9 +29,19 @@ export default function SideBetsSection({
         const chosen = votesMap[sb.id] || null;
         const isDecided = Boolean(sb.correct_option);
         const isCorrect = isDecided && chosen === sb.correct_option;
+        const isWrong = isDecided && Boolean(chosen) && !isCorrect;
 
         return (
-          <section key={sb.id} className="surface-stage overflow-hidden rounded-xl p-4 sm:p-5">
+          <section
+            key={sb.id}
+            className={`surface-stage overflow-hidden rounded-xl p-4 sm:p-5 ${
+              isCorrect
+                ? '!border-live-500/65 bg-live-500/5'
+                : isWrong
+                  ? '!border-crimson-500/55 bg-crimson-500/5'
+                  : ''
+            }`}
+          >
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="flex items-start gap-3">
                 <span
@@ -57,13 +67,27 @@ export default function SideBetsSection({
 
               {isDecided ? (
                 <span
-                  className={`tabular-score rounded-md px-2.5 py-1 font-mono text-xs font-bold ${
+                  className={`tabular-score inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-xs font-bold ${
                     isCorrect
-                      ? 'border border-live-500/35 bg-live-500/15 text-live-300'
-                      : 'border border-line bg-obsidian text-ink-dim'
+                      ? 'border-live-400/75 bg-live-500/20 text-live-300'
+                      : isWrong
+                        ? 'border-crimson-500/65 bg-crimson-500/20 text-crimson-300'
+                        : 'border-line bg-obsidian text-ink-dim'
                   }`}
                 >
-                  {isCorrect ? `+${sb.points} pts` : '+0 pts'}
+                  {isCorrect ? (
+                    <>
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Acertou · +{sb.points} pts</span>
+                    </>
+                  ) : isWrong ? (
+                    <>
+                      <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Errou · 0 pts</span>
+                    </>
+                  ) : (
+                    <span>+0 pts</span>
+                  )}
                 </span>
               ) : chosen ? (
                 <span className="inline-flex items-center gap-1 rounded-md border border-live-500/35 bg-live-500/15 px-2.5 py-1 text-[11px] font-bold text-live-300">
@@ -77,6 +101,8 @@ export default function SideBetsSection({
               {sb.options.map((opt) => {
                 const isSelected = chosen === opt;
                 const isOfficial = sb.correct_option === opt;
+                const isWrongChoice = isDecided && isSelected && !isOfficial;
+                const isCorrectChoice = isDecided && isSelected && isOfficial;
 
                 return (
                   <button
@@ -86,14 +112,19 @@ export default function SideBetsSection({
                     aria-pressed={isSelected}
                     onClick={() => onSelectOption(sb.id, isSelected ? null : opt)}
                     className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-bold transition ${
-                      isSelected
-                        ? 'border-gold-400 bg-gold-500 text-obsidian shadow-sm'
-                        : isOfficial
-                          ? 'border-live-500/60 bg-live-500/15 text-live-300'
-                          : 'border-line bg-obsidian text-ink-muted hover:border-gold-500/45 hover:text-gold-300'
-                    } ${disabled ? 'cursor-not-allowed opacity-75' : 'active:scale-[0.98]'}`}
+                      isCorrectChoice
+                        ? 'border-live-400 bg-live-500 text-obsidian shadow-sm'
+                        : isWrongChoice
+                          ? 'border-crimson-500/75 bg-crimson-500/20 text-crimson-300'
+                          : isSelected
+                            ? 'border-gold-400 bg-gold-500 text-obsidian shadow-sm'
+                            : isOfficial
+                              ? 'border-live-500/65 bg-live-500/15 text-live-300'
+                              : 'border-line bg-obsidian text-ink-muted hover:border-gold-500/45 hover:text-gold-300'
+                    } ${disabled ? 'cursor-not-allowed' : 'active:scale-[0.98]'}`}
                   >
                     {isOfficial && <CheckCircle2 className="h-3.5 w-3.5" />}
+                    {isWrongChoice && <XCircle className="h-3.5 w-3.5" />}
                     <span>{opt}</span>
                   </button>
                 );

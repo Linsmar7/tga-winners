@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Award, Heart, Loader2, Swords, Trophy } from 'lucide-react';
+import { Award, CheckCircle2, Heart, Loader2, Swords, Trophy, XCircle } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import Modal from './ui/Modal';
 
@@ -174,42 +174,79 @@ export default function HeadToHeadModal({
                   {[
                     { label: data.voter_a.nickname, side: cat.a },
                     { label: data.voter_b.nickname, side: cat.b },
-                  ].map((col, idx) => (
-                    <div key={idx} className="px-3.5 py-2.5 text-xs">
-                      <div className="mb-1.5 flex items-center justify-between">
-                        <span className="font-bold text-ink">{col.label}</span>
-                        {cat.winner && (
-                          <span
-                            className={`tabular-score font-mono font-bold ${
-                              col.side.points > 0 ? 'text-gold-300' : 'text-ink-dim'
-                            }`}
-                          >
-                            +{col.side.points} pts
-                          </span>
-                        )}
-                      </div>
+                  ].map((col, idx) => {
+                    const colHit = Boolean(cat.winner && col.side.points > 0);
+                    const colMiss = Boolean(
+                      cat.winner &&
+                        col.side.points === 0 &&
+                        (col.side.will_win || col.side.want_win)
+                    );
+
+                    return (
                       <div
-                        className={`flex items-center gap-1.5 ${
-                          col.side.will_win_correct === true
-                            ? 'font-semibold text-live-300'
-                            : col.side.will_win_correct === false
-                              ? 'text-ink-dim'
-                              : 'text-ink'
+                        key={idx}
+                        className={`px-3.5 py-2.5 text-xs ${
+                          colHit
+                            ? 'bg-live-500/10'
+                            : colMiss
+                              ? 'bg-crimson-500/10'
+                              : ''
                         }`}
                       >
-                        <Trophy className="h-3 w-3 shrink-0 text-gold-400" aria-hidden="true" />
-                        <span className="truncate">{col.side.will_win?.name || '—'}</span>
+                        <div className="mb-1.5 flex items-center justify-between">
+                          <span className="font-bold text-ink">{col.label}</span>
+                          {cat.winner && (
+                            <span
+                              className={`tabular-score inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[11px] font-bold ${
+                                colHit
+                                  ? 'bg-live-500/20 text-live-300'
+                                  : colMiss
+                                    ? 'bg-crimson-500/20 text-crimson-300'
+                                    : 'text-ink-dim'
+                              }`}
+                            >
+                              {colHit ? (
+                                <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              ) : colMiss ? (
+                                <XCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              ) : null}
+                              <span>+{col.side.points} pts</span>
+                            </span>
+                          )}
+                        </div>
+                        <div
+                          className={`flex items-center gap-1.5 ${
+                            col.side.will_win_correct === true
+                              ? 'font-semibold text-live-300'
+                              : col.side.will_win_correct === false
+                                ? 'text-crimson-300/90 line-through decoration-crimson-400/70'
+                                : 'text-ink'
+                          }`}
+                        >
+                          {col.side.will_win_correct === true ? (
+                            <CheckCircle2 className="h-3 w-3 shrink-0 text-live-400" aria-hidden="true" />
+                          ) : col.side.will_win_correct === false ? (
+                            <XCircle className="h-3 w-3 shrink-0 text-crimson-400" aria-hidden="true" />
+                          ) : (
+                            <Trophy className="h-3 w-3 shrink-0 text-gold-400" aria-hidden="true" />
+                          )}
+                          <span className="truncate">{col.side.will_win?.name || '—'}</span>
+                        </div>
+                        <div
+                          className={`mt-1 flex items-center gap-1.5 ${
+                            col.side.upset_bonus
+                              ? 'font-semibold text-live-300'
+                              : col.side.want_win_correct === false
+                                ? 'text-crimson-300/80 line-through decoration-crimson-400/60'
+                                : 'text-ink-muted'
+                          }`}
+                        >
+                          <Heart className="h-3 w-3 shrink-0 text-crimson-400" aria-hidden="true" />
+                          <span className="truncate">{col.side.want_win?.name || '—'}</span>
+                        </div>
                       </div>
-                      <div
-                        className={`mt-1 flex items-center gap-1.5 ${
-                          col.side.upset_bonus ? 'font-semibold text-gold-300' : 'text-ink-muted'
-                        }`}
-                      >
-                        <Heart className="h-3 w-3 shrink-0 text-crimson-400" aria-hidden="true" />
-                        <span className="truncate">{col.side.want_win?.name || '—'}</span>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             ))}

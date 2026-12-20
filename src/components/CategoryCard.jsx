@@ -1,5 +1,15 @@
 import React, { memo } from 'react';
-import { Trophy, Heart, Award, ExternalLink, CopyCheck, Check, Crown } from 'lucide-react';
+import {
+  Trophy,
+  Heart,
+  Award,
+  ExternalLink,
+  CopyCheck,
+  Check,
+  CheckCircle2,
+  Crown,
+  XCircle,
+} from 'lucide-react';
 import NomineeImage from './NomineeImage';
 
 function CategoryCard({
@@ -16,18 +26,37 @@ function CategoryCard({
   const weight = Number(category.points_weight) || 5;
 
   let categoryPoints = 0;
+  const hitWill = Boolean(winner && willWinId === winner.id);
+  const hitBonus = Boolean(winner && wantWinId === winner.id && wantWinId !== willWinId);
   if (winner) {
-    if (willWinId === winner.id) categoryPoints += weight;
-    if (wantWinId === winner.id && wantWinId !== willWinId) categoryPoints += 1;
+    if (hitWill) categoryPoints += weight;
+    if (hitBonus) categoryPoints += 1;
   }
 
+  const hasVoted = willWinId !== null || wantWinId !== null;
+  const isCategoryHit = Boolean(winner && hasVoted && categoryPoints > 0);
+  const isCategoryMiss = Boolean(winner && hasVoted && categoryPoints === 0);
   const isComplete = willWinId !== null && wantWinId !== null;
   const isPartial = (willWinId !== null || wantWinId !== null) && !isComplete;
   const isGoty = /game of the year|jogo do ano/i.test(category.name || '');
 
+  const sectionBorderClass = isCategoryHit
+    ? '!border-live-500/60'
+    : isCategoryMiss
+      ? '!border-crimson-500/50'
+      : '';
+
+  const headerToneClass = isCategoryHit
+    ? 'border-live-500/35 bg-live-500/10'
+    : isCategoryMiss
+      ? 'border-crimson-500/30 bg-crimson-500/10'
+      : 'border-line bg-panel/55';
+
   return (
-    <section className="surface-stage overflow-hidden rounded-xl">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-panel/55 px-4 py-3 sm:px-5">
+    <section className={`surface-stage overflow-hidden rounded-xl ${sectionBorderClass}`}>
+      <div
+        className={`flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-5 ${headerToneClass}`}
+      >
         <div className="flex min-w-0 items-center gap-3">
           <span
             aria-hidden="true"
@@ -67,15 +96,25 @@ function CategoryCard({
             </button>
           )}
 
-          {winner && (willWinId || wantWinId) ? (
+          {winner && hasVoted ? (
             <span
-              className={`tabular-score rounded-md px-2.5 py-1 font-mono text-xs font-bold ${
+              className={`tabular-score inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-xs font-bold ${
                 categoryPoints > 0
-                  ? 'border border-gold-500/40 bg-gold-500/15 text-gold-300'
-                  : 'border border-line bg-obsidian text-ink-dim'
+                  ? 'border-live-400/70 bg-live-500/20 text-live-300'
+                  : 'border-crimson-500/65 bg-crimson-500/20 text-crimson-300'
               }`}
             >
-              +{categoryPoints} pts
+              {categoryPoints > 0 ? (
+                <>
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{hitWill ? `Acertou · +${categoryPoints} pts` : `Zebra · +${categoryPoints} pts`}</span>
+                </>
+              ) : (
+                <>
+                  <XCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Errou · 0 pts</span>
+                </>
+              )}
             </span>
           ) : isComplete ? (
             <span className="inline-flex items-center gap-1 rounded-md border border-live-500/35 bg-live-500/15 px-2.5 py-1 text-[11px] font-bold text-live-300">
@@ -100,16 +139,25 @@ function CategoryCard({
             const isWillSelected = willWinId === nominee.id;
             const isWantSelected = wantWinId === nominee.id;
             const isWinner = nominee.is_winner;
+            const isUserHitOnNominee = Boolean(isWinner && (isWillSelected || isWantSelected));
+            const isUserMissOnNominee = Boolean(winner && !isWinner && (isWillSelected || isWantSelected));
+            const isDimmed = Boolean(winner && !isWinner && !isWillSelected && !isWantSelected);
 
-            const cardStateClass = isWinner
-              ? 'border-gold-500/70 bg-gold-500/10 ring-1 ring-gold-500/25'
-              : isWillSelected && isWantSelected
-                ? 'border-gold-500/55 bg-panel/90 ring-1 ring-gold-500/20'
-                : isWillSelected
-                  ? 'border-gold-500/45 bg-panel/80'
-                  : isWantSelected
-                    ? 'border-crimson-500/45 bg-panel/80'
-                    : 'border-line/85 bg-obsidian/70 hover:border-line-strong hover:bg-obsidian';
+            const cardStateClass = isUserHitOnNominee
+              ? 'border-live-400 bg-live-500/15 ring-2 ring-live-500/35'
+              : isUserMissOnNominee
+                ? 'border-crimson-500/75 bg-crimson-500/15 ring-1 ring-crimson-500/30'
+                : isWinner
+                  ? 'border-gold-500/75 bg-gold-500/10 ring-1 ring-gold-500/30'
+                  : isDimmed
+                    ? 'border-line/70 bg-obsidian/45 opacity-55'
+                    : isWillSelected && isWantSelected
+                      ? 'border-gold-500/55 bg-panel/90 ring-1 ring-gold-500/20'
+                      : isWillSelected
+                        ? 'border-gold-500/45 bg-panel/80'
+                        : isWantSelected
+                          ? 'border-crimson-500/45 bg-panel/80'
+                          : 'border-line/85 bg-obsidian/70 hover:border-line-strong hover:bg-obsidian';
 
             return (
               <div
@@ -159,11 +207,27 @@ function CategoryCard({
                       </p>
                     )}
 
-                    {isWinner && (
-                      <span className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-gold-500 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-obsidian">
-                        <Award className="h-3 w-3" />
-                        <span>Vencedor oficial</span>
-                      </span>
+                    {(isWinner || isUserMissOnNominee) && (
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        {isWinner && (
+                          <span className="inline-flex items-center gap-1 rounded-md bg-gold-500 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-obsidian">
+                            <Award className="h-3 w-3" aria-hidden="true" />
+                            <span>Vencedor oficial</span>
+                          </span>
+                        )}
+                        {isUserHitOnNominee && (
+                          <span className="inline-flex items-center gap-1 rounded-md bg-live-500 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-obsidian">
+                            <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                            <span>Acertou!</span>
+                          </span>
+                        )}
+                        {isUserMissOnNominee && (
+                          <span className="inline-flex items-center gap-1 rounded-md bg-crimson-600 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
+                            <XCircle className="h-3 w-3" aria-hidden="true" />
+                            <span>Errou</span>
+                          </span>
+                        )}
+                      </div>
                     )}
                   </div>
                 </div>
@@ -176,12 +240,24 @@ function CategoryCard({
                     aria-label={`Vencedor: ${nominee.name}`}
                     onClick={() => onSelectWillWin(category.id, isWillSelected ? null : nominee.id)}
                     className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-bold transition sm:min-h-[40px] ${
-                      isWillSelected
-                        ? 'border-gold-400 bg-gold-500 text-obsidian shadow-sm'
-                        : 'border-line-control bg-stage text-ink-muted hover:border-gold-500/70 hover:text-gold-300'
-                    } ${disabled ? 'cursor-not-allowed opacity-75' : 'active:scale-[0.98]'}`}
+                      isWillSelected && winner
+                        ? isWinner
+                          ? 'border-live-400 bg-live-500 text-obsidian shadow-sm'
+                          : 'border-crimson-500/75 bg-crimson-500/20 text-crimson-300'
+                        : isWillSelected
+                          ? 'border-gold-400 bg-gold-500 text-obsidian shadow-sm'
+                          : 'border-line-control bg-stage text-ink-muted hover:border-gold-500/70 hover:text-gold-300'
+                    } ${disabled ? 'cursor-not-allowed' : 'active:scale-[0.98]'}`}
                   >
-                    <Trophy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    {isWillSelected && winner ? (
+                      isWinner ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <XCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      )
+                    ) : (
+                      <Trophy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    )}
                     <span className="truncate">Vencedor</span>
                   </button>
 
@@ -192,15 +268,27 @@ function CategoryCard({
                     aria-label={`Quero que Ganhe: ${nominee.name}`}
                     onClick={() => onSelectWantWin(category.id, isWantSelected ? null : nominee.id)}
                     className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-bold transition sm:min-h-[40px] ${
-                      isWantSelected
-                        ? 'border-crimson-400 bg-crimson-600 text-white shadow-sm'
-                        : 'border-line-control bg-stage text-ink-muted hover:border-crimson-500/70 hover:text-crimson-300'
-                    } ${disabled ? 'cursor-not-allowed opacity-75' : 'active:scale-[0.98]'}`}
+                      isWantSelected && winner
+                        ? isWinner
+                          ? 'border-live-400 bg-live-500 text-obsidian shadow-sm'
+                          : 'border-crimson-500/75 bg-crimson-500/20 text-crimson-300'
+                        : isWantSelected
+                          ? 'border-crimson-400 bg-crimson-600 text-white shadow-sm'
+                          : 'border-line-control bg-stage text-ink-muted hover:border-crimson-500/70 hover:text-crimson-300'
+                    } ${disabled ? 'cursor-not-allowed' : 'active:scale-[0.98]'}`}
                   >
-                    <Heart
-                      aria-hidden="true"
-                      className={`h-3.5 w-3.5 shrink-0 ${isWantSelected ? 'fill-current' : ''}`}
-                    />
+                    {isWantSelected && winner ? (
+                      isWinner ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <XCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      )
+                    ) : (
+                      <Heart
+                        aria-hidden="true"
+                        className={`h-3.5 w-3.5 shrink-0 ${isWantSelected ? 'fill-current' : ''}`}
+                      />
+                    )}
                     <span className="truncate">Quero</span>
                   </button>
                 </div>
