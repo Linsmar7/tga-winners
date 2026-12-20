@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router-dom';
 import {
   Trophy,
   BarChart3,
-  Shield,
   Vote,
   LogIn,
   LogOut,
@@ -233,20 +232,6 @@ export default function Navbar({ editions = [], selectedYear, onSelectYear }) {
                   <span>Entrar</span>
                 </Link>
               ))}
-
-            <Link
-              to="/admin"
-              title="Painel Admin"
-              aria-label="Painel Admin"
-              aria-current={isAdmin ? 'page' : undefined}
-              className={`flex h-10 w-10 items-center justify-center rounded-lg transition sm:h-9 sm:w-9 ${
-                isAdmin
-                  ? 'bg-panel text-gold-400 ring-1 ring-gold-500/35'
-                  : 'text-ink-dim hover:bg-panel hover:text-ink'
-              }`}
-            >
-              <Shield className="h-4 w-4" aria-hidden="true" />
-            </Link>
           </nav>
         </div>
       </header>

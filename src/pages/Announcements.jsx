@@ -8,7 +8,6 @@ import {
   List,
   Megaphone,
   RotateCcw,
-  Shield,
   Sparkles,
   Star,
   Trophy,
@@ -202,12 +201,6 @@ export default function Announcements() {
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-gold-500 px-5 py-2.5 text-sm font-bold text-obsidian transition hover:bg-gold-400"
               >
                 <span>Voltar para Palpites</span>
-              </Link>
-              <Link
-                to="/admin"
-                className="inline-flex min-h-[44px] items-center px-3 py-2 text-xs font-semibold text-ink-muted underline decoration-line-strong underline-offset-4 transition hover:text-gold-300"
-              >
-                É o organizador? Abrir painel
               </Link>
             </div>
           </div>
@@ -408,15 +401,8 @@ export default function Announcements() {
                   Nenhum anúncio cadastrado para o TGA {edition.year}
                 </h2>
                 <p className="mx-auto mt-1.5 max-w-md text-xs text-ink-muted">
-                  Os jogos anunciados nesta edição ainda não foram adicionados. O organizador pode cadastrá-los ou importar um JSON no painel administrativo.
+                  Os jogos anunciados nesta edição ainda não foram adicionados pelo organizador.
                 </p>
-                <Link
-                  to="/admin"
-                  className="mt-5 inline-flex items-center gap-2 rounded-lg border border-gold-500/40 bg-gold-500/15 px-4 py-2 text-xs font-bold text-gold-300 transition hover:bg-gold-500 hover:text-obsidian"
-                >
-                  <Shield className="h-3.5 w-3.5" />
-                  <span>Gerenciar no Admin</span>
-                </Link>
               </section>
             ) : filteredAnnouncements.length === 0 ? (
               <section className="surface-stage rounded-xl p-10 text-center">

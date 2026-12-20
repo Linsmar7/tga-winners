@@ -296,12 +296,6 @@ export default function Home() {
                 <Trophy className="h-4 w-4 text-gold-400" />
                 <span>Ver Hall da Fama</span>
               </Link>
-              <Link
-                to="/admin"
-                className="inline-flex min-h-[44px] items-center px-3 py-2 text-xs font-semibold text-ink-muted underline decoration-line-strong underline-offset-4 transition hover:text-gold-300"
-              >
-                É o organizador? Abrir painel
-              </Link>
             </div>
           </div>
         ) : (

@@ -429,14 +429,6 @@ export default function Archive() {
               Assim que os presets históricos forem carregados ou uma edição for concluída, os
               vencedores oficiais aparecerão aqui.
             </p>
-            <div className="mt-6 flex justify-center">
-              <Link
-                to="/admin"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-gold-500 px-5 py-2.5 text-sm font-bold text-obsidian transition hover:bg-gold-400"
-              >
-                <span>Abrir painel admin</span>
-              </Link>
-            </div>
           </section>
         ) : (
           <div className="animate-broadcast-in space-y-6">
