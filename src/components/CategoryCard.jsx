@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { Trophy, Heart, Award, ExternalLink, CopyCheck, Check } from 'lucide-react';
+import { Trophy, Heart, Award, ExternalLink, CopyCheck, Check, Crown } from 'lucide-react';
 import NomineeImage from './NomineeImage';
 
 function CategoryCard({
@@ -23,16 +23,21 @@ function CategoryCard({
 
   const isComplete = willWinId !== null && wantWinId !== null;
   const isPartial = (willWinId !== null || wantWinId !== null) && !isComplete;
-  const orderLabel = category.display_order
-    ? String(category.display_order).padStart(2, '0')
-    : '--';
+  const isGoty = /game of the year|jogo do ano/i.test(category.name || '');
 
   return (
     <section className="surface-stage overflow-hidden rounded-xl">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-panel/55 px-4 py-3 sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="tabular-score flex h-7 min-w-[30px] shrink-0 items-center justify-center rounded-md border border-line bg-obsidian px-1.5 font-mono text-xs font-bold text-ink-muted">
-            {orderLabel}
+          <span
+            aria-hidden="true"
+            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border ${
+              isGoty
+                ? 'border-gold-500/45 bg-gold-500/15 text-gold-400'
+                : 'border-line bg-obsidian text-gold-400/80'
+            }`}
+          >
+            {isGoty ? <Crown className="h-3.5 w-3.5" /> : <Trophy className="h-3.5 w-3.5" />}
           </span>
           <h2 className="truncate font-display text-lg font-bold uppercase tracking-wide text-ink sm:text-xl">
             {category.name}

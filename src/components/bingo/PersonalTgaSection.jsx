@@ -757,13 +757,18 @@ export default function PersonalTgaSection({
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-xl border-b border-line bg-panel/55 px-4 py-3 sm:px-5">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span
-                      className={`tabular-score flex h-7 min-w-[30px] shrink-0 items-center justify-center rounded-md border font-mono text-xs font-bold ${
+                      aria-hidden="true"
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border ${
                         cat.is_goty
-                          ? 'border-gold-500/50 bg-gold-500/15 text-gold-300'
-                          : 'border-line bg-obsidian text-ink-dim'
+                          ? 'border-gold-500/50 bg-gold-500/15 text-gold-400'
+                          : 'border-line bg-obsidian text-gold-400/80'
                       }`}
                     >
-                      {String(index + 1).padStart(2, '0')}
+                      {cat.is_goty ? (
+                        <Crown className="h-3.5 w-3.5" />
+                      ) : (
+                        <Trophy className="h-3.5 w-3.5" />
+                      )}
                     </span>
 
                     <div className="min-w-0">

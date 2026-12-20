@@ -112,7 +112,7 @@ export default function FocusCategoryCarousel({
               onChange={(e) => setActiveId(Number(e.target.value))}
               className="tabular-score min-h-[40px] max-w-[260px] flex-1 truncate rounded-lg border border-line-control bg-obsidian px-2.5 py-1.5 text-xs font-semibold text-ink focus:border-gold-500"
             >
-              {displayList.map((cat, idx) => {
+              {displayList.map((cat) => {
                 const v = votesMap[cat.id];
                 const isDone = v?.will_win_nominee_id != null && v?.want_win_nominee_id != null;
                 const isPart =
@@ -120,7 +120,6 @@ export default function FocusCategoryCarousel({
                 const statusText = isDone ? ' ✓' : isPart ? ' (parcial)' : '';
                 return (
                   <option key={cat.id} value={cat.id}>
-                    {String(idx + 1).padStart(2, '0')}/{String(displayList.length).padStart(2, '0')} —{' '}
                     {cat.name}
                     {statusText}
                   </option>

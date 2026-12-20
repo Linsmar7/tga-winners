@@ -15,10 +15,6 @@ function ArchiveCategoryCard({
   const visibleNominees =
     onlyWinners && showWinner && winners.length > 0 ? winners : category.nominees;
 
-  const orderLabel = category.display_order
-    ? String(category.display_order).padStart(2, '0')
-    : '--';
-
   return (
     <section
       className={`surface-stage overflow-hidden rounded-xl ${
@@ -28,18 +24,20 @@ function ArchiveCategoryCard({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-panel/55 px-4 py-3 sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
           <span
-            className={`tabular-score flex h-7 min-w-[30px] shrink-0 items-center justify-center rounded-md border px-1.5 font-mono text-xs font-bold ${
+            aria-hidden="true"
+            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border ${
               category.is_goty
-                ? 'border-gold-500/50 bg-gold-500/15 text-gold-300'
-                : 'border-line bg-obsidian text-ink-muted'
+                ? 'border-gold-500/50 bg-gold-500/15 text-gold-400'
+                : 'border-line bg-obsidian text-gold-400/80'
             }`}
           >
-            {orderLabel}
+            {category.is_goty ? (
+              <Crown className="h-3.5 w-3.5" />
+            ) : (
+              <Trophy className="h-3.5 w-3.5" />
+            )}
           </span>
           <h3 className="flex min-w-0 items-center gap-2 truncate font-display text-lg font-bold uppercase tracking-wide text-ink sm:text-xl">
-            {category.is_goty && (
-              <Crown className="h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
-            )}
             <span className="truncate">{category.name}</span>
           </h3>
         </div>

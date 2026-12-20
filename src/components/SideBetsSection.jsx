@@ -25,7 +25,7 @@ export default function SideBetsSection({
         </span>
       </div>
 
-      {sideBets.map((sb, idx) => {
+      {sideBets.map((sb) => {
         const chosen = votesMap[sb.id] || null;
         const isDecided = Boolean(sb.correct_option);
         const isCorrect = isDecided && chosen === sb.correct_option;
@@ -34,8 +34,11 @@ export default function SideBetsSection({
           <section key={sb.id} className="surface-stage overflow-hidden rounded-xl p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="flex items-start gap-3">
-                <span className="tabular-score mt-0.5 flex h-7 min-w-[30px] shrink-0 items-center justify-center rounded-md border border-gold-500/35 bg-gold-500/15 px-1.5 font-mono text-xs font-bold text-gold-300">
-                  {String(idx + 1).padStart(2, '0')}
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-gold-500/35 bg-gold-500/15 text-gold-400"
+                >
+                  <Dices className="h-3.5 w-3.5" />
                 </span>
                 <div>
                   <h2 className="text-sm font-bold text-ink sm:text-base">{sb.question}</h2>
