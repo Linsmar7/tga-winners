@@ -131,7 +131,9 @@ export default function QuizPlayStage({
           aria-label="Progresso da partida"
         >
           <div
-            className="h-full rounded-full bg-gradient-to-r from-gold-500 to-live-400 transition-all duration-300"
+            className={`h-full rounded-full transition-all duration-300 ${
+              progressPct === 100 ? 'bg-live-500' : 'bg-gold-500'
+            }`}
             style={{ width: `${progressPct}%` }}
           />
         </div>

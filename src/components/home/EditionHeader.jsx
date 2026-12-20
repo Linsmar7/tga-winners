@@ -129,7 +129,9 @@ export default function EditionHeader({
           <div className="mt-4 flex items-center gap-3 border-t border-line/80 pt-3.5">
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-obsidian ring-1 ring-line">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-gold-600 via-gold-400 to-live-400 transition-all duration-300"
+                className={`h-full rounded-full transition-all duration-300 ${
+                  counts.progressPct === 100 ? 'bg-live-500' : 'bg-gold-500'
+                }`}
                 style={{ width: `${counts.progressPct}%` }}
               />
             </div>

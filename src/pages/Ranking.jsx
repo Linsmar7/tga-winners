@@ -325,7 +325,9 @@ export default function Ranking() {
                   <div className="mt-4 flex items-center gap-3 border-t border-line/80 pt-3.5">
                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-obsidian ring-1 ring-line">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-gold-500 to-live-400 transition-all duration-500"
+                        className={`h-full rounded-full transition-all duration-500 ${
+                          decidedPct === 100 ? 'bg-live-500' : 'bg-gold-500'
+                        }`}
                         style={{ width: `${decidedPct}%` }}
                       />
                     </div>

@@ -68,10 +68,7 @@ export default function Navbar({ editions = [], selectedYear, onSelectYear }) {
 
       <header className="sticky top-0 z-40 border-b border-line bg-stage/95 backdrop-blur-md">
         {/* Broadcast top keyline */}
-        <div
-          aria-hidden="true"
-          className="h-[2px] w-full bg-gradient-to-r from-gold-600 via-gold-400 to-live-400"
-        />
+        <div aria-hidden="true" className="h-[2px] w-full bg-gold-500" />
 
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-4">
           <div className="flex items-center gap-2.5">

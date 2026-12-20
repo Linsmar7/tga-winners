@@ -29,10 +29,10 @@ export default function RankingPodium({
               : '';
 
           const toneClass = isFirst
-            ? 'border-gold-500/60 bg-gradient-to-b from-gold-500/15 via-stage to-stage sm:py-6'
+            ? 'border-gold-500/65 bg-stage sm:py-6'
             : isSecond
-              ? 'border-medal-silver/40 bg-gradient-to-b from-medal-silver/15 via-stage to-stage sm:py-4'
-              : 'border-medal-bronze/45 bg-gradient-to-b from-medal-bronze-deep/20 via-stage to-stage sm:py-4';
+              ? 'border-medal-silver/45 bg-stage sm:py-4'
+              : 'border-medal-bronze/50 bg-stage sm:py-4';
 
           const rankColor = isFirst
             ? 'text-gold-400'

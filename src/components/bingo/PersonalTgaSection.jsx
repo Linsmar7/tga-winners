@@ -631,7 +631,9 @@ export default function PersonalTgaSection({
 
             <div className="mt-2 h-2 w-full overflow-hidden rounded-full border border-line bg-obsidian">
               <div
-                className="h-full bg-gradient-to-r from-gold-600 via-gold-400 to-live-400 transition-all duration-300"
+                className={`h-full transition-all duration-300 ${
+                  summary.progressPct === 100 ? 'bg-live-500' : 'bg-gold-500'
+                }`}
                 style={{ width: `${summary.progressPct}%` }}
               />
             </div>
@@ -1110,7 +1112,9 @@ export default function PersonalTgaSection({
         <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 border-t border-line-strong bg-stage/95 shadow-float backdrop-blur-md sm:bottom-0">
           <div className="h-[2px] w-full bg-obsidian">
             <div
-              className="h-full bg-gradient-to-r from-gold-600 via-gold-400 to-live-400 transition-all duration-300"
+              className={`h-full transition-all duration-300 ${
+                summary.progressPct === 100 ? 'bg-live-500' : 'bg-gold-500'
+              }`}
               style={{ width: `${summary.progressPct}%` }}
             />
           </div>
