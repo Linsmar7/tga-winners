@@ -802,7 +802,7 @@ export default function Bingo() {
             )}
 
             {/* Unified Broadcast Header */}
-            <section className="surface-stage overflow-hidden rounded-xl">
+            <section className="surface-hero overflow-hidden rounded-xl">
               <div className="p-4 sm:p-5">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                   <div>

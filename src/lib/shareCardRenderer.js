@@ -137,7 +137,7 @@ function drawCoverImage(ctx, img, x, y, w, h, r) {
   ctx.restore();
 
   roundRect(ctx, x, y, w, h, r);
-  ctx.strokeStyle = '#334873';
+  ctx.strokeStyle = '#364866';
   ctx.lineWidth = 2;
   ctx.stroke();
 }
@@ -150,7 +150,7 @@ function drawPill(ctx, text, x, y, { bg, border, color, font, h = 34, px = 14, a
   const w = Math.min(maxWidth, tw + px * 2);
   const drawX = align === 'right' ? x - w : x;
 
-  roundRect(ctx, drawX, y, w, h, 8);
+  roundRect(ctx, drawX, y, w, h, 4);
   ctx.fillStyle = bg;
   ctx.fill();
   if (border) {
@@ -241,13 +241,13 @@ function computeBallotInsights(picks) {
       profile = {
         tag: 'SONHADOR',
         subtitle: `${samePct}% razão = coração`,
-        accent: '#F5C44F',
+        accent: '#FF8E53',
       };
     } else if (diffCount / bothCount >= 0.6) {
       profile = {
         tag: 'ESTRATEGISTA',
         subtitle: `${diffCount} zebras na cartela`,
-        accent: '#34D399',
+        accent: '#34D378',
       };
     }
   }
@@ -293,25 +293,25 @@ export function renderShareCardToCanvas(
   canvas.width = W;
   canvas.height = H;
 
-  // Solid Obsidian background (clean, zero muddy gradients)
-  ctx.fillStyle = '#070B14';
+  // Solid Ardósia Fria canvas (clean, zero gradients)
+  ctx.fillStyle = '#0A0E14';
   ctx.fillRect(0, 0, W, H);
 
-  // Main Stage Broadcast Frame
-  roundRect(ctx, 40, 40, W - 80, H - 80, 24);
-  ctx.fillStyle = '#0D1424';
+  // Main Stage Swiss Frame (crisp corners)
+  roundRect(ctx, 40, 40, W - 80, H - 80, 10);
+  ctx.fillStyle = '#111722';
   ctx.fill();
 
-  // Clipped solid Championship Gold top signal strip
+  // Clipped solid Laranja TGA top signal strip
   ctx.save();
-  roundRect(ctx, 40, 40, W - 80, H - 80, 24);
+  roundRect(ctx, 40, 40, W - 80, H - 80, 10);
   ctx.clip();
-  ctx.fillStyle = '#F2B93B';
+  ctx.fillStyle = '#E86A28';
   ctx.fillRect(40, 40, W - 80, 8);
   ctx.restore();
 
-  roundRect(ctx, 40, 40, W - 80, H - 80, 24);
-  ctx.strokeStyle = '#22314F';
+  roundRect(ctx, 40, 40, W - 80, H - 80, 10);
+  ctx.strokeStyle = '#222E42';
   ctx.lineWidth = 3;
   ctx.stroke();
 
@@ -322,24 +322,24 @@ export function renderShareCardToCanvas(
   ctx.textAlign = 'left';
 
   // Trophy badge box
-  roundRect(ctx, 84, 96, 62, 62, 14);
-  ctx.fillStyle = 'rgba(242, 185, 59, 0.14)';
+  roundRect(ctx, 84, 96, 62, 62, 8);
+  ctx.fillStyle = 'rgba(232, 106, 40, 0.16)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(242, 185, 59, 0.45)';
+  ctx.strokeStyle = 'rgba(232, 106, 40, 0.55)';
   ctx.lineWidth = 2;
   ctx.stroke();
-  drawTrophyIcon(ctx, 115, 127, 34, '#F5C44F');
+  drawTrophyIcon(ctx, 115, 127, 34, '#FF8E53');
 
-  ctx.font = '800 60px "Barlow Condensed", system-ui, sans-serif';
-  ctx.fillStyle = '#F1F5F9';
+  ctx.font = '900 54px "Archivo", system-ui, sans-serif';
+  ctx.fillStyle = '#F4F4F6';
   const titlePrefix = 'TGA WINNERS ';
   ctx.fillText(titlePrefix, 164, 144);
   const prefixW = ctx.measureText(titlePrefix).width;
-  ctx.fillStyle = '#F2B93B';
+  ctx.fillStyle = '#E86A28';
   ctx.fillText(String(year || ''), 164 + prefixW, 144);
 
-  ctx.font = '700 18px "JetBrains Mono", ui-monospace, monospace';
-  ctx.fillStyle = '#8A9CB8';
+  ctx.font = '700 18px "Chivo Mono", ui-monospace, monospace';
+  ctx.fillStyle = '#75849C';
   const headerSub =
     mode === 'ranking'
       ? 'RESULTADO NO RANKING'
@@ -351,10 +351,10 @@ export function renderShareCardToCanvas(
   // Right-aligned Player Chip + Archetype Tag
   const nickLabel = (nickname || 'MEUS PALPITES').toUpperCase();
   drawPill(ctx, nickLabel, W - 84, 96, {
-    bg: '#131D33',
-    border: '#F2B93B',
-    color: '#F9D97E',
-    font: '800 26px "Manrope", system-ui, sans-serif',
+    bg: '#182130',
+    border: '#E86A28',
+    color: '#FF9B68',
+    font: '800 25px "Archivo", system-ui, sans-serif',
     h: 50,
     px: 20,
     align: 'right',
@@ -363,10 +363,10 @@ export function renderShareCardToCanvas(
 
   if (mode === 'picks' && insights && picks.length > 0) {
     drawPill(ctx, `PERFIL · ${insights.profile.tag}`, W - 84, 156, {
-      bg: '#0A101E',
-      border: '#22314F',
+      bg: '#0D121B',
+      border: '#222E42',
       color: insights.profile.accent,
-      font: '700 15px "JetBrains Mono", ui-monospace, monospace',
+      font: '700 15px "Chivo Mono", ui-monospace, monospace',
       h: 30,
       px: 12,
       align: 'right',
@@ -374,10 +374,10 @@ export function renderShareCardToCanvas(
     });
   } else if (mode === 'ranking' && rankingEntry) {
     drawPill(ctx, `${totalParticipants || 1} PARTICIPANTES`, W - 84, 156, {
-      bg: '#0A101E',
-      border: '#22314F',
-      color: '#9AA8C2',
-      font: '700 15px "JetBrains Mono", ui-monospace, monospace',
+      bg: '#0D121B',
+      border: '#222E42',
+      color: '#A1ACBE',
+      font: '700 15px "Chivo Mono", ui-monospace, monospace',
       h: 30,
       px: 12,
       align: 'right',
@@ -386,7 +386,7 @@ export function renderShareCardToCanvas(
   }
 
   // Header divider
-  ctx.strokeStyle = '#22314F';
+  ctx.strokeStyle = '#222E42';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(84, 214);
@@ -402,74 +402,74 @@ export function renderShareCardToCanvas(
   // Footer
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#8A9CB8';
-  ctx.font = '600 19px "JetBrains Mono", ui-monospace, monospace';
+  ctx.fillStyle = '#75849C';
+  ctx.font = '600 19px "Chivo Mono", ui-monospace, monospace';
   ctx.fillText('TGA WINNERS · BOLÃO ENTRE AMIGOS', W / 2, H - 72);
 }
 
 function renderRankingBody(ctx, W, rankingEntry, totalParticipants) {
   // Big Podium Scoreboard Box
-  roundRect(ctx, 84, 252, W - 168, 368, 20);
-  ctx.fillStyle = '#131D33';
+  roundRect(ctx, 84, 252, W - 168, 368, 8);
+  ctx.fillStyle = '#182130';
   ctx.fill();
-  ctx.strokeStyle = '#F2B93B';
+  ctx.strokeStyle = '#E86A28';
   ctx.lineWidth = 2.5;
   ctx.stroke();
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#9AA8C2';
-  ctx.font = '700 22px "JetBrains Mono", ui-monospace, monospace';
+  ctx.fillStyle = '#A1ACBE';
+  ctx.font = '700 22px "Chivo Mono", ui-monospace, monospace';
   ctx.fillText(`CLASSIFICAÇÃO FINAL · ${totalParticipants || 1} JOGADORES`, W / 2, 314);
 
-  ctx.fillStyle = '#F2B93B';
-  ctx.font = '800 164px "Barlow Condensed", system-ui, sans-serif';
+  ctx.fillStyle = '#E86A28';
+  ctx.font = '900 154px "Archivo", system-ui, sans-serif';
   ctx.fillText(`#${rankingEntry.position}`, W / 2, 476);
 
-  ctx.fillStyle = '#F1F5F9';
-  ctx.font = '800 54px "Barlow Condensed", system-ui, sans-serif';
+  ctx.fillStyle = '#F4F4F6';
+  ctx.font = '900 50px "Archivo", system-ui, sans-serif';
   ctx.fillText(`${rankingEntry.total_points} PONTOS`, W / 2, 566);
 
   const statCards = [
-    { label: 'VENCEDOR', val: String(rankingEntry.will_win_hits ?? 0), sub: 'acertos', color: '#F5C44F' },
-    { label: 'BÔNUS ZEBRA', val: `+${rankingEntry.want_win_bonus_hits ?? 0}`, sub: 'torcida', color: '#FB7185' },
-    { label: 'PRECISÃO', val: `${rankingEntry.accuracy_pct ?? 0}%`, sub: 'aproveitamento', color: '#34D399' },
+    { label: 'VENCEDOR', val: String(rankingEntry.will_win_hits ?? 0), sub: 'acertos', color: '#FF8E53' },
+    { label: 'BÔNUS ZEBRA', val: `+${rankingEntry.want_win_bonus_hits ?? 0}`, sub: 'torcida', color: '#F48CA3' },
+    { label: 'PRECISÃO', val: `${rankingEntry.accuracy_pct ?? 0}%`, sub: 'aproveitamento', color: '#6EE7A0' },
   ];
   const gap = 20;
   const cardW = (W - 168 - gap * 2) / 3;
   statCards.forEach((sc, idx) => {
     const cx = 84 + idx * (cardW + gap);
-    roundRect(ctx, cx, 654, cardW, 196, 18);
-    ctx.fillStyle = '#0A101E';
+    roundRect(ctx, cx, 654, cardW, 196, 8);
+    ctx.fillStyle = '#0D121B';
     ctx.fill();
-    ctx.strokeStyle = '#22314F';
+    ctx.strokeStyle = '#222E42';
     ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#9AA8C2';
-    ctx.font = '700 18px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillStyle = '#A1ACBE';
+    ctx.font = '700 18px "Chivo Mono", ui-monospace, monospace';
     ctx.fillText(sc.label, cx + cardW / 2, 702);
 
     ctx.fillStyle = sc.color;
-    ctx.font = '800 72px "Barlow Condensed", system-ui, sans-serif';
+    ctx.font = '900 66px "Archivo", system-ui, sans-serif';
     ctx.fillText(sc.val, cx + cardW / 2, 784);
 
-    ctx.fillStyle = '#8A9CB8';
-    ctx.font = '600 18px "Manrope", system-ui, sans-serif';
+    ctx.fillStyle = '#75849C';
+    ctx.font = '600 18px "Archivo", system-ui, sans-serif';
     ctx.fillText(sc.sub, cx + cardW / 2, 824);
   });
 
   const badges = rankingEntry.badges || [];
   if (badges.length > 0) {
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#9AA8C2';
-    ctx.font = '700 19px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillStyle = '#A1ACBE';
+    ctx.font = '700 19px "Chivo Mono", ui-monospace, monospace';
     ctx.fillText('CONQUISTAS DA EDIÇÃO', 84, 916);
 
     let bx = 84;
     let by = 944;
-    ctx.font = '700 22px "Manrope", system-ui, sans-serif';
+    ctx.font = '700 22px "Archivo", system-ui, sans-serif';
     for (const b of badges.slice(0, 8)) {
       const text = b.label.toUpperCase();
       const tw = ctx.measureText(text).width + 40;
@@ -478,13 +478,13 @@ function renderRankingBody(ctx, W, rankingEntry, totalParticipants) {
         by += 62;
       }
       if (by > 1160) break;
-      roundRect(ctx, bx, by, tw, 48, 12);
-      ctx.fillStyle = '#131D33';
+      roundRect(ctx, bx, by, tw, 48, 6);
+      ctx.fillStyle = '#182130';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(242, 185, 59, 0.5)';
+      ctx.strokeStyle = 'rgba(232, 106, 40, 0.5)';
       ctx.lineWidth = 2;
       ctx.stroke();
-      ctx.fillStyle = '#F9D97E';
+      ctx.fillStyle = '#FF9B68';
       ctx.fillText(text, bx + 20, by + 32);
       bx += tw + 14;
     }
@@ -494,8 +494,8 @@ function renderRankingBody(ctx, W, rankingEntry, totalParticipants) {
 function renderPicksBody(ctx, W, picks, totalCategories, insights, heroImage) {
   if (!picks || picks.length === 0) {
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#8A9CB8';
-    ctx.font = '600 30px "Manrope", system-ui, sans-serif';
+    ctx.fillStyle = '#75849C';
+    ctx.font = '600 30px "Archivo", system-ui, sans-serif';
     ctx.fillText('Nenhum palpite preenchido ainda.', W / 2, 660);
     return;
   }
@@ -509,12 +509,12 @@ function renderPicksBody(ctx, W, picks, totalCategories, insights, heroImage) {
   const heroH = 256;
   const heroBorder = heroPick.isDecided
     ? heroPick.hitWill || heroPick.hitBonus
-      ? '#10B981'
-      : '#F43F5E'
-    : '#F2B93B';
+      ? '#22C55E'
+      : '#D14563'
+    : '#E86A28';
 
-  roundRect(ctx, 84, heroY, W - 168, heroH, 20);
-  ctx.fillStyle = '#131D33';
+  roundRect(ctx, 84, heroY, W - 168, heroH, 8);
+  ctx.fillStyle = '#182130';
   ctx.fill();
   ctx.strokeStyle = heroBorder;
   ctx.lineWidth = 2.5;
@@ -527,18 +527,18 @@ function renderPicksBody(ctx, W, picks, totalCategories, insights, heroImage) {
   const artH = 204;
 
   if (heroImage) {
-    drawCoverImage(ctx, heroImage, artX, artY, artW, artH, 14);
+    drawCoverImage(ctx, heroImage, artX, artY, artW, artH, 6);
   } else {
-    roundRect(ctx, artX, artY, artW, artH, 14);
-    ctx.fillStyle = '#070B14';
+    roundRect(ctx, artX, artY, artW, artH, 6);
+    ctx.fillStyle = '#0A0E14';
     ctx.fill();
-    ctx.strokeStyle = '#22314F';
+    ctx.strokeStyle = '#222E42';
     ctx.lineWidth = 2;
     ctx.stroke();
-    drawCrownIcon(ctx, artX + artW / 2, artY + artH / 2 - 14, 62, '#F2B93B');
+    drawCrownIcon(ctx, artX + artW / 2, artY + artH / 2 - 14, 62, '#E86A28');
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#9AA8C2';
-    ctx.font = '700 18px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillStyle = '#A1ACBE';
+    ctx.font = '700 18px "Chivo Mono", ui-monospace, monospace';
     ctx.fillText(heroPick.isGoty ? 'GOTY PICK' : 'DESTAQUE', artX + artW / 2, artY + artH - 28);
   }
 
@@ -548,9 +548,9 @@ function renderPicksBody(ctx, W, picks, totalCategories, insights, heroImage) {
 
   // Top label pill + optional hit/miss pill
   drawPill(ctx, heroPick.categoryName.toUpperCase(), contentX, artY, {
-    bg: '#F2B93B',
-    color: '#070B14',
-    font: '800 17px "JetBrains Mono", ui-monospace, monospace',
+    bg: '#E86A28',
+    color: '#0A0E14',
+    font: '800 17px "Chivo Mono", ui-monospace, monospace',
     h: 34,
     px: 14,
     align: 'left',
@@ -565,9 +565,9 @@ function renderPicksBody(ctx, W, picks, totalCategories, insights, heroImage) {
       W - 112,
       artY,
       {
-        bg: didHit ? '#10B981' : '#E11D48',
-        color: didHit ? '#070B14' : '#FFFFFF',
-        font: '800 16px "JetBrains Mono", ui-monospace, monospace',
+        bg: didHit ? '#22C55E' : '#C23655',
+        color: didHit ? '#0A0E14' : '#FFFFFF',
+        font: '800 16px "Chivo Mono", ui-monospace, monospace',
         h: 34,
         px: 14,
         align: 'right',
@@ -576,15 +576,15 @@ function renderPicksBody(ctx, W, picks, totalCategories, insights, heroImage) {
     );
   }
 
-  // Main GOTY Title (bold condensed, wrapped cleanly up to 2 lines)
+  // Main GOTY Title (bold Archivo, wrapped cleanly up to 2 lines)
   const heroTitle = heroPick.willWinName || heroPick.wantWinName || '—';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  const titleFontSize = heroTitle.length > 26 ? 44 : 54;
-  ctx.font = `800 ${titleFontSize}px "Barlow Condensed", system-ui, sans-serif`;
+  const titleFontSize = heroTitle.length > 26 ? 40 : 48;
+  ctx.font = `900 ${titleFontSize}px "Archivo", system-ui, sans-serif`;
   const titleLines = wrapLines(ctx, heroTitle, contentW, 2);
-  ctx.fillStyle = '#F1F5F9';
-  const lineStep = titleFontSize + 6;
+  ctx.fillStyle = '#F4F4F6';
+  const lineStep = titleFontSize + 8;
   const firstLineY = titleLines.length === 1 ? artY + 104 : artY + 86;
   titleLines.forEach((line, i) => {
     ctx.fillText(line, contentX, firstLineY + i * lineStep);
@@ -594,10 +594,10 @@ function renderPicksBody(ctx, W, picks, totalCategories, insights, heroImage) {
   const bottomY = artY + artH - 36;
   if (heroPick.isDecided && !heroPick.hitWill && heroPick.winnerName) {
     drawPill(ctx, `VENCEDOR OFICIAL: ${heroPick.winnerName}`, contentX, bottomY, {
-      bg: '#0A101E',
-      border: 'rgba(242, 185, 59, 0.5)',
-      color: '#F9D97E',
-      font: '700 17px "Manrope", system-ui, sans-serif',
+      bg: '#0D121B',
+      border: 'rgba(232, 106, 40, 0.55)',
+      color: '#FF9B68',
+      font: '700 17px "Archivo", system-ui, sans-serif',
       h: 36,
       px: 14,
       align: 'left',
@@ -605,10 +605,10 @@ function renderPicksBody(ctx, W, picks, totalCategories, insights, heroImage) {
     });
   } else if (heroPick.wantWinName && heroPick.wantWinName !== heroPick.willWinName) {
     drawPill(ctx, `TORCIDA: ${heroPick.wantWinName}`, contentX, bottomY, {
-      bg: 'rgba(225, 29, 72, 0.18)',
-      border: 'rgba(244, 63, 94, 0.55)',
-      color: '#FDA4AF',
-      font: '700 18px "Manrope", system-ui, sans-serif',
+      bg: 'rgba(209, 69, 99, 0.2)',
+      border: 'rgba(209, 69, 99, 0.6)',
+      color: '#F48CA3',
+      font: '700 18px "Archivo", system-ui, sans-serif',
       h: 36,
       px: 14,
       align: 'left',
@@ -616,10 +616,10 @@ function renderPicksBody(ctx, W, picks, totalCategories, insights, heroImage) {
     });
   } else if (heroPick.wantWinName && heroPick.willWinName) {
     drawPill(ctx, 'VENCEDOR + TORCIDA · CONFIANÇA TOTAL', contentX, bottomY, {
-      bg: '#0A101E',
-      border: '#22314F',
-      color: '#F5C44F',
-      font: '700 15px "JetBrains Mono", ui-monospace, monospace',
+      bg: '#0D121B',
+      border: '#222E42',
+      color: '#FF8E53',
+      font: '700 15px "Chivo Mono", ui-monospace, monospace',
       h: 34,
       px: 14,
       align: 'left',
@@ -649,21 +649,21 @@ function renderPicksBody(ctx, W, picks, totalCategories, insights, heroImage) {
               insights.bonusHitsCount > 0
                 ? `${insights.hitWillCount} cravados · +${insights.bonusHitsCount} zebra`
                 : `${insights.hitWillCount} vencedores cravados`,
-            valueColor: '#F2B93B',
+            valueColor: '#FF8E53',
             isTextValue: false,
           },
           {
             label: 'APROVEITAMENTO',
             value: `${insights.accuracyPct}%`,
             sub: `${insights.hitWillCount} de ${insights.decidedCount} apuradas`,
-            valueColor: insights.accuracyPct >= 50 ? '#34D399' : '#FB7185',
+            valueColor: insights.accuracyPct >= 50 ? '#6EE7A0' : '#F48CA3',
             isTextValue: false,
           },
           {
             label: 'APOSTA MÁXIMA',
             value: topGameLabel,
             sub: topGameSub,
-            valueColor: '#F1F5F9',
+            valueColor: '#F4F4F6',
             isTextValue: true,
           },
         ]
@@ -672,7 +672,7 @@ function renderPicksBody(ctx, W, picks, totalCategories, insights, heroImage) {
             label: 'APOSTA MÁXIMA',
             value: topGameLabel,
             sub: topGameSub,
-            valueColor: '#F5C44F',
+            valueColor: '#FF8E53',
             isTextValue: true,
           },
           {
@@ -689,41 +689,41 @@ function renderPicksBody(ctx, W, picks, totalCategories, insights, heroImage) {
               insights.diffCount > 0
                 ? `${insights.diffCount} zebras distintas`
                 : 'Razão e coração alinhados',
-            valueColor: '#34D399',
+            valueColor: '#6EE7A0',
             isTextValue: false,
           },
         ];
 
   tiles.forEach((tile, idx) => {
     const tx = 84 + idx * (tileW + gap);
-    roundRect(ctx, tx, statsY, tileW, statsH, 16);
-    ctx.fillStyle = '#0A101E';
+    roundRect(ctx, tx, statsY, tileW, statsH, 6);
+    ctx.fillStyle = '#0D121B';
     ctx.fill();
-    ctx.strokeStyle = '#22314F';
+    ctx.strokeStyle = '#222E42';
     ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#8A9CB8';
-    ctx.font = '700 15px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillStyle = '#75849C';
+    ctx.font = '700 15px "Chivo Mono", ui-monospace, monospace';
     ctx.fillText(tile.label, tx + 20, statsY + 34);
 
     if (tile.isTextValue) {
       ctx.fillStyle = tile.valueColor;
-      ctx.font = '800 24px "Manrope", system-ui, sans-serif';
+      ctx.font = '800 23px "Archivo", system-ui, sans-serif';
       const lines = wrapLines(ctx, tile.value, tileW - 40, 2);
       lines.forEach((l, li) => {
         ctx.fillText(l, tx + 20, statsY + 72 + li * 28);
       });
     } else {
       ctx.fillStyle = tile.valueColor;
-      ctx.font = '800 48px "Barlow Condensed", system-ui, sans-serif';
+      ctx.font = '900 44px "Archivo", system-ui, sans-serif';
       ctx.fillText(truncateText(ctx, tile.value, tileW - 40), tx + 20, statsY + 94);
     }
 
-    ctx.fillStyle = '#9AA8C2';
-    ctx.font = '600 16px "Manrope", system-ui, sans-serif';
+    ctx.fillStyle = '#A1ACBE';
+    ctx.font = '600 16px "Archivo", system-ui, sans-serif';
     ctx.fillText(truncateText(ctx, tile.sub, tileW - 40), tx + 20, statsY + 128);
   });
 
@@ -731,12 +731,12 @@ function renderPicksBody(ctx, W, picks, totalCategories, insights, heroImage) {
   const listHeaderY = 708;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#9AA8C2';
-  ctx.font = '700 17px "JetBrains Mono", ui-monospace, monospace';
+  ctx.fillStyle = '#A1ACBE';
+  ctx.font = '700 17px "Chivo Mono", ui-monospace, monospace';
   ctx.fillText('OUTROS DESTAQUES', 84, listHeaderY);
 
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#8A9CB8';
+  ctx.fillStyle = '#75849C';
   ctx.fillText(
     `${picks.length} ${picks.length === 1 ? 'CATEGORIA PREENCHIDA' : 'CATEGORIAS PREENCHIDAS'}`,
     W - 84,
@@ -753,18 +753,18 @@ function renderPicksBody(ctx, W, picks, totalCategories, insights, heroImage) {
     const isMiss = item.isDecided && !isHit;
     const hasDistinctWant = Boolean(item.wantWinName && item.wantWinName !== item.willWinName);
 
-    roundRect(ctx, 84, rowY, W - 168, rowH, 14);
+    roundRect(ctx, 84, rowY, W - 168, rowH, 6);
     ctx.fillStyle = isHit
-      ? 'rgba(16, 185, 129, 0.1)'
+      ? 'rgba(34, 197, 94, 0.1)'
       : isMiss
-        ? 'rgba(244, 63, 94, 0.09)'
-        : '#0A101E';
+        ? 'rgba(209, 69, 99, 0.1)'
+        : '#0D121B';
     ctx.fill();
     ctx.strokeStyle = isHit
-      ? 'rgba(52, 211, 153, 0.65)'
+      ? 'rgba(52, 211, 120, 0.65)'
       : isMiss
-        ? 'rgba(244, 63, 94, 0.55)'
-        : '#22314F';
+        ? 'rgba(209, 69, 99, 0.55)'
+        : '#222E42';
     ctx.lineWidth = 2;
     ctx.stroke();
 
@@ -777,9 +777,9 @@ function renderPicksBody(ctx, W, picks, totalCategories, insights, heroImage) {
           ? 'ZEBRA +1'
           : 'ERROU';
       const pillW = drawPill(ctx, pillText, W - 108, rowY + (rowH - 34) / 2, {
-        bg: isHit ? '#10B981' : '#E11D48',
-        color: isHit ? '#070B14' : '#FFFFFF',
-        font: '800 15px "JetBrains Mono", ui-monospace, monospace',
+        bg: isHit ? '#22C55E' : '#C23655',
+        color: isHit ? '#0A0E14' : '#FFFFFF',
+        font: '800 15px "Chivo Mono", ui-monospace, monospace',
         h: 34,
         px: 14,
         align: 'right',
@@ -788,10 +788,10 @@ function renderPicksBody(ctx, W, picks, totalCategories, insights, heroImage) {
       rightReserved = pillW + 24;
     } else if (hasDistinctWant) {
       const pillW = drawPill(ctx, `TORCIDA: ${item.wantWinName}`, W - 108, rowY + (rowH - 34) / 2, {
-        bg: 'rgba(225, 29, 72, 0.16)',
-        border: 'rgba(244, 63, 94, 0.5)',
-        color: '#FDA4AF',
-        font: '700 16px "Manrope", system-ui, sans-serif',
+        bg: 'rgba(209, 69, 99, 0.18)',
+        border: 'rgba(209, 69, 99, 0.55)',
+        color: '#F48CA3',
+        font: '700 16px "Archivo", system-ui, sans-serif',
         h: 34,
         px: 12,
         align: 'right',
@@ -800,10 +800,10 @@ function renderPicksBody(ctx, W, picks, totalCategories, insights, heroImage) {
       rightReserved = pillW + 24;
     } else if (item.wantWinName && item.willWinName) {
       const pillW = drawPill(ctx, 'VENCEDOR + TORCIDA', W - 108, rowY + (rowH - 34) / 2, {
-        bg: '#131D33',
-        border: '#22314F',
-        color: '#F5C44F',
-        font: '700 14px "JetBrains Mono", ui-monospace, monospace',
+        bg: '#182130',
+        border: '#222E42',
+        color: '#FF8E53',
+        font: '700 14px "Chivo Mono", ui-monospace, monospace',
         h: 32,
         px: 12,
         align: 'right',
@@ -816,12 +816,12 @@ function renderPicksBody(ctx, W, picks, totalCategories, insights, heroImage) {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
 
-    ctx.fillStyle = '#9AA8C2';
-    ctx.font = '700 16px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillStyle = '#A1ACBE';
+    ctx.font = '700 16px "Chivo Mono", ui-monospace, monospace';
     ctx.fillText(truncateText(ctx, item.categoryName.toUpperCase(), leftMaxW), 110, rowY + 30);
 
-    ctx.fillStyle = isHit ? '#6EE7B7' : isMiss ? '#FDA4AF' : '#F1F5F9';
-    ctx.font = '800 26px "Manrope", system-ui, sans-serif';
+    ctx.fillStyle = isHit ? '#6EE7A0' : isMiss ? '#F48CA3' : '#F4F4F6';
+    ctx.font = '800 25px "Archivo", system-ui, sans-serif';
     ctx.fillText(
       truncateText(ctx, item.willWinName || item.wantWinName || '—', leftMaxW),
       110,
@@ -835,8 +835,8 @@ function renderPicksBody(ctx, W, picks, totalCategories, insights, heroImage) {
   if (remaining > 0) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#9AA8C2';
-    ctx.font = '700 18px "JetBrains Mono", ui-monospace, monospace';
+    ctx.fillStyle = '#A1ACBE';
+    ctx.font = '700 18px "Chivo Mono", ui-monospace, monospace';
     ctx.fillText(
       `+ ${remaining} ${remaining === 1 ? 'OUTRA CATEGORIA' : 'OUTRAS CATEGORIAS'} NA CARTELA`,
       W / 2,

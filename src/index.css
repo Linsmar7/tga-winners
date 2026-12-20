@@ -9,14 +9,14 @@
   }
 
   body {
-    background-color: #070B14;
-    color: #F1F5F9;
-    caret-color: #F2B93B;
+    background-color: #0A0E14;
+    color: #F4F4F6;
+    caret-color: #E86A28;
   }
 
   ::selection {
-    background-color: rgba(242, 185, 59, 0.28);
-    color: #F9D97E;
+    background-color: rgba(232, 106, 40, 0.28);
+    color: #FFB894;
   }
 
   button:focus-visible,
@@ -25,7 +25,7 @@
   select:focus-visible,
   textarea:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px #070B14, 0 0 0 4px rgba(242, 185, 59, 0.72);
+    box-shadow: 0 0 0 2px #0A0E14, 0 0 0 4px rgba(232, 106, 40, 0.8);
   }
 
   a {
@@ -39,34 +39,39 @@
   }
 
   .surface-stage {
-    background-color: #0D1424;
-    border: 1px solid #22314F;
-    box-shadow: 0 12px 32px -12px rgba(2, 6, 18, 0.65), 0 1px 0 0 rgba(255, 255, 255, 0.03) inset;
+    background-color: #111722;
+    border: 1px solid #222E42;
+  }
+
+  .surface-hero {
+    background-color: #111722;
+    border: 1px solid #222E42;
+    border-top: 2px solid #E86A28;
   }
 
   .surface-inset {
-    background-color: #0A101E;
-    border: 1px solid #1C2944;
+    background-color: #0D121B;
+    border: 1px solid #222E42;
   }
 }
 
-/* Broadcast scrollbar */
+/* Swiss dark scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #070B14;
+  background: #0A0E14;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1E2C47;
-  border-radius: 9999px;
+  background: #222E42;
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334873;
+  background: #364866;
 }
 
 @media (prefers-reduced-motion: reduce) {

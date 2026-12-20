@@ -263,7 +263,7 @@ export default function ArchiveQuiz() {
 
       <main id="main-content" className="mx-auto max-w-5xl px-4 pt-6">
         {/* Unified Broadcast Header Band */}
-        <section className="surface-stage mb-6 overflow-hidden rounded-xl">
+        <section className="surface-hero mb-6 overflow-hidden rounded-xl">
           <div className="p-4 sm:p-5">
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div className="flex items-start gap-3.5">

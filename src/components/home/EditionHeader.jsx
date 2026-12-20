@@ -31,7 +31,7 @@ export default function EditionHeader({
 
   return (
     <>
-      <section className="surface-stage mb-5 overflow-hidden rounded-xl">
+      <section className="surface-hero mb-5 overflow-hidden rounded-xl">
       <div className="p-4 sm:p-5">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>

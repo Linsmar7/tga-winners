@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import SearchInput from '../components/ui/SearchInput';
+import YearIndexSidebar from '../components/ui/YearIndexSidebar';
 import { ArchiveSkeleton } from '../components/Skeletons';
 import GotyTimeline from '../components/archive/GotyTimeline';
 import ArchiveSearchResults from '../components/archive/ArchiveSearchResults';
@@ -308,7 +309,7 @@ export default function Archive() {
 
       <main id="main-content" className="mx-auto max-w-5xl px-4 pt-6">
         {/* Unified Broadcast Header Band */}
-        <section className="surface-stage mb-6 overflow-hidden rounded-xl">
+        <section className="surface-hero mb-6 overflow-hidden rounded-xl">
           <div className="p-4 sm:p-5">
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div className="flex items-start gap-3.5">
@@ -456,8 +457,25 @@ export default function Archive() {
                   spoilerFree={spoilerFree}
                 />
 
-                {/* Selected Edition Explorer */}
-                <div ref={editionSectionRef} className="space-y-4">
+                {/* Multi-Year Split: Sticky Left Year Index + Selected Edition Explorer */}
+                <div
+                  className={
+                    editions.length > 1
+                      ? 'grid grid-cols-1 gap-5 lg:grid-cols-[224px_minmax(0,1fr)] lg:items-start'
+                      : ''
+                  }
+                >
+                  <YearIndexSidebar
+                    title="Edições TGA"
+                    editions={editions}
+                    selectedYear={selectedYear}
+                    onSelectYear={(year) => handleSelectYear(year)}
+                    showGotySubtitle
+                    spoilerFree={spoilerFree}
+                  />
+
+                  {/* Selected Edition Explorer */}
+                  <div ref={editionSectionRef} className="min-w-0 space-y-4">
                   {loadingDetail && !edition ? (
                     <div className="surface-stage flex flex-col items-center justify-center rounded-xl py-16 text-ink-muted">
                       <Loader2 className="h-6 w-6 animate-spin text-gold-400" />
@@ -739,6 +757,7 @@ export default function Archive() {
                       )}
                     </>
                   ) : null}
+                  </div>
                 </div>
               </>
             )}

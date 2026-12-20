@@ -229,7 +229,7 @@ export default function Ranking() {
         ) : (
           <div className="animate-broadcast-in">
             {/* Broadcast Scorebug Header */}
-            <section className="surface-stage mb-6 overflow-hidden rounded-xl">
+            <section className="surface-hero mb-6 overflow-hidden rounded-xl">
               <div className="p-4 sm:p-5">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                   <div>

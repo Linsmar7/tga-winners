@@ -45,7 +45,7 @@ export default function History() {
 
       <main id="main-content" className="mx-auto max-w-5xl px-4 pt-6">
         {/* Broadcast Header Band */}
-        <section className="surface-stage mb-6 overflow-hidden rounded-xl">
+        <section className="surface-hero mb-6 overflow-hidden rounded-xl">
           <div className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
             <div className="flex items-center gap-3.5">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gold-500/40 bg-gold-500/15 text-gold-400">

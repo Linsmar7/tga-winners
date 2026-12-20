@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { AlertCircle, History, RefreshCw, Sparkles, Trophy, WifiOff, X } from 'lucide-react';
+import { AlertCircle, ArrowRight, Calendar, History, RefreshCw, Sparkles, Trophy, WifiOff, X } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import CategoryCard from '../components/CategoryCard';
 import SideBetsSection from '../components/SideBetsSection';
@@ -378,6 +378,46 @@ export default function Home() {
                 </div>
               </div>
             )}
+
+            {/* Watch-Party Flow Stepper */}
+            <nav
+              aria-label="Fluxo da cerimônia"
+              className="surface-stage mb-4 flex flex-wrap items-center justify-between gap-2 rounded px-3.5 py-2.5 text-xs"
+            >
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1.5 rounded bg-gold-500 px-2.5 py-1 font-bold text-obsidian">
+                  <span className="font-mono text-[10px] opacity-80">1</span>
+                  <span>Palpites {edition.year}</span>
+                  <span className="tabular-score font-mono text-[10px] opacity-85">
+                    {counts.complete}/{counts.total}
+                  </span>
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 text-ink-dim" aria-hidden="true" />
+                <Link
+                  to={`/bingo?year=${edition.year}`}
+                  className="inline-flex items-center gap-1.5 rounded border border-line bg-obsidian px-2.5 py-1 font-bold text-ink-muted transition hover:border-gold-500/60 hover:text-gold-300"
+                >
+                  <span className="font-mono text-[10px] text-gold-400">2</span>
+                  <span>Bingo &amp; Meu TGA</span>
+                </Link>
+                <ArrowRight className="h-3.5 w-3.5 text-ink-dim" aria-hidden="true" />
+                <Link
+                  to={`/ranking?year=${edition.year}`}
+                  className="inline-flex items-center gap-1.5 rounded border border-line bg-obsidian px-2.5 py-1 font-bold text-ink-muted transition hover:border-gold-500/60 hover:text-gold-300"
+                >
+                  <span className="font-mono text-[10px] text-gold-400">3</span>
+                  <span>Ranking ao Vivo</span>
+                </Link>
+              </div>
+
+              <Link
+                to="/anuncios"
+                className="inline-flex items-center gap-1.5 rounded border border-gold-500/45 bg-gold-500/15 px-2.5 py-1 font-mono text-[11px] font-bold text-gold-300 transition hover:bg-gold-500 hover:text-obsidian"
+              >
+                <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Anúncios (2014–{edition.year})</span>
+              </Link>
+            </nav>
 
             <EditionHeader
               edition={edition}

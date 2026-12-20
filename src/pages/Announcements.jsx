@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import SearchInput from '../components/ui/SearchInput';
+import YearIndexSidebar from '../components/ui/YearIndexSidebar';
 import { AnnouncementsSkeleton } from '../components/Skeletons';
 import {
   AnnouncementCard,
@@ -205,9 +206,9 @@ export default function Announcements() {
             </div>
           </div>
         ) : (
-          <div className="animate-broadcast-in space-y-6">
+          <div className="animate-broadcast-in space-y-5">
             {/* Broadcast Header Band */}
-            <section className="surface-stage overflow-hidden rounded-xl">
+            <section className="surface-hero overflow-hidden rounded-xl">
               <div className="p-4 sm:p-5">
                 <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                   <div className="flex items-start gap-3.5">
@@ -216,21 +217,17 @@ export default function Announcements() {
                     </span>
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <h1 className="font-display text-3xl font-extrabold uppercase leading-none tracking-wide text-ink sm:text-4xl">
+                        <h1 className="font-display text-3xl font-black uppercase leading-none tracking-tight text-ink sm:text-4xl">
                           Anúncios <span className="text-gold-400">TGA {edition.year}</span>
                         </h1>
-                        <span
-                          className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${
-                            edition.is_archive
-                              ? 'border-line-strong bg-obsidian text-ink-muted'
-                              : 'border-live-500/40 bg-live-500/15 text-live-300'
-                          }`}
-                        >
-                          {edition.is_archive ? 'Arquivo Histórico' : 'Bolão'}
-                        </span>
+                        {editions.length > 1 && (
+                          <span className="rounded border border-gold-500/45 bg-gold-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-gold-300">
+                            {editions.length} anos disponíveis
+                          </span>
+                        )}
                       </div>
                       <p className="mt-1.5 text-xs text-ink-muted">
-                        Todos os jogos revelados, estreias mundiais, trailers e expansões exibidos na cerimônia
+                        Estreias mundiais, trailers e expansões revelados na cerimônia — navegue por qualquer ano no índice ao lado
                       </p>
                       {data?.source?.url && (
                         <a
@@ -391,8 +388,28 @@ export default function Announcements() {
               )}
             </section>
 
-            {/* Empty edition state */}
-            {summary.total === 0 ? (
+            {/* Multi-Year Split: Sticky Left Year Index + Main Catalog */}
+            <div
+              className={
+                editions.length > 1
+                  ? 'grid grid-cols-1 gap-5 lg:grid-cols-[216px_minmax(0,1fr)] lg:items-start'
+                  : ''
+              }
+            >
+              <YearIndexSidebar
+                title="Anos"
+                editions={editions}
+                selectedYear={edition.year}
+                onSelectYear={(year) => {
+                  resetFilters();
+                  setSearchParams({ year: String(year) });
+                }}
+                showAnnouncementCount
+              />
+
+              <div className="min-w-0 space-y-6">
+                {/* Empty edition state */}
+                {summary.total === 0 ? (
               <section className="surface-stage rounded-xl p-10 text-center">
                 <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-panel text-gold-400">
                   <Megaphone className="h-6 w-6" />
@@ -512,6 +529,8 @@ export default function Announcements() {
                 )}
               </>
             )}
+              </div>
+            </div>
           </div>
         )}
       </main>
