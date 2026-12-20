@@ -1,4 +1,5 @@
 import React, { useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useModalBehavior } from '../../lib/useModalBehavior';
 
@@ -37,9 +38,9 @@ export default function Modal({
     backdropMouseDownRef.current = false;
   };
 
-  return (
+  const modalTree = (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-obsidian/80 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-obsidian/80 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       onMouseDown={handleBackdropMouseDown}
       onClick={handleBackdropClick}
     >
@@ -93,4 +94,10 @@ export default function Modal({
       </div>
     </div>
   );
+
+  if (typeof document !== 'undefined') {
+    return createPortal(modalTree, document.body);
+  }
+
+  return modalTree;
 }
