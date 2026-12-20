@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Clock, Lock, CheckCircle2, Calendar } from 'lucide-react';
+import { Clock, Lock, Calendar } from 'lucide-react';
 
 const URGENT_THRESHOLD_MS = 10 * 60 * 1000; // 10 minutes
 
@@ -37,13 +37,7 @@ export default function CountdownBadge({ edition, compact = false }) {
   if (!edition) return null;
 
   if (edition.is_finished) {
-    if (compact) return null;
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-md border border-live-500/35 bg-live-500/15 px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-live-300">
-        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-        <span>Finalizada</span>
-      </span>
-    );
+    return null;
   }
 
   if (now < startMs) {
