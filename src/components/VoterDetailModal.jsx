@@ -68,7 +68,7 @@ export default function VoterDetailModal({
     <span className="tabular-score">
       <span className="font-mono font-bold text-gold-400">{data.voter.total_points} pts</span>
       {' · '}
-      {data.voter.will_win_hits} acertos em Vai Ganhar
+      {data.voter.will_win_hits} acertos em Vencedor
       {data.voter.want_win_bonus_hits > 0 && ` · ${data.voter.want_win_bonus_hits} bônus zebra`}
       {data.voter.side_bet_hits > 0 && ` · ${data.voter.side_bet_hits} extras`}
     </span>
@@ -159,7 +159,7 @@ export default function VoterDetailModal({
               {item.winner && (
                 <div className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-gold-300">
                   <Award className="h-3.5 w-3.5 shrink-0" />
-                  <span>Vencedor: {item.winner.name}</span>
+                  <span>Vencedor oficial: {item.winner.name}</span>
                 </div>
               )}
 
@@ -175,7 +175,7 @@ export default function VoterDetailModal({
                 >
                   <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-gold-300">
                     <Trophy className="h-3 w-3 shrink-0 text-gold-400" aria-hidden="true" />
-                    <span>Vai Ganhar</span>
+                    <span>Vencedor</span>
                   </span>
                   <div className="flex items-center gap-2">
                     {item.will_win?.image_url && (

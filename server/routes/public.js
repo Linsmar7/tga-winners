@@ -160,7 +160,7 @@ router.post('/editions/:year/votes', requireUser, (req, res) => {
     const wantWinId = item?.want_win_nominee_id != null ? Number(item.want_win_nominee_id) : null;
 
     if (willWinId !== null && nomineeCategoryMap.get(willWinId) !== categoryId) {
-      return res.status(400).json({ error: 'Indicado inválido para "Vai Ganhar".' });
+      return res.status(400).json({ error: 'Indicado inválido para "Vencedor".' });
     }
     if (wantWinId !== null && nomineeCategoryMap.get(wantWinId) !== categoryId) {
       return res.status(400).json({ error: 'Indicado inválido para "Quero que Ganhe".' });

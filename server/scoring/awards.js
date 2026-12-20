@@ -6,7 +6,7 @@ export const AWARD_BADGE_CATALOG = [
     id: 'goty',
     label: 'Cravou o GOTY',
     icon: '👑',
-    rule: 'Acertar o grande vencedor de Game of the Year no palpite "Vai Ganhar".',
+    rule: 'Acertar o grande vencedor de Game of the Year no palpite "Vencedor".',
   },
   {
     id: 'visionary',
@@ -18,19 +18,19 @@ export const AWARD_BADGE_CATALOG = [
     id: 'oracle',
     label: 'Oráculo',
     icon: '🔮',
-    rule: 'Dono da maior sequência de acertos seguidos (ou melhor precisão) em "Vai Ganhar" na edição.',
+    rule: 'Dono da maior sequência de acertos seguidos (ou melhor precisão) em "Vencedor" na edição.',
   },
   {
     id: 'sniper',
     label: 'Sniper',
     icon: '🎯',
-    rule: 'Manter 70% ou mais de precisão em "Vai Ganhar" (mínimo de 3 categorias apuradas).',
+    rule: 'Manter 70% ou mais de precisão em "Vencedor" (mínimo de 3 categorias apuradas).',
   },
   {
     id: 'hot_streak',
     label: 'Em Chamas',
     icon: '🔥',
-    rule: 'Emendar 4 ou mais acertos consecutivos em "Vai Ganhar" durante a apuração.',
+    rule: 'Emendar 4 ou mais acertos consecutivos em "Vencedor" durante a apuração.',
   },
   {
     id: 'clutch_upset',
@@ -60,31 +60,31 @@ export const AWARD_BADGE_CATALOG = [
     id: 'completionist',
     label: '100% Focado',
     icon: '✅',
-    rule: 'Preencher "Vai Ganhar" e "Quero que Ganhe" em todas as categorias da edição.',
+    rule: 'Preencher "Vencedor" e "Quero que Ganhe" em todas as categorias da edição.',
   },
   {
     id: 'contrarian',
     label: 'Do Contra',
     icon: '🔀',
-    rule: 'Participante que mais votou contra o favorito da maioria em "Vai Ganhar".',
+    rule: 'Participante que mais votou contra o favorito da maioria em "Vencedor".',
   },
   {
     id: 'mainstream',
     label: 'Voz da Maioria',
     icon: '👥',
-    rule: 'Participante que mais acompanhou o consenso da galera em "Vai Ganhar".',
+    rule: 'Participante que mais acompanhou o consenso da galera em "Vencedor".',
   },
   {
     id: 'dreamer',
     label: 'Sonhador',
     icon: '💭',
-    rule: 'Quem mais alinhou razão e emoção, escolhendo o mesmo jogo em "Vai Ganhar" e "Quero".',
+    rule: 'Quem mais alinhou razão e emoção, escolhendo o mesmo jogo em "Vencedor" e "Quero".',
   },
   {
     id: 'pragmatic',
     label: 'Pragmático',
     icon: '🧠',
-    rule: 'Quem mais separou razão e emoção, apostando diferente em "Vai Ganhar" e "Quero".',
+    rule: 'Quem mais separou razão e emoção, apostando diferente em "Vencedor" e "Quero".',
   },
   {
     id: 'heart_breaker',
@@ -394,7 +394,7 @@ export function computeCommunityAwardsAndBadges({
           'goty',
           'Cravou o GOTY',
           '👑',
-          'Acertou o grande vencedor de Game of the Year no palpite "Vai Ganhar".'
+          'Acertou o grande vencedor de Game of the Year no palpite "Vencedor".'
         )
       );
     }
@@ -419,7 +419,7 @@ export function computeCommunityAwardsAndBadges({
           'oracle',
           'Oráculo',
           '🔮',
-          `Melhor sequência da edição em "Vai Ganhar": ${entry.best_streak} acerto${entry.best_streak === 1 ? '' : 's'} seguido${entry.best_streak === 1 ? '' : 's'} e ${entry.accuracy_pct}% de precisão.`
+          `Melhor sequência da edição em "Vencedor": ${entry.best_streak} acerto${entry.best_streak === 1 ? '' : 's'} seguido${entry.best_streak === 1 ? '' : 's'} e ${entry.accuracy_pct}% de precisão.`
         )
       );
     }
@@ -430,7 +430,7 @@ export function computeCommunityAwardsAndBadges({
           'sniper',
           'Sniper',
           '🎯',
-          `Precisão cirúrgica: acertou ${entry.accuracy_pct}% das categorias apuradas (${entry.will_win_hits}/${entry.decided_voted_count}) em "Vai Ganhar".`
+          `Precisão cirúrgica: acertou ${entry.accuracy_pct}% das categorias apuradas (${entry.will_win_hits}/${entry.decided_voted_count}) em "Vencedor".`
         )
       );
     }
@@ -441,7 +441,7 @@ export function computeCommunityAwardsAndBadges({
           'hot_streak',
           'Em Chamas',
           '🔥',
-          `Emendou ${entry.best_streak} acertos consecutivos em "Vai Ganhar" durante a apuração.`
+          `Emendou ${entry.best_streak} acertos consecutivos em "Vencedor" durante a apuração.`
         )
       );
     }
@@ -503,7 +503,7 @@ export function computeCommunityAwardsAndBadges({
           'completionist',
           '100% Focado',
           '✅',
-          `Completou 100% da cartela de premiações, votando em "Vai Ganhar" e "Quero" nas ${orderedCategories.length} categorias.`
+          `Completou 100% da cartela de premiações, votando em "Vencedor" e "Quero" nas ${orderedCategories.length} categorias.`
         )
       );
     }
@@ -536,7 +536,7 @@ export function computeCommunityAwardsAndBadges({
           'dreamer',
           'Sonhador',
           '💭',
-          `Quem mais alinhou razão e emoção: colocou o mesmo jogo em "Vai Ganhar" e "Quero" ${entry.dreamer_count} vezes.`
+          `Quem mais alinhou razão e emoção: colocou o mesmo jogo em "Vencedor" e "Quero" ${entry.dreamer_count} vezes.`
         )
       );
     }
@@ -547,7 +547,7 @@ export function computeCommunityAwardsAndBadges({
           'pragmatic',
           'Pragmático',
           '🧠',
-          `Quem mais separou razão e emoção: votou diferente em "Vai Ganhar" e "Quero" ${entry.pragmatic_count} vezes.`
+          `Quem mais separou razão e emoção: votou diferente em "Vencedor" e "Quero" ${entry.pragmatic_count} vezes.`
         )
       );
     }

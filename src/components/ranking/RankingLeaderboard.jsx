@@ -142,7 +142,7 @@ export default function RankingLeaderboard({
 
                     <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-muted">
                       <span className="tabular-score">
-                        {entry.will_win_hits} Vai Ganhar
+                        {entry.will_win_hits} Vencedor
                         {entry.want_win_bonus_hits > 0 && ` · ${entry.want_win_bonus_hits} Zebra`}
                         {entry.side_bet_hits > 0 && ` · ${entry.side_bet_hits} Extra`}
                         {decidedCategoriesCount > 0 && ` · ${entry.accuracy_pct}%`}

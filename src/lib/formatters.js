@@ -41,7 +41,7 @@ export function formatPicksForClipboard({
     const willNom = cat.nominees.find((n) => n.id === v.will_win_nominee_id);
     const wantNom = cat.nominees.find((n) => n.id === v.want_win_nominee_id);
     lines.push(`*${cat.name}*`);
-    if (willNom) lines.push(`  🏆 Vai Ganhar: ${willNom.name}`);
+    if (willNom) lines.push(`  🏆 Vencedor: ${willNom.name}`);
     if (wantNom) lines.push(`  ❤️ Quero: ${wantNom.name}`);
   }
 
@@ -71,7 +71,7 @@ export function formatVoterDetailsForClipboard({
   for (const c of categories) {
     if (!c.will_win && !c.want_win) continue;
     lines.push(`*${c.category_name}*`);
-    if (c.will_win) lines.push(`  🏆 Vai Ganhar: ${c.will_win.name}`);
+    if (c.will_win) lines.push(`  🏆 Vencedor: ${c.will_win.name}`);
     if (c.want_win) lines.push(`  ❤️ Quero: ${c.want_win.name}`);
   }
 

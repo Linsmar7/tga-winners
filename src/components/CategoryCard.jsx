@@ -39,7 +39,7 @@ function CategoryCard({
           </h2>
           {weight !== 5 && (
             <span
-              title={`Esta categoria vale ${weight} pontos em Vai Ganhar`}
+              title={`Esta categoria vale ${weight} pontos em Vencedor`}
               className="tabular-score shrink-0 rounded-md border border-gold-500/40 bg-gold-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-gold-300"
             >
               +{weight} pts
@@ -52,13 +52,13 @@ function CategoryCard({
             <button
               type="button"
               onClick={() => onSelectWantWin(category.id, willWinId)}
-              aria-label="Igual ao Vai Ganhar (marca o mesmo indicado em Quero, sem bônus de zebra)"
+              aria-label="Igual ao Vencedor (marca o mesmo indicado em Quero, sem bônus de zebra)"
               title="Marca o mesmo indicado em Quero que Ganhe (não dá o +1 pt bônus de zebra)"
               className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-line-control bg-obsidian px-2.5 py-1.5 text-xs font-semibold text-ink-muted transition hover:border-crimson-500/50 hover:text-crimson-300 sm:min-h-0 sm:py-1"
             >
               <CopyCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="sm:hidden">Igual</span>
-              <span className="hidden sm:inline">Igual ao Vai Ganhar</span>
+              <span className="hidden sm:inline">Igual ao Vencedor</span>
             </button>
           )}
 
@@ -116,7 +116,7 @@ function CategoryCard({
                   }
                 }}
                 title={
-                  !disabled ? 'Dica: clique duas vezes para marcar Vai Ganhar + Quero' : undefined
+                  !disabled ? 'Dica: clique duas vezes para marcar Vencedor + Quero' : undefined
                 }
                 className={`flex flex-col justify-between gap-3 rounded-lg border p-3 transition ${cardStateClass}`}
               >
@@ -157,7 +157,7 @@ function CategoryCard({
                     {isWinner && (
                       <span className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-gold-500 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-obsidian">
                         <Award className="h-3 w-3" />
-                        <span>Vencedor</span>
+                        <span>Vencedor oficial</span>
                       </span>
                     )}
                   </div>
@@ -168,7 +168,7 @@ function CategoryCard({
                     type="button"
                     disabled={disabled}
                     aria-pressed={isWillSelected}
-                    aria-label={`Vai Ganhar: ${nominee.name}`}
+                    aria-label={`Vencedor: ${nominee.name}`}
                     onClick={() => onSelectWillWin(category.id, isWillSelected ? null : nominee.id)}
                     className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-bold transition sm:min-h-[40px] ${
                       isWillSelected
@@ -177,7 +177,7 @@ function CategoryCard({
                     } ${disabled ? 'cursor-not-allowed opacity-75' : 'active:scale-[0.98]'}`}
                   >
                     <Trophy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span className="truncate">Vai Ganhar</span>
+                    <span className="truncate">Vencedor</span>
                   </button>
 
                   <button

@@ -48,13 +48,13 @@ export default function EditionHeader({
                 title="Pontuação padrão de +5 pts (categorias com peso especial exibem o valor no título)"
               >
                 <Trophy className="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
-                <span>Vai Ganhar</span>
+                <span>Vencedor</span>
                 <strong className="tabular-score font-mono text-gold-300">+5 pts*</strong>
               </span>
               <span aria-hidden="true" className="hidden h-3 w-px bg-line sm:inline-block" />
               <span
                 className="inline-flex items-center gap-1.5"
-                title="Bônus de +1 pt somente quando o indicado em Quero for diferente do seu Vai Ganhar"
+                title="Bônus de +1 pt somente quando o indicado em Quero for diferente do seu palpite de Vencedor"
               >
                 <Heart className="h-3.5 w-3.5 text-crimson-400" aria-hidden="true" />
                 <span>Quero (se diferente)</span>

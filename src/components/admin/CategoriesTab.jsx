@@ -206,7 +206,7 @@ export default function CategoriesTab({
               type="number"
               min={1}
               max={100}
-              title="Peso em pontos (Vai Ganhar)"
+              title="Peso em pontos (Vencedor)"
               value={newCategoryWeight}
               onChange={(e) => setNewCategoryWeight(e.target.value)}
               className="tabular-score w-full rounded-lg border border-line-control bg-obsidian px-2.5 py-2 text-center font-mono text-xs font-bold text-gold-300 focus:border-gold-500"

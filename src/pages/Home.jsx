@@ -422,7 +422,7 @@ export default function Home() {
                           </>
                         ) : null}
                         {isVotingOpen
-                          ? 'Dica: clique duplo fora dos botões marca Vai Ganhar + Quero de uma vez.'
+                          ? 'Dica: clique duplo fora dos botões marca Vencedor + Quero de uma vez.'
                           : 'Votação travada para esta edição.'}
                       </span>
                     </span>

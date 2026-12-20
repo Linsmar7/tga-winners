@@ -116,7 +116,7 @@ function renderRankingBody(ctx, W, rankingEntry, totalParticipants) {
   ctx.fillText(`${rankingEntry.total_points} PONTOS`, W / 2, 650);
 
   const statCards = [
-    { label: 'VAI GANHAR', val: String(rankingEntry.will_win_hits ?? 0), color: '#F5C44F' },
+    { label: 'VENCEDOR', val: String(rankingEntry.will_win_hits ?? 0), color: '#F5C44F' },
     { label: 'BÔNUS ZEBRA', val: `+${rankingEntry.want_win_bonus_hits ?? 0}`, color: '#FB7185' },
     { label: 'PRECISÃO', val: `${rankingEntry.accuracy_pct ?? 0}%`, color: '#34D399' },
   ];
@@ -196,7 +196,7 @@ function renderPicksBody(ctx, W, picks) {
 
     ctx.fillStyle = '#F5C44F';
     ctx.font = '700 25px "Manrope", system-ui, sans-serif';
-    ctx.fillText(`VAI: ${truncateText(ctx, item.willWinName || '—', 390)}`, 114, y + 78);
+    ctx.fillText(`VENCEDOR: ${truncateText(ctx, item.willWinName || '—', 390)}`, 114, y + 78);
 
     ctx.fillStyle = '#FB7185';
     ctx.font = '700 23px "Manrope", system-ui, sans-serif';

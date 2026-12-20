@@ -37,7 +37,7 @@ export default function RankingHighlights({ stats = {} }) {
       tone: 'text-signal-400',
       label: 'Sonhador',
       value: stats.dreamer.nickname,
-      detail: `${stats.dreamer.count}× Vai Ganhar = Quero`,
+      detail: `${stats.dreamer.count}× Vencedor = Quero`,
     },
     stats.pragmatic && {
       key: 'pragmatic',
@@ -109,7 +109,7 @@ export default function RankingHighlights({ stats = {} }) {
             subtitle={
               stats.barbada
                 ? `${stats.barbada.category_name} · ${stats.barbada.percentage}% acertaram (${stats.barbada.hits}/${stats.barbada.total_votes})`
-                : 'Maior % de acertos em Vai Ganhar'
+                : 'Maior % de acertos em Vencedor'
             }
             imageUrl={stats.barbada?.winner_image_url}
           />
@@ -122,7 +122,7 @@ export default function RankingHighlights({ stats = {} }) {
             subtitle={
               stats.zebra
                 ? `${stats.zebra.category_name} · ${stats.zebra.percentage}% acertaram (${stats.zebra.hits}/${stats.zebra.total_votes})`
-                : 'Menor % de acertos em Vai Ganhar'
+                : 'Menor % de acertos em Vencedor'
             }
             imageUrl={stats.zebra?.winner_image_url}
           />

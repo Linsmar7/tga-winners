@@ -112,7 +112,7 @@ export default function HeadToHeadModal({
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <div className="tabular-score flex flex-wrap items-center gap-2 text-xs">
               <span className="rounded-md border border-gold-500/35 bg-gold-500/15 px-2.5 py-1 font-semibold text-gold-300">
-                Concordância Vai Ganhar:{' '}
+                Concordância Vencedor:{' '}
                 <strong className="font-mono text-ink">{data.summary.agreement_will_pct}%</strong> (
                 {data.summary.same_will_count}/{data.summary.shared_will_count})
               </span>

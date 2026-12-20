@@ -41,7 +41,7 @@ export default function ConsensusView({ consensus = [] }) {
         >
           {[
             { id: 'both', label: 'Ambos' },
-            { id: 'will', label: 'Vai Ganhar' },
+            { id: 'will', label: 'Vencedor' },
             { id: 'want', label: 'Quero' },
           ].map((opt) => (
             <button
@@ -91,7 +91,7 @@ export default function ConsensusView({ consensus = [] }) {
                   {cat.category_name}
                 </h2>
                 <span className="tabular-score font-mono text-[11px] text-ink-muted">
-                  {cat.total_will_votes} Vai Ganhar · {cat.total_want_votes} Quero
+                  {cat.total_will_votes} Vencedor · {cat.total_want_votes} Quero
                 </span>
               </div>
 

@@ -87,7 +87,7 @@ export default function AuthPage() {
                 <div>
                   <p className="text-sm font-bold text-ink">Palpite Duplo: Razão + Coração</p>
                   <p className="mt-0.5 text-xs text-ink-muted">
-                    Marque quem <strong className="text-gold-300">Vai Ganhar (+5 pts)</strong> e
+                    Marque quem você aposta como <strong className="text-gold-300">Vencedor (+5 pts)</strong> e
                     arrisque na zebra em{' '}
                     <strong className="text-crimson-300">
                       Quero que Ganhe (+1 pt se for um jogo diferente)

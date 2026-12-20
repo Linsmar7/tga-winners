@@ -28,7 +28,7 @@ export default function RulesModal({ open, onClose }) {
           </span>
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-gold-300">
-              Vai Ganhar · +5 pts (ou peso especial)
+              Vencedor · +5 pts (ou peso especial)
             </p>
             <p className="mt-1 text-xs leading-relaxed text-ink-muted">
               Seu palpite principal de quem realmente leva o prêmio. Categorias de destaque (como
@@ -48,7 +48,7 @@ export default function RulesModal({ open, onClose }) {
             <p className="mt-1 text-xs leading-relaxed text-ink-muted">
               Sua torcida do coração! Se esse indicado vencer, você ganha <strong className="text-ink">+1 pt bônus</strong>{' '}
               — mas <strong className="text-ink">somente quando for diferente</strong> do seu
-              palpite em Vai Ganhar.
+              palpite em Vencedor.
             </p>
           </div>
         </div>
@@ -95,7 +95,7 @@ export default function RulesModal({ open, onClose }) {
             </p>
             <p className="mt-1 text-xs leading-relaxed text-ink-muted">
               Empates dividem a mesma colocação (<span className="font-mono text-ink">#1, #1, #3</span>),
-              usando acertos em Vai Ganhar como desempate. No Ranking, passe o mouse ou toque em
+              usando acertos em Vencedor como desempate. No Ranking, passe o mouse ou toque em
               qualquer selo (GOTY, Sniper, Em Chamas, Profeta da Zebra, Do Contra, Oráculo e outros)
               para ler o significado exato.
             </p>
